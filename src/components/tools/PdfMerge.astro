@@ -1,0 +1,37 @@
+<div class="panel" id="pm">
+  <div class="drop" id="drop" tabindex="0" role="button">
+    <input type="file" accept="application/pdf,.pdf" multiple />
+    <strong>📄 Choose PDF files</strong>
+    <small>Select 2 or more · drag & drop works too</small>
+  </div>
+  <ul class="list" id="list"></ul>
+  <div class="row">
+    <button class="btn" id="go" disabled>Merge PDFs</button>
+    <button class="btn ghost hidden" id="add">+ Add more</button>
+  </div>
+  <p id="msg" class="muted"></p>
+</div>
+<script>
+  import { dropzone, download, kb } from '../../lib/common';
+  import { fileList } from '../../lib/filelist';
+  import { merge } from '../../lib/pdf';
+  const root = document.getElementById('pm')!;
+  const go = root.querySelector('#go') as HTMLButtonElement;
+  const msg = root.querySelector('#msg')!;
+  const list = fileList(root.querySelector('#list')!, (fs) => {
+    go.disabled = fs.length < 2;
+    root.querySelector('#add')!.classList.toggle('hidden', !fs.length);
+    msg.textContent = fs.length === 1 ? 'Add at least one more PDF.' : '';
+  });
+  dropzone(root.querySelector('#drop')!, (fs) => list.add(fs.filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name))));
+  root.querySelector('#add')!.addEventListener('click', () => (root.querySelector('#drop input') as HTMLInputElement).click());
+  go.addEventListener('click', async () => {
+    go.disabled = true; msg.className = 'muted'; msg.textContent = 'Merging…';
+    try {
+      const b = await merge(list.files);
+      download(b, 'merged.pdf');
+      msg.textContent = `Done — merged.pdf (${kb(b.size)}) downloaded.`;
+    } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
+    go.disabled = false;
+  });
+</script>

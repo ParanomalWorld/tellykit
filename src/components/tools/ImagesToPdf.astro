@@ -1,0 +1,44 @@
+<div class="panel" id="ip">
+  <div class="drop" id="drop" tabindex="0" role="button">
+    <input type="file" accept="image/*" multiple />
+    <strong>📷 Choose photos / scans</strong>
+    <small>Select many at once · reorder below</small>
+  </div>
+  <ul class="list" id="list"></ul>
+  <div class="row">
+    <div class="field"><label for="sz">Page size</label><select id="sz"><option value="a4">A4 (recommended)</option><option value="fit">Same as photo</option></select></div>
+    <div class="field"><label for="mg">Margin</label><select id="mg"><option value="0">None</option><option value="18" selected>Small</option><option value="36">Normal</option></select></div>
+    <div class="field"><label for="ql">Quality</label><select id="ql"><option value="0.6">Smaller file</option><option value="0.8" selected>Balanced</option><option value="0.92">Best</option></select></div>
+    <button class="btn" id="go" disabled>Make PDF</button>
+  </div>
+  <p id="msg" class="muted"></p>
+</div>
+<script>
+  import { dropzone, download, kb } from '../../lib/common';
+  import { fileList } from '../../lib/filelist';
+  import { decode, dims, frame } from '../../lib/image';
+  import { imagesToPdf } from '../../lib/pdf';
+  const root = document.getElementById('ip')!;
+  const go = root.querySelector('#go') as HTMLButtonElement;
+  const msg = root.querySelector('#msg')!;
+  const val = (s: string) => (root.querySelector(s) as HTMLSelectElement).value;
+  const list = fileList(root.querySelector('#list')!, (fs) => (go.disabled = !fs.length), true);
+  dropzone(root.querySelector('#drop')!, (fs) => list.add(fs.filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name))));
+  go.addEventListener('click', async () => {
+    go.disabled = true; msg.className = 'muted';
+    try {
+      const canvases: HTMLCanvasElement[] = [];
+      for (const [i, f] of list.files.entries()) {
+        msg.textContent = `Preparing image ${i + 1}/${list.files.length}…`;
+        const img = await decode(f);
+        const d = dims(img);
+        const s = Math.min(1, 2480 / Math.max(d.w, d.h)); // cap ~300dpi A4
+        canvases.push(frame(img, d.w * s, d.h * s, { fit: 'contain' }));
+      }
+      const b = await imagesToPdf(canvases, { size: val('#sz') as any, margin: +val('#mg'), quality: +val('#ql') });
+      download(b, 'photos.pdf');
+      msg.textContent = `Done — photos.pdf (${kb(b.size)}, ${canvases.length} pages).`;
+    } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
+    go.disabled = false;
+  });
+</script>

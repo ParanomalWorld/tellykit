@@ -1,0 +1,77 @@
+---
+const { upi = false } = Astro.props;
+---
+<div class="panel" id="qr" data-upi={upi ? '1' : '0'}>
+  <div class="split">
+    <div>
+      {upi ? <div class="row">
+        <div class="field wide"><label for="pa">Your UPI ID</label><input id="pa" placeholder="yourname@okaxis" autocapitalize="off" /></div>
+        <div class="field wide"><label for="pn">Name shown to payer</label><input id="pn" placeholder="Shree Ganesh Traders" /></div>
+        <div class="field"><label for="am">Fixed amount ₹ (optional)</label><input id="am" type="number" min="0" step="0.01" inputmode="decimal" /></div>
+        <div class="field"><label for="tn">Note (optional)</label><input id="tn" placeholder="Order #12" maxlength="50" /></div>
+      </div> : <div class="row">
+        <div class="field wide"><label for="txt">Link or text</label><textarea id="txt" rows="4" placeholder="https://example.com"></textarea></div>
+      </div>}
+      <div class="row" style="margin-top:10px">
+        <div class="field"><label for="sz">Size</label><select id="sz"><option value="512">512 px</option><option value="1024" selected>1024 px (print)</option></select></div>
+      </div>
+      <p id="msg" class="muted"></p>
+    </div>
+    <div>
+      <div class="preview" style="background:var(--bg)"><canvas id="cv" width="10" height="10" style="max-width:320px;width:100%;height:auto"></canvas></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="dl" disabled>⬇ Download PNG</button></div>
+    </div>
+  </div>
+</div>
+<script>
+  import QRCode from 'qrcode';
+  import { download, debounce } from '../../lib/common';
+  const root = document.getElementById('qr')!;
+  const upi = root.dataset.upi === '1';
+  const cv = root.querySelector('#cv') as HTMLCanvasElement;
+  const msg = root.querySelector('#msg')!;
+  const dl = root.querySelector('#dl') as HTMLButtonElement;
+  const val = (id: string) => ((root.querySelector('#' + id) as HTMLInputElement)?.value || '').trim();
+
+  async function draw() {
+    const size = +val('sz');
+    let text = '', title = '', sub = '';
+    if (upi) {
+      const pa = val('pa');
+      if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(pa)) { msg.textContent = pa ? 'UPI ID looks wrong — it should look like name@bank.' : 'Enter your UPI ID to make the QR.'; dl.disabled = true; clear(); return; }
+      const p = new URLSearchParams({ pa, pn: val('pn') || pa, cu: 'INR' });
+      if (+val('am') > 0) p.set('am', (+val('am')).toFixed(2));
+      if (val('tn')) p.set('tn', val('tn'));
+      text = `upi://pay?${p.toString().replace(/\+/g, '%20')}`;
+      title = val('pn') || 'Scan & Pay'; sub = pa + (+val('am') > 0 ? `  ·  ₹${(+val('am')).toFixed(2)}` : '');
+    } else {
+      text = val('txt');
+      if (!text) { msg.textContent = 'Type a link or text.'; dl.disabled = true; clear(); return; }
+    }
+    msg.textContent = '';
+    const qr = document.createElement('canvas');
+    await QRCode.toCanvas(qr, text, { width: size, margin: 2, errorCorrectionLevel: 'M' });
+    if (!upi) { cv.width = qr.width; cv.height = qr.height; cv.getContext('2d')!.drawImage(qr, 0, 0); }
+    else {
+      const pad = size * 0.08, head = size * 0.2, foot = size * 0.2;
+      cv.width = size + pad * 2; cv.height = size + head + foot;
+      const c = cv.getContext('2d')!;
+      c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+      c.fillStyle = '#e0591b'; c.fillRect(0, 0, cv.width, head * 0.75);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `bold ${size * 0.075}px system-ui, sans-serif`;
+      c.fillText('SCAN & PAY · UPI', cv.width / 2, head * 0.5);
+      c.drawImage(qr, pad, head);
+      c.fillStyle = '#111'; c.font = `bold ${size * 0.06}px system-ui, sans-serif`;
+      c.fillText(title.slice(0, 32), cv.width / 2, head + size + foot * 0.42);
+      c.fillStyle = '#555'; c.font = `${size * 0.042}px system-ui, sans-serif`;
+      c.fillText(sub, cv.width / 2, head + size + foot * 0.75);
+      msg.innerHTML = 'Test it once with your own UPI app before printing. <span class="muted">Works with GPay, PhonePe, Paytm, BHIM.</span>';
+    }
+    dl.disabled = false;
+  }
+  function clear() { cv.width = cv.height = 10; }
+  const redraw = debounce(draw, 150);
+  root.querySelectorAll('input,textarea,select').forEach((el) => el.addEventListener('input', redraw));
+  dl.addEventListener('click', () => cv.toBlob((b) => b && download(b, upi ? 'upi-qr.png' : 'qr-code.png')));
+  draw();
+</script>

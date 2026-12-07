@@ -1,0 +1,55 @@
+<div class="panel" id="ps">
+  <div class="drop" id="drop" tabindex="0" role="button">
+    <input type="file" accept="application/pdf,.pdf" />
+    <strong>📄 Choose a PDF</strong>
+    <small>drag & drop works too</small>
+  </div>
+  <div id="work" class="hidden">
+    <p id="info"></p>
+    <div class="row">
+      <div class="field"><label for="r">Pages to keep (e.g. 1-3, 5, 8-)</label><input id="r" value="1" /></div>
+      <button class="btn" id="ex">Extract to one PDF</button>
+      <button class="btn ghost" id="all">Split every page (ZIP)</button>
+    </div>
+  </div>
+  <p id="msg" class="muted"></p>
+</div>
+<script>
+  import { dropzone, download, kb, parseRanges, baseName } from '../../lib/common';
+  import { extract, loadPdfLib } from '../../lib/pdf';
+  const root = document.getElementById('ps')!;
+  const msg = root.querySelector('#msg')!;
+  let file: File | null = null, total = 0;
+  const err = (e: any) => { msg.className = 'err'; msg.textContent = e.message; };
+  dropzone(root.querySelector('#drop')!, async (fs) => {
+    try {
+      file = fs[0];
+      total = (await loadPdfLib(file)).getPageCount();
+      root.querySelector('#info')!.innerHTML = `<b>${file.name}</b> — ${total} pages, ${kb(file.size)}`;
+      (root.querySelector('#r') as HTMLInputElement).value = total > 1 ? `1-${Math.min(total, 2)}` : '1';
+      root.querySelector('#work')!.classList.remove('hidden');
+      msg.textContent = '';
+    } catch (e) { err(e); }
+  });
+  root.querySelector('#ex')!.addEventListener('click', async () => {
+    try {
+      const idx = parseRanges((root.querySelector('#r') as HTMLInputElement).value, total);
+      if (!idx.length) throw new Error('No valid pages selected.');
+      const b = await extract(file!, idx);
+      download(b, `${baseName(file!.name)}-pages.pdf`);
+      msg.className = 'muted'; msg.textContent = `Saved ${idx.length} page(s), ${kb(b.size)}.`;
+    } catch (e) { err(e); }
+  });
+  root.querySelector('#all')!.addEventListener('click', async () => {
+    try {
+      msg.className = 'muted'; msg.textContent = 'Splitting…';
+      const { zipSync } = await import('fflate');
+      const files: Record<string, Uint8Array> = {};
+      for (let i = 0; i < total; i++) {
+        files[`${baseName(file!.name)}-page-${i + 1}.pdf`] = new Uint8Array(await (await extract(file!, [i])).arrayBuffer());
+      }
+      download(new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' }), `${baseName(file!.name)}-pages.zip`);
+      msg.textContent = `Done — ${total} files in a ZIP.`;
+    } catch (e) { err(e); }
+  });
+</script>

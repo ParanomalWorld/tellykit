@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import Trust from '../../components/Trust.astro';
+import ImageTool from '../../components/tools/ImageTool.astro';
+import PdfMerge from '../../components/tools/PdfMerge.astro';
+import PdfSplit from '../../components/tools/PdfSplit.astro';
+import PdfCompress from '../../components/tools/PdfCompress.astro';
+import PdfToJpg from '../../components/tools/PdfToJpg.astro';
+import ImagesToPdf from '../../components/tools/ImagesToPdf.astro';
+import GstInvoice from '../../components/tools/GstInvoice.astro';
+import Qr from '../../components/tools/Qr.astro';
+import Calc from '../../components/tools/Calc.astro';
+import TextTools from '../../components/tools/TextTools.astro';
+import { TOOLS, CATS, type Tool } from '../../data/tools';
+
+export function getStaticPaths() {
+  return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+const { t } = Astro.props as { t: Tool };
+const cat = CATS[t.cat];
+const related = TOOLS.filter((x) => x.cat === t.cat && x.slug !== t.slug).slice(0, 8);
+const steps = t.steps ?? [
+  'Open the tool above — it loads instantly, no sign-up.',
+  'Choose your file or enter your details.',
+  'Adjust the options; the result updates live.',
+  'Download the result. Nothing was uploaded anywhere.',
+];
+const faq: [string, string][] = [
+  ...(t.faq ?? []),
+  ...(t.faq?.some(([q]) => /uploaded/i.test(q)) ? [] : [['Are my files safe?', 'Yes. KaamKit runs entirely in your browser. Files are never uploaded to any server, so they stay private.'] as [string, string]]),
+  ['Is it free?', 'Yes, completely free with no watermark, no sign-up and no limit.'],
+];
+const site = Astro.site!.toString().replace(/\/$/, '');
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, description: t.desc, url: `${site}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: cat.name, item: `${site}/category/${t.cat}/` },
+    { '@type': 'ListItem', position: 3, name: t.name } ] },
+];
+---
+<Base title={`${t.name} — Free, Online, No Upload | KaamKit`} description={t.desc} jsonld={jsonld}>
+  <nav class="crumbs"><a href="/">Home</a> › <a href={`/category/${t.cat}/`}>{cat.name}</a></nav>
+  <div class="thead">
+    <div>
+      <h1>{t.name}</h1>
+      <div class="hi">{t.hi}</div>
+      <p>{t.desc}</p>
+    </div>
+    <button class="star" id="star" data-slug={t.slug} aria-pressed="false">☆ Save</button>
+  </div>
+  {t.note && <p class="note">ℹ️ {t.note}</p>}
+
+  {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
+  {t.kind === 'pdf-merge' && <PdfMerge />}
+  {t.kind === 'pdf-split' && <PdfSplit />}
+  {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
+  {t.kind === 'pdf-to-jpg' && <PdfToJpg />}
+  {t.kind === 'images-to-pdf' && <ImagesToPdf />}
+  {t.kind === 'gst-invoice' && <GstInvoice />}
+  {t.kind === 'upi-qr' && <Qr upi />}
+  {t.kind === 'qr' && <Qr />}
+  {(t.kind === 'emi' || t.kind === 'gst-calc' || t.kind === 'sip') && <Calc kind={t.kind} />}
+  {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
+
+  <Trust />
+
+  <section class="content">
+    <h2>How to use {t.name}</h2>
+    <ol>{steps.map((s) => <li>{s}</li>)}</ol>
+    <h2>Frequently asked questions</h2>
+    {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+  </section>
+
+  {related.length > 0 && <>
+    <h2 class="sec">More {cat.name} <a href={`/category/${t.cat}/`}>See all →</a></h2>
+    <div class="grid">{related.map((r) => <ToolCard t={r} />)}</div>
+  </>}
+
+  <script>
+    import { toggleFav, isFav, pushRecent } from '../../lib/store';
+    const b = document.getElementById('star')!;
+    const slug = b.dataset.slug!;
+    const paint = () => { const f = isFav(slug); b.setAttribute('aria-pressed', String(f)); b.textContent = f ? '★ Saved' : '☆ Save'; };
+    b.addEventListener('click', () => { toggleFav(slug); paint(); });
+    paint(); pushRecent(slug);
+  </script>
+</Base>

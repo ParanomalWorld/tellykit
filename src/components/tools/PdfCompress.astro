@@ -1,0 +1,50 @@
+---
+const { cfg = {} } = Astro.props;
+---
+<div class="panel" id="pc" data-target={cfg.targetKB || 500}>
+  <div class="drop" id="drop" tabindex="0" role="button">
+    <input type="file" accept="application/pdf,.pdf" />
+    <strong>📄 Choose a PDF to compress</strong>
+    <small>Best for scanned documents, marksheets and certificates</small>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div class="field"><label for="t">Target size (KB)</label><input id="t" type="number" min="10" inputmode="numeric" value={cfg.targetKB || 500} /></div>
+    <button class="btn" id="go" disabled>Compress</button>
+  </div>
+  <p id="msg" class="muted">Pages are re-drawn as images to hit your size, so text in the result is not selectable.</p>
+  <div class="row hidden" id="done"><button class="btn" id="dl">⬇ Download</button></div>
+</div>
+<script>
+  import { dropzone, download, kb, baseName } from '../../lib/common';
+  import { compress } from '../../lib/pdf';
+  const root = document.getElementById('pc')!;
+  const msg = root.querySelector('#msg')!;
+  const go = root.querySelector('#go') as HTMLButtonElement;
+  let file: File | null = null, out: Blob | null = null;
+  dropzone(root.querySelector('#drop')!, (fs) => {
+    file = fs[0]; go.disabled = false;
+    root.querySelector('#drop strong')!.textContent = `📄 ${file.name} (${kb(file.size)})`;
+    msg.className = 'muted'; msg.textContent = 'Ready. Press Compress.';
+    root.querySelector('#done')!.classList.add('hidden');
+  });
+  go.addEventListener('click', async () => {
+    if (!file) return;
+    const t = +(root.querySelector('#t') as HTMLInputElement).value;
+    if (file.size <= t * 1024) { msg.className = 'muted'; msg.textContent = `Your PDF is already ${kb(file.size)} — under ${t} KB. No need to compress.`; return; }
+    go.disabled = true; msg.className = 'muted';
+    try {
+      const r = await compress(file, t, (m) => (msg.textContent = m));
+      out = r.blob;
+      if (out.size >= file.size) { msg.className = 'err'; msg.textContent = `Could not make it smaller than the original (${kb(file.size)}).`; }
+      else {
+        msg.className = r.hit ? 'muted' : 'err';
+        msg.textContent = r.hit
+          ? `✓ ${kb(file.size)} → ${kb(out.size)} (${r.pages} pages).`
+          : `Smallest possible: ${kb(out.size)} — still above ${t} KB. Try removing pages with Split PDF.`;
+        root.querySelector('#done')!.classList.remove('hidden');
+      }
+    } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
+    go.disabled = false;
+  });
+  root.querySelector('#dl')!.addEventListener('click', () => out && download(out, `${baseName(file!.name)}-compressed.pdf`));
+</script>

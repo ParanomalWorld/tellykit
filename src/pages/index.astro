@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import Trust from '../components/Trust.astro';
+import { TOOLS, CATS, inCat, type Cat } from '../data/tools';
+const popular = TOOLS.filter((t) => t.popular);
+const mini = Object.fromEntries(TOOLS.map((t) => [t.slug, { n: t.name, h: t.hi }]));
+const site = Astro.site!.toString();
+---
+<Base title="KaamKit — Free Form Photo Resizer, PDF to KB, GST Invoice & More" description="Resize photo & signature for SSC, IBPS, UPSC, NEET forms, compress PDF to 100KB, make GST invoices and UPI QR codes. Free, no sign-up, nothing uploaded."
+  jsonld={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'KaamKit', url: site }]}>
+  <section class="hero">
+    <h1>Form ka photo, PDF, bill —<br /><em>sab kuch 10 second mein.</em></h1>
+    <p>Free tools for everyday Indian paperwork. Exact KB photo for SSC, IBPS and NEET forms, PDF compress, GST invoice and UPI QR. Everything runs on your phone. Nothing is uploaded.</p>
+    <ul class="pills"><li>🔒 No upload</li><li>✋ No sign-up</li><li>📶 Works offline</li><li>₹0 forever</li></ul>
+  </section>
+
+  <div id="mine" class="hidden">
+    <h2 class="sec">Your tools <small>saved & recent on this device</small></h2>
+    <div class="grid" id="mine-grid"></div>
+  </div>
+
+  <h2 class="sec">Most needed <small>सबसे ज़्यादा इस्तेमाल</small></h2>
+  <div class="grid">{popular.map((t) => <ToolCard t={t} />)}</div>
+
+  <h2 class="sec">Categories</h2>
+  <div class="cats">
+    {(Object.keys(CATS) as Cat[]).map((k) => (
+      <a class="cat" href={`/category/${k}/`}><span class="ic">{CATS[k].icon}</span><strong>{CATS[k].name}</strong><small>{inCat(k).length} tools · {CATS[k].hi}</small></a>
+    ))}
+  </div>
+
+  {(Object.keys(CATS) as Cat[]).map((k) => <>
+    <h2 class="sec">{CATS[k].icon} {CATS[k].name} <small>{CATS[k].hi}</small><a href={`/category/${k}/`}>All {inCat(k).length} →</a></h2>
+    <div class="grid">{inCat(k).slice(0, 4).map((t) => <ToolCard t={t} />)}</div>
+  </>)}
+
+  <Trust />
+
+  <script is:inline id="kk-mini" type="application/json" set:html={JSON.stringify(mini)}></script>
+  <script>
+    import { favs, recents } from '../lib/store';
+    import { esc } from '../lib/search';
+    const mini = JSON.parse(document.getElementById('kk-mini')!.textContent!);
+    const list = [...new Set([...favs(), ...recents()])].filter((s) => mini[s]).slice(0, 8);
+    if (list.length) {
+      document.getElementById('mine')!.classList.remove('hidden');
+      const f = new Set(favs());
+      document.getElementById('mine-grid')!.innerHTML = list.map((s) => `<a class="tcard" href="/tools/${s}/"><strong>${f.has(s) ? '★ ' : ''}${esc(mini[s].n)}</strong><span class="hi">${esc(mini[s].h)}</span></a>`).join('');
+    }
+  </script>
+</Base>

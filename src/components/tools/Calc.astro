@@ -1,0 +1,66 @@
+---
+const { kind } = Astro.props;
+---
+<div class="panel" id="calc" data-kind={kind}>
+  {kind === 'emi' && <div class="row">
+    <div class="field"><label for="p">Loan amount ₹</label><input id="p" type="number" inputmode="numeric" value="1000000" /></div>
+    <div class="field"><label for="r">Interest % per year</label><input id="r" type="number" step="0.01" inputmode="decimal" value="8.5" /></div>
+    <div class="field"><label for="n">Tenure (years)</label><input id="n" type="number" step="0.5" inputmode="decimal" value="20" /></div>
+  </div>}
+  {kind === 'gst-calc' && <div class="row">
+    <div class="field"><label for="a">Amount ₹</label><input id="a" type="number" step="any" inputmode="decimal" value="1000" /></div>
+    <div class="field"><label for="g">GST rate %</label><select id="g"><option>3</option><option>5</option><option>12</option><option selected>18</option><option>28</option></select></div>
+    <div class="field"><label for="m">Amount is</label><select id="m"><option value="add">Without GST (add GST)</option><option value="rem">Including GST (remove GST)</option></select></div>
+  </div>}
+  {kind === 'sip' && <div class="row">
+    <div class="field"><label for="s">Monthly SIP ₹</label><input id="s" type="number" inputmode="numeric" value="5000" /></div>
+    <div class="field"><label for="r">Expected return % / year</label><input id="r" type="number" step="0.1" inputmode="decimal" value="12" /></div>
+    <div class="field"><label for="n">Years</label><input id="n" type="number" inputmode="numeric" value="15" /></div>
+    <div class="field"><label for="u">Step-up % / year</label><input id="u" type="number" inputmode="decimal" value="0" /></div>
+  </div>}
+  <div id="out" style="margin-top:18px"></div>
+</div>
+<script>
+  import { inr } from '../../lib/common';
+  const root = document.getElementById('calc')!;
+  const kind = root.dataset.kind;
+  const n = (id: string) => +((root.querySelector('#' + id) as HTMLInputElement)?.value || 0);
+  const s = (id: string) => (root.querySelector('#' + id) as HTMLInputElement).value;
+  const out = root.querySelector('#out')!;
+  const words = (x: number) => x >= 1e7 ? `${(x / 1e7).toFixed(2)} crore` : x >= 1e5 ? `${(x / 1e5).toFixed(2)} lakh` : '';
+  const box = (label: string, val: number, big = false) => `<div style="flex:1;min-width:150px"><div class="lbl">${label}</div><div class="${big ? 'big-num' : ''}" style="${big ? '' : 'font-size:20px;font-weight:700'}">₹ ${inr(val)}</div><small class="muted">${words(val)}</small></div>`;
+
+  function emi() {
+    const P = n('p'), R = n('r') / 1200, N = Math.round(n('n') * 12);
+    if (!(P > 0 && N > 0)) return out.innerHTML = '<p class="muted">Enter loan amount and tenure.</p>';
+    const E = R ? (P * R * (1 + R) ** N) / ((1 + R) ** N - 1) : P / N;
+    let bal = P, rows = '', yi = 0, yp = 0;
+    for (let m = 1; m <= N; m++) {
+      const i = bal * R, pr = E - i; bal = Math.max(0, bal - pr); yi += i; yp += pr;
+      if (m % 12 === 0 || m === N) { rows += `<tr><td>Year ${Math.ceil(m / 12)}</td><td>${inr(yp)}</td><td>${inr(yi)}</td><td>${inr(bal)}</td></tr>`; yi = yp = 0; }
+    }
+    out.innerHTML = `<div class="row">${box('Monthly EMI', E, true)}${box('Total interest', E * N - P)}${box('Total payment', E * N)}</div>
+      <details style="margin-top:14px"><summary>Year-wise schedule</summary><div style="overflow-x:auto"><table class="t"><thead><tr><th>Year</th><th>Principal ₹</th><th>Interest ₹</th><th>Balance ₹</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  }
+  function gst() {
+    const a = n('a'), g = n('g'), add = s('m') === 'add';
+    const base = add ? a : a / (1 + g / 100), tax = base * g / 100;
+    out.innerHTML = `<div class="row">${box('Without GST', base)}${box(`GST ${g}%`, tax)}${box('Total with GST', base + tax, true)}</div>
+      <p class="muted">Same state: CGST ${g / 2}% = ₹ ${inr(tax / 2, 2)} + SGST ${g / 2}% = ₹ ${inr(tax / 2, 2)} · Other state: IGST ${g}% = ₹ ${inr(tax, 2)}</p>`;
+  }
+  function sip() {
+    let amt = n('s'); const r = n('r') / 1200, yrs = Math.round(n('n')), up = n('u') / 100;
+    let fv = 0, inv = 0, rows = '';
+    for (let y = 1; y <= yrs; y++) {
+      for (let m = 0; m < 12; m++) { fv = (fv + amt) * (1 + r); inv += amt; }
+      rows += `<tr><td>Year ${y}</td><td>${inr(amt)}</td><td>${inr(inv)}</td><td>${inr(fv)}</td></tr>`;
+      amt *= 1 + up;
+    }
+    out.innerHTML = `<div class="row">${box('Invested', inv)}${box('Est. returns', fv - inv)}${box('Total value', fv, true)}</div>
+      <details style="margin-top:14px"><summary>Year-wise growth</summary><div style="overflow-x:auto"><table class="t"><thead><tr><th>Year</th><th>Monthly SIP ₹</th><th>Invested ₹</th><th>Value ₹</th></tr></thead><tbody>${rows}</tbody></table></div></details>
+      <p class="muted" style="font-size:13px">Estimate only. Mutual fund returns are not guaranteed.</p>`;
+  }
+  const run = () => (kind === 'emi' ? emi() : kind === 'gst-calc' ? gst() : sip());
+  root.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', run));
+  run();
+</script>

@@ -1,0 +1,143 @@
+---
+const { cfg = {} } = Astro.props;
+const fmt = cfg.format || 'image/jpeg';
+---
+<div class="panel" id="imgtool" data-cfg={JSON.stringify(cfg)}>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose image">
+    <input type="file" accept="image/*" />
+    <strong>📷 Tap to choose a photo</strong>
+    <small>or drag & drop / paste (Ctrl+V) · JPG, PNG, WebP</small>
+  </div>
+
+  <div id="work" class="hidden">
+    <div class="row" style="margin-top:16px">
+      {cfg.showDims && <>
+        <div class="field"><label for="w">Width (px)</label><input id="w" type="number" min="1" inputmode="numeric" value={cfg.w ?? ''} placeholder="original" /></div>
+        <div class="field"><label for="h">Height (px)</label><input id="h" type="number" min="1" inputmode="numeric" value={cfg.h ?? ''} placeholder="auto" /></div>
+      </>}
+      {cfg.showKB && <>
+        <div class="field"><label for="mn">Min KB</label><input id="mn" type="number" min="0" inputmode="decimal" value={cfg.minKB ?? ''} placeholder="none" /></div>
+        <div class="field"><label for="mx">Max KB</label><input id="mx" type="number" min="1" inputmode="decimal" value={cfg.maxKB ?? ''} placeholder="none" /></div>
+      </>}
+      <div class={`field ${cfg.showFormat ? '' : 'hidden'}`}><label for="fmt">Format</label>
+        <select id="fmt">
+          <option value="image/jpeg" selected={fmt === 'image/jpeg'}>JPG</option>
+          <option value="image/png" selected={fmt === 'image/png'}>PNG</option>
+          <option value="image/webp" selected={fmt === 'image/webp'}>WebP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row" id="framing" style="margin-top:12px">
+      <div class="field"><label for="fit">Fit</label>
+        <select id="fit"><option value="cover">Fill frame (crop)</option><option value="contain">Show whole photo (white border)</option></select>
+      </div>
+      <div class="field crop"><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="3" step="0.01" value="1" /></div>
+      <div class="field crop"><label for="px">Move ↔</label><input id="px" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
+      <div class="field crop"><label for="py">Move ↕</label><input id="py" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
+    </div>
+
+    <div class="split" style="margin-top:16px">
+      <div>
+        <div class="lbl">Original</div>
+        <div class="preview"><img id="orig" alt="Original" /></div>
+        <div class="stat" id="ostat"></div>
+      </div>
+      <div>
+        <div class="lbl">Result</div>
+        <div class="preview"><img id="out" alt="Result" /></div>
+        <div class="stat" id="rstat"></div>
+        <p id="warn" class="err"></p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="dl" disabled>⬇ Download</button>
+      <button class="btn ghost" id="again">Choose another photo</button>
+    </div>
+  </div>
+  <p id="error" class="err"></p>
+</div>
+
+<script>
+  import { dropzone, download, kb, debounce, baseName, $, $in } from '../../lib/common';
+  import { decode, dims, frame, encodeToRange, extFor, type Mime, type Fit } from '../../lib/image';
+
+  const root = document.getElementById('imgtool')!;
+  const cfg = JSON.parse(root.dataset.cfg || '{}');
+  const q = (s: string) => root.querySelector(s) as HTMLInputElement | null;
+  const num = (s: string) => { const v = q(s)?.value; return v ? +v : undefined; };
+
+  let img: ImageBitmap | HTMLImageElement | null = null;
+  let file: File | null = null;
+  let result: Blob | null = null;
+  let resultName = 'image.jpg';
+  let job = 0;
+
+  dropzone($('#drop', root), (files) => load(files[0]));
+  $('#again', root).addEventListener('click', () => $in('#drop input', root).click());
+
+  async function load(f: File) {
+    $('#error', root).textContent = '';
+    try {
+      img = await decode(f);
+      file = f;
+      const d = dims(img);
+      ($in<HTMLImageElement>('#orig', root)).src = URL.createObjectURL(f);
+      $('#ostat', root).innerHTML = `<span class="chip">${d.w}×${d.h}px</span><span class="chip">${kb(f.size)}</span>`;
+      $('#work', root).classList.remove('hidden');
+      $('#drop', root).classList.add('hidden');
+      for (const id of ['#zoom', '#px', '#py']) { const el = q(id); if (el) el.value = id === '#zoom' ? '1' : '0.5'; }
+      run();
+    } catch (e: any) { $('#error', root).textContent = e.message; }
+  }
+
+  function target() {
+    const d = dims(img!);
+    let w = num('#w'), h = num('#h');
+    if (!cfg.showDims) { w = cfg.w; h = cfg.h; }
+    if (w && h) return { w, h, both: true };
+    if (w) return { w, h: Math.round((w * d.h) / d.w), both: false };
+    if (h) return { w: Math.round((h * d.w) / d.h), h, both: false };
+    return { w: d.w, h: d.h, both: false };
+  }
+
+  async function run() {
+    if (!img) return;
+    const my = ++job;
+    const t = target();
+    const fit = (q('#fit')?.value || 'cover') as Fit;
+    root.querySelectorAll('.crop').forEach((el) => el.classList.toggle('hidden', !t.both || fit !== 'cover'));
+    $('#framing', root).classList.toggle('hidden', !t.both);
+    const type = (q('#fmt')?.value || cfg.format || 'image/jpeg') as Mime;
+    const minKB = cfg.showKB ? num('#mn') : cfg.minKB;
+    const maxKB = cfg.showKB ? num('#mx') : cfg.maxKB;
+    const opts = { fit, zoom: +(q('#zoom')?.value || 1), px: +(q('#px')?.value || 0.5), py: +(q('#py')?.value || 0.5), bg: type === 'image/jpeg' ? '#ffffff' : null };
+    ($in<HTMLButtonElement>('#dl', root)).disabled = true;
+    $('#rstat', root).innerHTML = '<span class="chip">Working…</span>';
+    try {
+      const r = await encodeToRange((s) => frame(img!, t.w * s, t.h * s, opts), type, minKB, maxKB, t.both);
+      if (my !== job) return;
+      result = r.blob;
+      resultName = `${cfg.outName || baseName(file!.name)}-${r.w}x${r.h}.${extFor(type)}`;
+      const out = $in<HTMLImageElement>('#out', root);
+      if (out.src) URL.revokeObjectURL(out.src);
+      out.src = URL.createObjectURL(r.blob);
+      const sizeK = r.blob.size / 1024;
+      const inRange = (!minKB || sizeK >= minKB) && (!maxKB || sizeK <= maxKB);
+      const dimOk = !t.both || (r.w === t.w && r.h === t.h);
+      $('#rstat', root).innerHTML =
+        `<span class="chip ${dimOk ? 'ok' : 'bad'}">${r.w}×${r.h}px</span>` +
+        `<span class="chip ${inRange ? 'ok' : 'bad'}">${kb(r.blob.size)}${minKB || maxKB ? (inRange ? ' ✓' : ' ✗') : ''}</span>` +
+        (r.quality ? `<span class="chip">quality ${Math.round(r.quality * 100)}%</span>` : '') +
+        (r.padded ? `<span class="chip">padded to reach min size</span>` : '');
+      $('#warn', root).textContent = r.warn || '';
+      ($in<HTMLButtonElement>('#dl', root)).disabled = false;
+    } catch (e: any) {
+      $('#warn', root).textContent = e.message || 'Something went wrong';
+    }
+  }
+
+  const rerun = debounce(run, 180);
+  root.querySelectorAll('input:not([type=file]), select').forEach((el) => el.addEventListener('input', rerun));
+  $('#dl', root).addEventListener('click', () => result && download(result, resultName));
+</script>

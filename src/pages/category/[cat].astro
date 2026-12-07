@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { CATS, inCat, type Cat } from '../../data/tools';
+export function getStaticPaths() { return Object.keys(CATS).map((cat) => ({ params: { cat } })); }
+const cat = Astro.params.cat as Cat;
+const c = CATS[cat];
+---
+<Base title={`${c.name} — Free Online Tools | KaamKit`} description={c.blurb}>
+  <nav class="crumbs"><a href="/">Home</a> › {c.name}</nav>
+  <div class="thead"><div><h1>{c.icon} {c.name}</h1><div class="hi">{c.hi}</div><p>{c.blurb}</p></div></div>
+  <div class="grid" style="margin-top:20px">{inCat(cat).map((t) => <ToolCard t={t} />)}</div>
+</Base>

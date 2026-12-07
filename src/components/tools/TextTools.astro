@@ -1,0 +1,54 @@
+---
+const { kind } = Astro.props;
+---
+<div class="panel" id="tt" data-kind={kind}>
+  {kind === 'word-count' ? <>
+    <div class="stat" id="st"></div>
+    <textarea class="big" id="in" style="font-family:var(--font);font-size:16px" placeholder="Type or paste text here… हिंदी / मराठी भी चलेगा"></textarea>
+  </> : <>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn sm" id="fmt">Format</button>
+      <button class="btn ghost sm" id="min">Minify</button>
+      <select id="ind" class="btn ghost sm"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>
+      <button class="btn ghost sm" id="cp">Copy</button>
+    </div>
+    <textarea class="big" id="in" spellcheck="false" placeholder='{"paste": "your JSON here"}'></textarea>
+    <p id="st" class="muted"></p>
+  </>}
+</div>
+<script>
+  const root = document.getElementById('tt')!;
+  const ta = root.querySelector('#in') as HTMLTextAreaElement;
+  const st = root.querySelector('#st')!;
+  if (root.dataset.kind === 'word-count') {
+    const seg = 'Segmenter' in Intl ? new (Intl as any).Segmenter(undefined, { granularity: 'word' }) : null;
+    const count = () => {
+      const t = ta.value;
+      const words = seg ? [...seg.segment(t)].filter((s: any) => s.isWordLike).length : (t.match(/\S+/g) || []).length;
+      const chars = [...(('Segmenter' in Intl) ? [...new (Intl as any).Segmenter(undefined, { granularity: 'grapheme' }).segment(t)] : t)].length;
+      const noSp = [...(('Segmenter' in Intl) ? [...new (Intl as any).Segmenter(undefined, { granularity: 'grapheme' }).segment(t.replace(/\s/g, ''))] : t.replace(/\s/g, ''))].length;
+      const sentences = (t.match(/[^.!?।॥\n]+[.!?।॥]+/g) || []).length || (t.trim() ? 1 : 0);
+      const paras = t.split(/\n\s*\n/).filter((p) => p.trim()).length;
+      const mins = Math.max(1, Math.round(words / 200));
+      st.innerHTML = [['Words', words], ['Characters', chars], ['Without spaces', noSp], ['Sentences', sentences], ['Paragraphs', paras], ['Reading time', t.trim() ? `${mins} min` : '0 min']]
+        .map(([k, v]) => `<span class="chip">${k}: <b>${v}</b></span>`).join('');
+      try { localStorage.setItem('kk-wc', t.slice(0, 50000)); } catch {}
+    };
+    try { ta.value = localStorage.getItem('kk-wc') || ''; } catch {}
+    ta.addEventListener('input', count); count();
+  } else {
+    const ind = () => { const v = (root.querySelector('#ind') as HTMLSelectElement).value; return v === 'tab' ? '\t' : +v; };
+    const parse = () => {
+      try { const o = JSON.parse(ta.value); st.className = 'muted'; st.textContent = '✓ Valid JSON'; return o; }
+      catch (e: any) {
+        const m = /position (\d+)/.exec(e.message);
+        let where = '';
+        if (m) { const before = ta.value.slice(0, +m[1]); const line = before.split('\n').length; where = ` (line ${line}, column ${+m[1] - before.lastIndexOf('\n')})`; ta.focus(); ta.setSelectionRange(+m[1], +m[1] + 1); }
+        st.className = 'err'; st.textContent = `✗ ${e.message}${where}`; return undefined;
+      }
+    };
+    root.querySelector('#fmt')!.addEventListener('click', () => { const o = parse(); if (o !== undefined) ta.value = JSON.stringify(o, null, ind()); });
+    root.querySelector('#min')!.addEventListener('click', () => { const o = parse(); if (o !== undefined) ta.value = JSON.stringify(o); });
+    root.querySelector('#cp')!.addEventListener('click', async () => { await navigator.clipboard.writeText(ta.value); st.className = 'muted'; st.textContent = 'Copied.'; });
+  }
+</script>

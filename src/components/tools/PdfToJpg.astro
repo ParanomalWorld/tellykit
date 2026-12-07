@@ -1,0 +1,54 @@
+<div class="panel" id="pj">
+  <div class="drop" id="drop" tabindex="0" role="button">
+    <input type="file" accept="application/pdf,.pdf" />
+    <strong>📄 Choose a PDF</strong>
+    <small>Every page becomes a JPG</small>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div class="field"><label for="dpi">Quality</label>
+      <select id="dpi"><option value="1.5">Normal (108 dpi)</option><option value="2.083" selected>High (150 dpi)</option><option value="4.167">Print (300 dpi)</option></select>
+    </div>
+    <button class="btn hidden" id="zip">⬇ Download all (ZIP)</button>
+  </div>
+  <p id="msg" class="muted"></p>
+  <div class="thumbs" id="out"></div>
+</div>
+<script>
+  import { dropzone, download, baseName, kb } from '../../lib/common';
+  import { openForRender, renderPage } from '../../lib/pdf';
+  const root = document.getElementById('pj')!;
+  const msg = root.querySelector('#msg')!;
+  const outEl = root.querySelector('#out')!;
+  let blobs: { name: string; blob: Blob }[] = [];
+  let file: File | null = null;
+  async function run() {
+    if (!file) return;
+    outEl.innerHTML = ''; blobs = []; root.querySelector('#zip')!.classList.add('hidden');
+    try {
+      const doc = await openForRender(file);
+      const scale = +(root.querySelector('#dpi') as HTMLSelectElement).value;
+      for (let i = 1; i <= doc.numPages; i++) {
+        msg.textContent = `Rendering page ${i} of ${doc.numPages}…`;
+        const { canvas } = await renderPage(doc, i, scale);
+        const blob: Blob = await new Promise((r) => canvas.toBlob((b) => r(b!), 'image/jpeg', 0.9));
+        const name = `${baseName(file.name)}-page-${i}.jpg`;
+        blobs.push({ name, blob });
+        const fig = document.createElement('figure');
+        fig.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Page ${i}"><div>Page ${i} · ${kb(blob.size)}</div><button class="btn sm ghost">⬇ JPG</button>`;
+        fig.querySelector('button')!.addEventListener('click', () => download(blob, name));
+        outEl.appendChild(fig);
+        canvas.width = canvas.height = 0;
+      }
+      msg.textContent = `Done — ${doc.numPages} page(s).`;
+      root.querySelector('#zip')!.classList.toggle('hidden', blobs.length < 2);
+    } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
+  }
+  dropzone(root.querySelector('#drop')!, (fs) => { file = fs[0]; run(); });
+  root.querySelector('#dpi')!.addEventListener('change', run);
+  root.querySelector('#zip')!.addEventListener('click', async () => {
+    const { zipSync } = await import('fflate');
+    const files: Record<string, Uint8Array> = {};
+    for (const b of blobs) files[b.name] = new Uint8Array(await b.blob.arrayBuffer());
+    download(new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' }), `${baseName(file!.name)}-jpg.zip`);
+  });
+</script>

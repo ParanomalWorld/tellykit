@@ -1,0 +1,9 @@
+---
+import type { Tool } from '../data/tools';
+const { t } = Astro.props as { t: Tool };
+---
+<a class="tcard" href={`/tools/${t.slug}/`}>
+  <strong>{t.name}</strong>
+  <span class="hi">{t.hi}</span>
+  <p>{t.desc}</p>
+</a>
