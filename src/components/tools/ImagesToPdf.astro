@@ -1,9 +1,9 @@
+---
+import Dropzone from '../Dropzone.astro';
+import Icon from '../Icon.astro';
+---
 <div class="panel" id="ip">
-  <div class="drop" id="drop" tabindex="0" role="button">
-    <input type="file" accept="image/*" multiple />
-    <strong>📷 Choose photos / scans</strong>
-    <small>Select many at once · reorder below</small>
-  </div>
+  <Dropzone accept="image/*" multiple title="Drop photos of your documents" sub="Select many at once · reorder them below" kind="JPG, PNG or WebP images" />
   <ul class="list" id="list"></ul>
   <div class="row">
     <div class="field"><label for="sz">Page size</label><select id="sz"><option value="a4">A4 (recommended)</option><option value="fit">Same as photo</option></select></div>

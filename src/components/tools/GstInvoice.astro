@@ -1,3 +1,6 @@
+---
+import Icon from '../Icon.astro';
+---
 <div class="panel" id="gi">
   <div class="split">
     <div>
@@ -43,7 +46,7 @@
     <div class="field wide"><label>Notes / terms</label><input data-k="notes" placeholder="Thank you for your business!" /></div>
   </div>
   <div class="row" style="margin-top:14px">
-    <button class="btn" id="print">⬇ Download PDF / Print</button>
+    <button class="btn" id="print"><Icon name="printer" size={18} /> Download PDF / Print</button>
     <button class="btn ghost" id="next">New invoice (keep my details)</button>
   </div>
   <p class="muted" style="font-size:13.5px">On the print screen choose <b>“Save as PDF”</b>. Your details are saved only on this device.</p>

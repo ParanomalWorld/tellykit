@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
     "astro": "^7.4.14",
     "fflate": "^0.8.4",
     "pdf-lib": "^1.17.1",

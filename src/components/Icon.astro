@@ -1,0 +1,5 @@
+---
+import { icon } from '../lib/icons';
+const { name, size = 20, class: cls = '' } = Astro.props;
+---
+<Fragment set:html={icon(name, size, cls)} />

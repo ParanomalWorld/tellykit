@@ -1,3 +1,4 @@
+import { toast } from './toast';
 // Shared helpers used by every tool.
 
 export function $(sel: string, root: ParentNode = document) {
@@ -7,23 +8,78 @@ export function $in<T extends HTMLElement = HTMLInputElement>(sel: string, root:
   return root.querySelector(sel) as T;
 }
 
-/** Wire a .drop element: click to pick, drag & drop, and paste (Ctrl/⌘+V). */
+/** Wire a .drop element: click to pick, drag & drop, paste (Ctrl/⌘+V), sample file, and hand-off from the home page. */
 export function dropzone(el: HTMLElement, onFiles: (files: File[]) => void) {
   const input = el.querySelector('input[type=file]') as HTMLInputElement;
-  el.addEventListener('click', (e) => { if (e.target !== input) input.click(); });
+  const accept = (input.accept || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const ok = (f: File) => !accept.length || accept.some((a) => a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a);
+  const take = (fs: File[]) => {
+    const good = fs.filter(ok);
+    if (!good.length) { toast(`This tool needs ${el.dataset.kind || 'a different file type'}.`, 'err'); return; }
+    onFiles(input.multiple ? good : [good[0]]);
+  };
+  el.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-sample]') && e.target !== input) input.click(); });
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-  input.addEventListener('change', () => { if (input.files?.length) onFiles([...input.files]); input.value = ''; });
+  input.addEventListener('change', () => { if (input.files?.length) take([...input.files]); input.value = ''; });
   el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('over'); });
   el.addEventListener('dragleave', () => el.classList.remove('over'));
   el.addEventListener('drop', (e) => {
     e.preventDefault(); el.classList.remove('over');
     const files = [...(e.dataTransfer?.files || [])];
-    if (files.length) onFiles(files);
+    if (files.length) take(files);
   });
   window.addEventListener('paste', (e) => {
     const files = [...(e.clipboardData?.files || [])];
-    if (files.length) onFiles(files);
+    if (files.length) take(files);
   });
+  el.querySelector('[data-sample]')?.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    take([await samplePhoto()]);
+  });
+  takeHandoff().then((f) => { if (f && ok(f)) { onFiles([f]); toast(`Opened ${f.name}`, 'info'); } });
+}
+
+// ---- Hand-off: a file dropped on the home page opens directly inside the chosen tool (IndexedDB, any size) ----
+function idb(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('kaamkit', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('handoff');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+export async function handoff(file: File): Promise<boolean> {
+  try {
+    const db = await idb();
+    await new Promise<void>((res, rej) => { const tx = db.transaction('handoff', 'readwrite'); tx.objectStore('handoff').put({ file, ts: Date.now() }, 'f'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+    return true;
+  } catch { return false; }
+}
+async function takeHandoff(): Promise<File | null> {
+  try {
+    const db = await idb();
+    const o: any = await new Promise((res, rej) => {
+      const tx = db.transaction('handoff', 'readwrite'); const st = tx.objectStore('handoff');
+      const g = st.get('f'); g.onsuccess = () => { st.delete('f'); res(g.result); }; g.onerror = () => rej(g.error);
+    });
+    if (!o || Date.now() - o.ts > 120000) return null;
+    return o.file as File;
+  } catch { return null; }
+}
+
+/** A generated passport-style sample photo so first-time visitors can try a tool instantly. */
+export async function samplePhoto(): Promise<File> {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1200;
+  const x = c.getContext('2d')!;
+  const g = x.createLinearGradient(0, 0, 0, 1200); g.addColorStop(0, '#e6f1fc'); g.addColorStop(1, '#c9ddf1');
+  x.fillStyle = g; x.fillRect(0, 0, 900, 1200);
+  x.fillStyle = '#2b3a55'; x.beginPath(); x.ellipse(450, 1200, 370, 330, 0, Math.PI, 0); x.fill();
+  x.fillStyle = '#e2b089'; x.fillRect(395, 650, 110, 150);
+  x.beginPath(); x.ellipse(450, 500, 170, 210, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#2a211c'; x.beginPath(); x.ellipse(450, 370, 185, 115, 0, Math.PI, 0); x.fill();
+  x.beginPath(); x.arc(392, 505, 13, 0, 7); x.arc(508, 505, 13, 0, 7); x.fill();
+  x.strokeStyle = '#a5523e'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(450, 585, 48, 0.25, Math.PI - 0.25); x.stroke();
+  const b: Blob = await new Promise((r) => c.toBlob((bb) => r(bb!), 'image/jpeg', 0.95));
+  return new File([b], 'sample-photo.jpg', { type: 'image/jpeg' });
 }
 
 export function download(blob: Blob, name: string) {
@@ -32,6 +88,7 @@ export function download(blob: Blob, name: string) {
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast(`Saved ${name}`);
 }
 
 export const kb = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(2)} MB`;

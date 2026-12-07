@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 const { upi = false } = Astro.props;
 ---
 <div class="panel" id="qr" data-upi={upi ? '1' : '0'}>
@@ -19,7 +20,7 @@ const { upi = false } = Astro.props;
     </div>
     <div>
       <div class="preview" style="background:var(--bg)"><canvas id="cv" width="10" height="10" style="max-width:320px;width:100%;height:auto"></canvas></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="dl" disabled>⬇ Download PNG</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="dl" disabled><Icon name="download" size={18} /> Download PNG</button></div>
     </div>
   </div>
 </div>

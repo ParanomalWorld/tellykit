@@ -1,18 +1,16 @@
 ---
+import Dropzone from '../Dropzone.astro';
+import Icon from '../Icon.astro';
 const { cfg = {} } = Astro.props;
 ---
 <div class="panel" id="pc" data-target={cfg.targetKB || 500}>
-  <div class="drop" id="drop" tabindex="0" role="button">
-    <input type="file" accept="application/pdf,.pdf" />
-    <strong>📄 Choose a PDF to compress</strong>
-    <small>Best for scanned documents, marksheets and certificates</small>
-  </div>
+  <Dropzone accept="application/pdf,.pdf" title="Drop the PDF to compress" sub="Works best for scans, marksheets and certificates" kind="a PDF file" />
   <div class="row" style="margin-top:14px">
     <div class="field"><label for="t">Target size (KB)</label><input id="t" type="number" min="10" inputmode="numeric" value={cfg.targetKB || 500} /></div>
     <button class="btn" id="go" disabled>Compress</button>
   </div>
   <p id="msg" class="muted">Pages are re-drawn as images to hit your size, so text in the result is not selectable.</p>
-  <div class="row hidden" id="done"><button class="btn" id="dl">⬇ Download</button></div>
+  <div class="row hidden" id="done"><button class="btn" id="dl"><Icon name="download" size={18} /> Download</button></div>
 </div>
 <script>
   import { dropzone, download, kb, baseName } from '../../lib/common';
@@ -23,7 +21,7 @@ const { cfg = {} } = Astro.props;
   let file: File | null = null, out: Blob | null = null;
   dropzone(root.querySelector('#drop')!, (fs) => {
     file = fs[0]; go.disabled = false;
-    root.querySelector('#drop strong')!.textContent = `📄 ${file.name} (${kb(file.size)})`;
+    root.querySelector('#drop .drop-t')!.textContent = `${file.name} · ${kb(file.size)}`;
     msg.className = 'muted'; msg.textContent = 'Ready. Press Compress.';
     root.querySelector('#done')!.classList.add('hidden');
   });

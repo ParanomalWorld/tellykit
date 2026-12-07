@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import Trust from '../../components/Trust.astro';
+import Icon from '../../components/Icon.astro';
 import ImageTool from '../../components/tools/ImageTool.astro';
 import PdfMerge from '../../components/tools/PdfMerge.astro';
 import PdfSplit from '../../components/tools/PdfSplit.astro';
@@ -12,7 +13,7 @@ import GstInvoice from '../../components/tools/GstInvoice.astro';
 import Qr from '../../components/tools/Qr.astro';
 import Calc from '../../components/tools/Calc.astro';
 import TextTools from '../../components/tools/TextTools.astro';
-import { TOOLS, CATS, type Tool } from '../../data/tools';
+import { TOOLS, CATS, toolIcon, type Tool } from '../../data/tools';
 
 export function getStaticPaths() {
   return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } }));
@@ -41,17 +42,17 @@ const jsonld = [
     { '@type': 'ListItem', position: 3, name: t.name } ] },
 ];
 ---
-<Base title={`${t.name} — Free, Online, No Upload | KaamKit`} description={t.desc} jsonld={jsonld}>
-  <nav class="crumbs"><a href="/">Home</a> › <a href={`/category/${t.cat}/`}>{cat.name}</a></nav>
+<Base title={`${t.name} — Free, Online, No Upload | KaamKit`} description={t.desc} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat}>
   <div class="thead">
+    <span class="tile lg" style={`--c:${cat.color}`}><Icon name={toolIcon(t)} size={26} /></span>
     <div>
       <h1>{t.name}</h1>
       <div class="hi">{t.hi}</div>
       <p>{t.desc}</p>
     </div>
-    <button class="star" id="star" data-slug={t.slug} aria-pressed="false">☆ Save</button>
+    <button class="star" id="star" data-slug={t.slug} aria-pressed="false"><Icon name="star" size={16} /><span>Save</span></button>
   </div>
-  {t.note && <p class="note">ℹ️ {t.note}</p>}
+  {t.note && <p class="note"><Icon name="info" size={18} /><span>{t.note}</span></p>}
 
   {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
   {t.kind === 'pdf-merge' && <PdfMerge />}
@@ -67,24 +68,29 @@ const jsonld = [
 
   <Trust />
 
-  <section class="content">
-    <h2>How to use {t.name}</h2>
-    <ol>{steps.map((s) => <li>{s}</li>)}</ol>
-    <h2>Frequently asked questions</h2>
-    {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
-  </section>
+  <div class="below" style="margin-top:28px">
+    <section>
+      <h2>How to use</h2>
+      <ol>{steps.map((s) => <li>{s}</li>)}</ol>
+    </section>
+    <section>
+      <h2>Questions</h2>
+      {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </section>
+  </div>
 
   {related.length > 0 && <>
-    <h2 class="sec">More {cat.name} <a href={`/category/${t.cat}/`}>See all →</a></h2>
-    <div class="grid">{related.map((r) => <ToolCard t={r} />)}</div>
+    <h2 class="sec">More {cat.short.toLowerCase()} tools <a href={`/category/${t.cat}/`}>See all <Icon name="arrow" size={15} /></a></h2>
+    <div class="grid">{related.map((r) => <ToolCard t={r} compact />)}</div>
   </>}
 
   <script>
     import { toggleFav, isFav, pushRecent } from '../../lib/store';
+    import { toast } from '../../lib/toast';
     const b = document.getElementById('star')!;
     const slug = b.dataset.slug!;
-    const paint = () => { const f = isFav(slug); b.setAttribute('aria-pressed', String(f)); b.textContent = f ? '★ Saved' : '☆ Save'; };
-    b.addEventListener('click', () => { toggleFav(slug); paint(); });
+    const paint = () => { const f = isFav(slug); b.setAttribute('aria-pressed', String(f)); b.querySelector('span')!.textContent = f ? 'Saved' : 'Save'; };
+    b.addEventListener('click', () => { toggleFav(slug); paint(); toast(isFav(slug) ? 'Saved to your tools' : 'Removed from saved', 'info'); });
     paint(); pushRecent(slug);
   </script>
 </Base>

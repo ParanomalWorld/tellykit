@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import Icon from '../../components/Icon.astro';
+import { CATS, inCat, TOOLS, type Cat } from '../../data/tools';
+---
+<Base title={`All ${TOOLS.length} Free Tools — KaamKit`} description="Every KaamKit tool in one place: exam photo resizers, PDF compress and merge, image tools, GST invoice, UPI QR and calculators." crumbs={[['All tools']]} active="all">
+  <div class="thead"><div><h1>All tools</h1><p>{TOOLS.length} free tools. All of them run on your device.</p></div></div>
+  <label class="filter"><Icon name="search" size={18} /><input id="flt" type="search" placeholder="Filter tools…" autocomplete="off" aria-label="Filter tools" /></label>
+  {(Object.keys(CATS) as Cat[]).map((k) => (
+    <section data-sec>
+      <h2 class="sec"><span class="tile sm" style={`--c:${CATS[k].color}`}><Icon name={CATS[k].icon} size={16} /></span>{CATS[k].name}<small>{inCat(k).length}</small></h2>
+      <div class="grid">{inCat(k).map((t) => <div data-t={`${t.name} ${t.hi} ${t.kw.join(' ')}`.toLowerCase()}><ToolCard t={t} compact /></div>)}</div>
+    </section>
+  ))}
+  <p id="none" class="muted hidden">No tool matches. Try a different word.</p>
+  <script>
+    const f = document.getElementById('flt') as HTMLInputElement;
+    f.addEventListener('input', () => {
+      const q = f.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let any = false;
+      document.querySelectorAll<HTMLElement>('[data-sec]').forEach((sec) => {
+        let n = 0;
+        sec.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => { const m = q.every((w) => el.dataset.t!.includes(w)); el.classList.toggle('hidden', !m); if (m) n++; });
+        sec.classList.toggle('hidden', !n); if (n) any = true;
+      });
+      document.getElementById('none')!.classList.toggle('hidden', any);
+    });
+  </script>
+</Base>

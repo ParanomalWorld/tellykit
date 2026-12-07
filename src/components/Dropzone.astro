@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+interface Props { accept: string; multiple?: boolean; title: string; sub: string; kind: string; sample?: boolean; id?: string }
+const { accept, multiple = false, title, sub, kind, sample = false, id = 'drop' } = Astro.props;
+---
+<div class="drop" id={id} tabindex="0" role="button" aria-label={title} data-kind={kind}>
+  <input type="file" accept={accept} multiple={multiple} />
+  <span class="drop-ic"><Icon name="upload" size={26} /></span>
+  <strong class="drop-t">{title}</strong>
+  <span class="drop-s">{sub}</span>
+  <span class="drop-actions">
+    <span class="btn">{multiple ? 'Choose files' : 'Choose file'}</span>
+    {sample && <button type="button" class="btn ghost" data-sample>Try a sample photo</button>}
+  </span>
+  <span class="drop-note"><Icon name="lock" size={14} /> Processed on your device · 0 bytes uploaded</span>
+</div>

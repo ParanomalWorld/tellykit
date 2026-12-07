@@ -1,9 +1,13 @@
 ---
-import type { Tool } from '../data/tools';
-const { t } = Astro.props as { t: Tool };
+import Icon from './Icon.astro';
+import { CATS, toolIcon, type Tool } from '../data/tools';
+const { t, compact = false } = Astro.props as { t: Tool; compact?: boolean };
 ---
-<a class="tcard" href={`/tools/${t.slug}/`}>
-  <strong>{t.name}</strong>
-  <span class="hi">{t.hi}</span>
-  <p>{t.desc}</p>
+<a class:list={['tcard', { compact }]} href={`/tools/${t.slug}/`}>
+  <span class="tile" style={`--c:${CATS[t.cat].color}`}><Icon name={toolIcon(t)} size={20} /></span>
+  <span class="tx">
+    <strong>{t.name}</strong>
+    <span class="hi">{t.hi}</span>
+    <p>{t.desc}</p>
+  </span>
 </a>

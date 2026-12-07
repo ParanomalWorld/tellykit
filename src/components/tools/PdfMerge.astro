@@ -1,9 +1,9 @@
+---
+import Dropzone from '../Dropzone.astro';
+import Icon from '../Icon.astro';
+---
 <div class="panel" id="pm">
-  <div class="drop" id="drop" tabindex="0" role="button">
-    <input type="file" accept="application/pdf,.pdf" multiple />
-    <strong>📄 Choose PDF files</strong>
-    <small>Select 2 or more · drag & drop works too</small>
-  </div>
+  <Dropzone accept="application/pdf,.pdf" multiple title="Drop your PDF files here" sub="Select two or more PDFs · reorder them below" kind="PDF files" />
   <ul class="list" id="list"></ul>
   <div class="row">
     <button class="btn" id="go" disabled>Merge PDFs</button>

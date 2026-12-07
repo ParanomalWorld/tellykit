@@ -3,14 +3,23 @@
 
 export type Cat = 'exam' | 'image' | 'pdf' | 'business' | 'calc' | 'text';
 
-export const CATS: Record<Cat, { name: string; hi: string; icon: string; blurb: string }> = {
-  exam: { name: 'Exam & Govt Form Photos', hi: 'सरकारी फॉर्म फोटो', icon: '🪪', blurb: 'Exact size photo & signature for SSC, IBPS, UPSC, NEET, RRB, PAN, MPSC forms.' },
-  image: { name: 'Image Tools', hi: 'फोटो टूल्स', icon: '🖼️', blurb: 'Compress to exact KB, resize, convert JPG / PNG / WebP.' },
-  pdf: { name: 'PDF Tools', hi: 'PDF टूल्स', icon: '📄', blurb: 'Merge, split, compress to KB, images to PDF, PDF to JPG.' },
-  business: { name: 'Business', hi: 'बिज़नेस', icon: '🧾', blurb: 'GST invoice, UPI QR code and more for shops & freelancers.' },
-  calc: { name: 'Calculators', hi: 'कैलकुलेटर', icon: '🧮', blurb: 'EMI, GST and SIP calculators with Indian number format.' },
-  text: { name: 'Text & Dev', hi: 'टेक्स्ट', icon: '🔤', blurb: 'Word counter (Hindi/Marathi too), JSON formatter, QR code.' },
+export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: string; color: string; blurb: string }> = {
+  exam: { name: 'Exam & Govt Form Photos', short: 'Form Photos', hi: 'सरकारी फॉर्म फोटो', icon: 'id', color: '#2F8EEB', blurb: 'Exact-size photo and signature for SSC, IBPS, UPSC, NEET, RRB, PAN and MPSC forms.' },
+  pdf: { name: 'PDF Tools', short: 'PDF', hi: 'PDF टूल्स', icon: 'file', color: '#E8473A', blurb: 'Compress to a KB limit, merge, split, photos to PDF and PDF to JPG.' },
+  image: { name: 'Image Tools', short: 'Images', hi: 'फोटो टूल्स', icon: 'image', color: '#8B5CF6', blurb: 'Compress to an exact KB, resize in pixels, convert JPG, PNG and WebP.' },
+  business: { name: 'Business Tools', short: 'Business', hi: 'बिज़नेस', icon: 'receipt', color: '#F2A20C', blurb: 'GST invoices and UPI payment QR codes for shops and freelancers.' },
+  calc: { name: 'Calculators', short: 'Calculators', hi: 'कैलकुलेटर', icon: 'calc', color: '#27AE5A', blurb: 'EMI, GST and SIP calculators with lakh/crore formatting.' },
+  text: { name: 'Text & Developer', short: 'Text & Dev', hi: 'टेक्स्ट', icon: 'type', color: '#0EA5A4', blurb: 'Hindi/Marathi word counter, JSON formatter and QR code maker.' },
 };
+
+const KIND_ICON: Record<string, string> = {
+  'pdf-merge': 'merge', 'pdf-split': 'scissors', 'pdf-compress': 'shrink', 'pdf-to-jpg': 'image', 'images-to-pdf': 'file-plus',
+  'gst-invoice': 'receipt', 'upi-qr': 'qr', qr: 'qr', emi: 'calc', 'gst-calc': 'percent', sip: 'trend', 'word-count': 'type', json: 'braces',
+};
+export function toolIcon(t: Tool) {
+  if (t.kind === 'image') return t.cat === 'exam' ? (/signature/.test(t.slug) ? 'pen' : /thumb/.test(t.slug) ? 'thumb' : 'id') : /convert/.test(t.slug) ? 'refresh' : /resizer/.test(t.slug) ? 'resize' : 'shrink';
+  return KIND_ICON[t.kind] || 'grid';
+}
 
 export type ImageCfg = {
   w?: number; h?: number;          // target pixels (both set = fixed size)
@@ -232,4 +241,4 @@ export const TOOLS: Tool[] = [
 
 export const bySlug = (s: string) => TOOLS.find((t) => t.slug === s)!;
 export const inCat = (c: Cat) => TOOLS.filter((t) => t.cat === c);
-export const searchIndex = () => TOOLS.map((t) => ({ s: t.slug, n: t.name, h: t.hi, c: t.cat, k: t.kw.join(' ') }));
+export const searchIndex = () => TOOLS.map((t) => ({ s: t.slug, n: t.name, h: t.hi, c: t.cat, k: t.kw.join(' '), p: t.popular ? 1 : 0, i: toolIcon(t) }));

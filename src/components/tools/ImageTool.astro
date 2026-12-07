@@ -1,13 +1,11 @@
 ---
+import Dropzone from '../Dropzone.astro';
+import Icon from '../Icon.astro';
 const { cfg = {} } = Astro.props;
 const fmt = cfg.format || 'image/jpeg';
 ---
 <div class="panel" id="imgtool" data-cfg={JSON.stringify(cfg)}>
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose image">
-    <input type="file" accept="image/*" />
-    <strong>📷 Tap to choose a photo</strong>
-    <small>or drag & drop / paste (Ctrl+V) · JPG, PNG, WebP</small>
-  </div>
+  <Dropzone accept="image/*" title="Drop your photo here" sub="JPG, PNG or WebP · or paste with Ctrl+V" kind="a JPG, PNG or WebP image" sample />
 
   <div id="work" class="hidden">
     <div class="row" style="margin-top:16px">
@@ -51,7 +49,7 @@ const fmt = cfg.format || 'image/jpeg';
       </div>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" id="dl" disabled>⬇ Download</button>
+      <button class="btn" id="dl" disabled><Icon name="download" size={18} /> Download</button>
       <button class="btn ghost" id="again">Choose another photo</button>
     </div>
   </div>

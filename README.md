@@ -42,6 +42,20 @@ exam('ctet-photo-resizer', 'CTET', 'Photo', 240, 320, 10, 100, ['teacher']),
 
 Run the build again, and the new page, search entry and sitemap URL appear automatically.
 
+## Brand
+
+The logo, colours and usage rules are in [`brand/BRAND.md`](brand/BRAND.md). The site uses `public/logo.svg` (horizontal) and `public/favicon.svg`. The full PNG kit was delivered separately as a zip.
+
+## Features in this version
+
+- Sidebar navigation, ⌘K / `/` command palette and an all-tools page with a filter
+- Drop a photo or PDF on the home page, pick a tool, and the file opens there directly (IndexedDB hand-off, any size)
+- "Try a sample photo" button so first-time visitors see a result instantly
+- Toast notifications, saved and recent tools, light and dark theme
+- Self-hosted Figtree font (preloaded) and hand-drawn SVG icons with no icon-font download
+- Cloudflare `_headers`: immutable caching for hashed assets, plus security headers
+- Service worker: pages are network-first, assets are cache-first, works offline
+
 ## Roadmap ideas
 
 - More exam presets (CTET, Police Bharti, TET, state PSCs, university forms)

@@ -1,52 +1,128 @@
 ---
 import Base from '../layouts/Base.astro';
 import ToolCard from '../components/ToolCard.astro';
-import Trust from '../components/Trust.astro';
-import { TOOLS, CATS, inCat, type Cat } from '../data/tools';
+import Dropzone from '../components/Dropzone.astro';
+import Icon from '../components/Icon.astro';
+import { TOOLS, CATS, inCat, toolIcon, type Cat } from '../data/tools';
+
 const popular = TOOLS.filter((t) => t.popular);
-const mini = Object.fromEntries(TOOLS.map((t) => [t.slug, { n: t.name, h: t.hi }]));
+const exams = TOOLS.filter((t) => t.cat === 'exam' && /photo-resizer$/.test(t.slug) && t.slug !== 'form-photo-resizer');
+const mini = Object.fromEntries(TOOLS.map((t) => [t.slug, { n: t.name, h: t.hi, c: CATS[t.cat].color, i: toolIcon(t) }]));
 const site = Astro.site!.toString();
+const faq: [string, string][] = [
+  ['Is KaamKit really free?', 'Yes. Every tool is free with no sign-up, no watermark and no daily limit.'],
+  ['Are my photos and documents uploaded?', 'No. All processing happens inside your browser, on your own phone or computer. You can switch on airplane mode and the tools keep working.'],
+  ['Will the photo be accepted by the exam portal?', 'Each exam tool outputs the exact pixel size and KB range commonly required. Notifications change from time to time, so check the current one — every value is editable.'],
+  ['Does it work on mobile?', 'Yes. KaamKit is built for phones first, and you can add it to your home screen like an app.'],
+];
 ---
-<Base title="KaamKit — Free Form Photo Resizer, PDF to KB, GST Invoice & More" description="Resize photo & signature for SSC, IBPS, UPSC, NEET forms, compress PDF to 100KB, make GST invoices and UPI QR codes. Free, no sign-up, nothing uploaded."
-  jsonld={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'KaamKit', url: site }]}>
+<Base title="KaamKit — Exam Photo Resizer, PDF to KB, GST Invoice | Free, No Upload" description="Resize photo and signature for SSC, IBPS, UPSC and NEET forms, compress PDF to 100 KB, make GST invoices and UPI QR codes. Free, no sign-up, files never leave your device." active="home"
+  jsonld={[
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'KaamKit', url: site },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: 'KaamKit', url: site, logo: new URL('/icon-512.png', site).toString() },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ]}>
   <section class="hero">
-    <h1>Form ka photo, PDF, bill —<br /><em>sab kuch 10 second mein.</em></h1>
-    <p>Free tools for everyday Indian paperwork. Exact KB photo for SSC, IBPS and NEET forms, PDF compress, GST invoice and UPI QR. Everything runs on your phone. Nothing is uploaded.</p>
-    <ul class="pills"><li>🔒 No upload</li><li>✋ No sign-up</li><li>📶 Works offline</li><li>₹0 forever</li></ul>
+    <div>
+      <span class="eyebrow"><span class="bars"><i style="background:#2F8EEB"></i><i style="background:#E8473A"></i><i style="background:#F2A20C"></i><i style="background:#27AE5A"></i></span>{TOOLS.length} free tools · हिंदी / मराठी friendly</span>
+      <h1>Form photos, PDFs and bills — <span>done in seconds, right on your phone.</span></h1>
+      <p class="lede">Get the exact KB photo for your exam form, shrink a PDF for the portal, or make a GST invoice. Everything runs in your browser, so your documents stay with you.</p>
+      <ul class="facts">
+        <li><Icon name="check" size={16} /> No upload</li>
+        <li><Icon name="check" size={16} /> No sign-up</li>
+        <li><Icon name="check" size={16} /> No watermark</li>
+        <li><Icon name="check" size={16} /> Works offline</li>
+      </ul>
+      <div class="exam-strip" aria-label="Exam photo tools">
+        {exams.map((t) => <a href={`/tools/${t.slug}/`}>{t.name.replace(' Photo Resizer', '')}</a>)}
+        <a href="/tools/form-photo-resizer/">Any form…</a>
+      </div>
+    </div>
+    <div class="uni" id="uni">
+      <Dropzone id="uni-drop" accept="image/*,application/pdf,.pdf" title="Drop a photo or PDF" sub="We'll suggest the right tool for it" kind="a photo or PDF" />
+      <div class="uni-res hidden" id="uni-res"></div>
+      <div class="uni-quick" id="uni-quick">
+        <div class="lbl" style="padding:0 6px 4px">Or jump straight in</div>
+        {['form-photo-resizer', 'compress-pdf-to-100kb', 'gst-invoice-generator', 'upi-qr-generator'].map((s) => { const t = TOOLS.find((x) => x.slug === s)!; return (
+          <a href={`/tools/${s}/`}><span class="tile sm" style={`--c:${CATS[t.cat].color}`}><Icon name={toolIcon(t)} size={16} /></span>{t.name}<span class="go"><Icon name="chevron" size={16} /></span></a>
+        ); })}
+      </div>
+    </div>
   </section>
 
   <div id="mine" class="hidden">
-    <h2 class="sec">Your tools <small>saved & recent on this device</small></h2>
+    <h2 class="sec">Saved &amp; recent <small>on this device</small></h2>
     <div class="grid" id="mine-grid"></div>
   </div>
 
-  <h2 class="sec">Most needed <small>सबसे ज़्यादा इस्तेमाल</small></h2>
-  <div class="grid">{popular.map((t) => <ToolCard t={t} />)}</div>
+  <h2 class="sec">Most used <small>सबसे ज़्यादा इस्तेमाल</small><a href="/tools/">All {TOOLS.length} tools <Icon name="arrow" size={15} /></a></h2>
+  <div class="grid">{popular.slice(0, 12).map((t) => <ToolCard t={t} />)}</div>
 
-  <h2 class="sec">Categories</h2>
+  <h2 class="sec">Browse by category</h2>
   <div class="cats">
     {(Object.keys(CATS) as Cat[]).map((k) => (
-      <a class="cat" href={`/category/${k}/`}><span class="ic">{CATS[k].icon}</span><strong>{CATS[k].name}</strong><small>{inCat(k).length} tools · {CATS[k].hi}</small></a>
+      <a class="cat" href={`/category/${k}/`} style={`--c:${CATS[k].color}`}>
+        <span class="tile" style={`--c:${CATS[k].color}`}><Icon name={CATS[k].icon} size={20} /></span>
+        <span><strong>{CATS[k].name}</strong><br /><small>{inCat(k).length} tools · {CATS[k].hi}</small></span>
+      </a>
     ))}
   </div>
 
-  {(Object.keys(CATS) as Cat[]).map((k) => <>
-    <h2 class="sec">{CATS[k].icon} {CATS[k].name} <small>{CATS[k].hi}</small><a href={`/category/${k}/`}>All {inCat(k).length} →</a></h2>
-    <div class="grid">{inCat(k).slice(0, 4).map((t) => <ToolCard t={t} />)}</div>
-  </>)}
+  <h2 class="sec">How it works</h2>
+  <div class="steps">
+    <div><b>Pick your file</b><p>Choose a photo or PDF from your phone or computer. It is opened inside your browser.</p></div>
+    <div><b>Set the size you need</b><p>Exam tools are pre-filled with the required pixels and KB. Change anything if your form differs.</p></div>
+    <div><b>Download and upload</b><p>Save the result and upload it to the portal. Nothing was ever sent to a server.</p></div>
+  </div>
 
-  <Trust />
+  <div class="below" style="margin-top:28px">
+    <section>
+      <h2>Questions</h2>
+      {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </section>
+    <section>
+      <h2>Why people use KaamKit</h2>
+      <ol>
+        <li>Upload portals reject photos over the KB limit. KaamKit hits the exact range on the first try.</li>
+        <li>Cyber cafés charge for every resize. KaamKit is free and works on your own phone.</li>
+        <li>Other sites upload your Aadhaar or marksheet to their servers. KaamKit never does.</li>
+      </ol>
+    </section>
+  </div>
 
   <script is:inline id="kk-mini" type="application/json" set:html={JSON.stringify(mini)}></script>
   <script>
     import { favs, recents } from '../lib/store';
     import { esc } from '../lib/search';
+    import { icon } from '../lib/icons';
+    import { dropzone, handoff, kb } from '../lib/common';
+    import { toast } from '../lib/toast';
     const mini = JSON.parse(document.getElementById('kk-mini')!.textContent!);
+    const card = (s: string, star = false) => `<a class="tcard compact" href="/tools/${s}/"><span class="tile" style="--c:${mini[s].c}">${icon(mini[s].i, 20)}</span><span class="tx"><strong>${esc(mini[s].n)}</strong><span class="hi">${star ? 'Saved · ' : ''}${esc(mini[s].h)}</span></span></a>`;
+
+    const f = new Set(favs());
     const list = [...new Set([...favs(), ...recents()])].filter((s) => mini[s]).slice(0, 8);
     if (list.length) {
       document.getElementById('mine')!.classList.remove('hidden');
-      const f = new Set(favs());
-      document.getElementById('mine-grid')!.innerHTML = list.map((s) => `<a class="tcard" href="/tools/${s}/"><strong>${f.has(s) ? '★ ' : ''}${esc(mini[s].n)}</strong><span class="hi">${esc(mini[s].h)}</span></a>`).join('');
+      document.getElementById('mine-grid')!.innerHTML = list.map((s) => card(s, f.has(s))).join('');
     }
+
+    const res = document.getElementById('uni-res')!;
+    const IMG = ['form-photo-resizer', 'image-compressor', 'resize-image-to-50kb', 'jpg-to-pdf', 'image-converter', 'ssc-photo-resizer'];
+    const PDF = ['pdf-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'split-pdf', 'pdf-to-jpg'];
+    dropzone(document.getElementById('uni-drop')!, (files) => {
+      const file = files[0];
+      const isPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name);
+      const picks = isPdf ? PDF : IMG;
+      res.classList.remove('hidden'); document.getElementById('uni-quick')!.classList.add('hidden');
+      res.innerHTML = `<div class="lbl">${esc(file.name)} · ${kb(file.size)} — open it in:</div>` +
+        picks.map((s) => card(s).replace('<a ', `<a data-pick="${s}" `)).join('');
+      res.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => a.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const ok = await handoff(file);
+        if (!ok) toast('Could not pass the file — please choose it again inside the tool.', 'info');
+        location.href = a.href;
+      }));
+    });
   </script>
 </Base>

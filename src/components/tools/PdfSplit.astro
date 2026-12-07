@@ -1,9 +1,9 @@
+---
+import Dropzone from '../Dropzone.astro';
+import Icon from '../Icon.astro';
+---
 <div class="panel" id="ps">
-  <div class="drop" id="drop" tabindex="0" role="button">
-    <input type="file" accept="application/pdf,.pdf" />
-    <strong>📄 Choose a PDF</strong>
-    <small>drag & drop works too</small>
-  </div>
+  <Dropzone accept="application/pdf,.pdf" title="Drop a PDF here" sub="We will show its pages so you can pick" kind="a PDF file" />
   <div id="work" class="hidden">
     <p id="info"></p>
     <div class="row">
