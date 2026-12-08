@@ -14,7 +14,7 @@ export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: 
 
 const KIND_ICON: Record<string, string> = {
   'pdf-merge': 'merge', 'pdf-split': 'scissors', 'pdf-compress': 'shrink', 'pdf-to-jpg': 'image', 'images-to-pdf': 'file-plus',
-  'pdf-rotate': 'rotate', age: 'cake', cgpa: 'percent',
+  'pdf-rotate': 'rotate', age: 'cake', cgpa: 'grad',
   'gst-invoice': 'receipt', 'upi-qr': 'qr', qr: 'qr', emi: 'calc', 'gst-calc': 'percent', sip: 'trend', 'word-count': 'type', json: 'braces',
 };
 export function toolIcon(t: Tool) {

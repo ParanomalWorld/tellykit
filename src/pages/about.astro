@@ -1,11 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SUPPORT_URL } from '../data/site';
 ---
 <Base title="About — ZutPat" description="ZutPat makes free, private tools for everyday Indian paperwork." crumbs={[["About"]]}>
   <section class="prose">
     <h1>About ZutPat</h1>
     <p>Applying for a government exam, a PAN card or a scholarship usually means a fight with photo sizes, KB limits and PDF uploads. ZutPat fixes that in seconds, for free, right on your phone.</p>
-    <p>Built in Maharashtra, India. Suggestions and new tool requests are welcome.</p>
+    <p>Built in Maharashtra, India. Suggestions and new tool requests are welcome at <a href="mailto:hello@zutpat.com">hello@zutpat.com</a>.</p>
     <p><b>How to say it:</b> ZutPat sounds like “jhat-pat” with a Z — <b>ज़ट-पट</b>. Because that's how fast your form work should be.</p>
+    <h2>Support ZutPat</h2>
+    <p>Every tool is free, with no sign-up and no ads, and your files never leave your device. If ZutPat saved you time or a trip to the cyber cafe, you can buy us a chai. It pays for the domain and for new tools.</p>
+    <p><a class="btn support-btn" href={SUPPORT_URL} target="_blank" rel="noopener"><Icon name="coffee" size={20} /> Buy us a chai</a></p>
   </section>
 </Base>

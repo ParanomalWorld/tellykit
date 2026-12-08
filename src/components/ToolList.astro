@@ -1,0 +1,6 @@
+---
+import ToolCard from './ToolCard.astro';
+import type { Tool } from '../data/tools';
+const { tools, compact = false } = Astro.props as { tools: Tool[]; compact?: boolean };
+---
+<div class:list={['tlist', { one: tools.length < 2 }]}>{tools.map((t) => <ToolCard t={t} compact={compact} />)}</div>

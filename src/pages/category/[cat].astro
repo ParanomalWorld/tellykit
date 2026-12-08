@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ToolCard from '../../components/ToolCard.astro';
+import ToolList from '../../components/ToolList.astro';
+import ExamGroups from '../../components/ExamGroups.astro';
 import FeatureCard from '../../components/FeatureCard.astro';
 import Icon from '../../components/Icon.astro';
 import { CATS, inCat, type Cat } from '../../data/tools';
@@ -24,8 +25,13 @@ const rest = all.filter((t) => !featured.includes(t));
   <div class="sec-h"><div><h2>Start here</h2><p>The ones people open most.</p></div></div>
   <div class="features">{featured.map((t) => <FeatureCard t={t} />)}</div>
 
-  {rest.length > 0 && <>
+  {cat === 'exam' ? <>
+    <div class="sec-h"><div><h2>Pick your exam</h2><p>Photo, signature and thumb sizes for each form.</p></div><a class="more" href="/exam-photo-size/">Size chart</a></div>
+    <ExamGroups />
+    <div class="sec-h"><div><h2>For any other form</h2></div></div>
+    <ToolList tools={all.filter((t) => t.cfg?.stamp || t.slug === 'form-photo-resizer')} />
+  </> : rest.length > 0 && <>
     <div class="sec-h"><div><h2>All {c.short.toLowerCase()} tools</h2></div></div>
-    <div class="grid">{rest.map((t) => <ToolCard t={t} />)}</div>
+    <ToolList tools={rest} />
   </>}
 </Base>

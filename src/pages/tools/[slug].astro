@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ToolCard from '../../components/ToolCard.astro';
+import ToolList from '../../components/ToolList.astro';
 import Trust from '../../components/Trust.astro';
 import Icon from '../../components/Icon.astro';
 import ImageTool from '../../components/tools/ImageTool.astro';
@@ -86,7 +86,7 @@ const jsonld = [
 
   {related.length > 0 && <>
     <div class="sec-h"><div><h2>More {cat.short.toLowerCase()} tools</h2></div><a class="more" href={`/category/${t.cat}/`}>All {TOOLS.filter((x) => x.cat === t.cat).length}</a></div>
-    <div class="grid">{related.map((r) => <ToolCard t={r} compact />)}</div>
+    <ToolList tools={related.slice(0, 6)} compact />
   </>}
 
   <script>

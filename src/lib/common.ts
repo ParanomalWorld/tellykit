@@ -89,6 +89,21 @@ export function download(blob: Blob, name: string) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   toast(`Saved ${name}`);
+  supportNudge();
+}
+
+function supportNudge() {
+  try {
+    const n = +(localStorage.getItem('zp-dl') || 0) + 1;
+    localStorage.setItem('zp-dl', String(n));
+    const last = +(localStorage.getItem('zp-nudge') || 0);
+    if (n < 2 || Date.now() - last < 14 * 864e5) return;
+    const el = document.getElementById('nudge');
+    if (!el) return;
+    localStorage.setItem('zp-nudge', String(Date.now()));
+    setTimeout(() => { el.hidden = false; }, 1200);
+    el.querySelectorAll('[data-nudge-x],[data-nudge-go]').forEach((b) => b.addEventListener('click', () => { el.hidden = true; }, { once: true }));
+  } catch {}
 }
 
 export const kb = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(2)} MB`;

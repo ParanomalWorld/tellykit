@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import ToolCard from '../components/ToolCard.astro';
 import FeatureCard from '../components/FeatureCard.astro';
 import Icon from '../components/Icon.astro';
 import { TOOLS, CATS, inCat, toolIcon, bySlug, type Cat } from '../data/tools';
@@ -78,7 +77,7 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
 
   <div id="mine" class="hidden">
     <div class="sec-h"><div><h2>Your saved tools</h2><p>Kept on this device only.</p></div></div>
-    <div class="grid" id="mine-grid"></div>
+    <div class="tlist" id="mine-grid"></div>
   </div>
 
   <div class="sec-h"><div><h2>Photo for your exam form</h2><p>Pick your exam. Size and KB are already set.</p></div><a class="more" href="/exam-photo-size/">Full size chart</a></div>
@@ -132,7 +131,7 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
     import { handoff, kb } from '../lib/common';
     import { toast } from '../lib/toast';
     const mini = JSON.parse(document.getElementById('kk-mini')!.textContent!);
-    const card = (s: string, extra = '') => `<a class="tcard compact" href="/tools/${s}/" ${extra}><span class="tile md" style="--c:${mini[s].c}">${icon(mini[s].i, 18)}</span><span class="tx"><strong>${esc(mini[s].n)}</strong><span class="hi">${esc(mini[s].h)}</span></span></a>`;
+    const card = (s: string, extra = '') => `<a class="tcard compact" href="/tools/${s}/" style="--c:${mini[s].c}" ${extra}><span class="ico">${icon(mini[s].i, 22)}</span><span class="tx"><strong>${esc(mini[s].n)}</strong><span class="hi">${esc(mini[s].h)}</span></span>${icon('chevron', 16, 'go')}</a>`;
 
     const list = [...new Set([...favs(), ...recents()])].filter((s) => mini[s]).slice(0, 6);
     if (list.length) {
@@ -165,7 +164,7 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
       const isPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name);
       if (!isPdf && !file.type.startsWith('image/')) { toast('Choose a photo (JPG, PNG, WebP) or a PDF.', 'err'); return; }
       res.classList.remove('hidden');
-      res.innerHTML = `<h3>Open ${esc(file.name)} (${kb(file.size)}) in</h3><div class="picks">` + (isPdf ? PDF : IMG).map((s) => card(s, `data-pick="${s}"`)).join('') + '</div>';
+      res.innerHTML = `<h3>Open ${esc(file.name)} (${kb(file.size)}) in</h3><div class="tlist">` + (isPdf ? PDF : IMG).map((s) => card(s, `data-pick="${s}"`)).join('') + '</div>';
       res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
       res.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => a.addEventListener('click', async (e) => {
         e.preventDefault();

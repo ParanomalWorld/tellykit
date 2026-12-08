@@ -1,59 +1,122 @@
-// Hand-drawn 24×24 stroke icons (no emoji, no icon-font download).
-const P: Record<string, string> = {
-  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>',
-  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  upload: '<path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
-  download: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>',
-  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  zap: '<path d="M13 3 5 13.5h6L10.5 21 19 10.5h-6z"/>',
-  offline: '<path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.2-2.6M19 13a10 10 0 0 0-2.4-1.7M2 9.5a15 15 0 0 1 4-2.6M22 9.5a15 15 0 0 0-9.5-3.9"/><path d="M12 20h.01"/>',
-  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
-  id: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.6-2 1.9-3 3.5-3s2.9 1 3.5 3M15 10h3M15 13.5h3"/>',
-  pen: '<path d="M3 20c3-1 4.5-3.5 6-6s3.5-5 5-5 1 2.5-1 4-4.5 2.5-3 3.5 3.5-1 5-1.5 2 .5 2 1.5"/><path d="M14 20h7"/>',
-  thumb: '<path d="M8 21c-2-1.5-3-4-3-7.5C5 8 8 4 12 4s7 4 7 9.5c0 3.5-1 6-3 7.5"/><path d="M9 18c-.7-1.3-1-3-1-4.5C8 10.5 9.8 8 12 8s4 2.5 4 5.5c0 1.5-.3 3.2-1 4.5M12 12v4"/>',
-  image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/>',
-  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-  'file-plus': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11.5v6M9 14.5h6"/>',
-  merge: '<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><path d="M15 3h4a2 2 0 0 1 2 2v3M9 21H5a2 2 0 0 1-2-2v-3"/>',
-  scissors: '<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.3 8.2 20 18M8.3 15.8 20 6"/>',
-  shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
-  resize: '<rect x="3" y="3" width="11" height="11" rx="1.5"/><path d="M14 21h5a2 2 0 0 0 2-2v-5M17.5 17.5 21 21M21 21v-3.5M21 21h-3.5"/>',
-  refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/>',
-  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3"/>',
-  qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h3v3h-3zM20.5 14v.01M17 20.5h3.5V17M14 20.5v.01"/>',
-  calc: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/>',
-  percent: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
-  trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
-  type: '<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',
-  braces: '<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>',
-  rupee: '<path d="M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l9 7"/>',
-  arrow: '<path d="M5 12h14m0 0-6-6m6 6-6 6"/>',
-  chevron: '<path d="m9 6 6 6-6 6"/>',
-  shield: '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
-  sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
-  trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
-  up: '<path d="m6 15 6-6 6 6"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
-  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-  printer: '<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
-  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
-  cake: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M12 12V8M12 5.5c.8-.8.8-2 0-3-.8 1-.8 2.2 0 3z"/><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0"/>',
-  rotate: '<path d="M20 12a8 8 0 1 1-2.3-5.6L20 9"/><path d="M20 4v5h-5"/>',
-  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 4v16"/>',
-  stamp: '<rect x="4" y="3" width="16" height="13" rx="1.5"/><circle cx="12" cy="8" r="2.5"/><path d="M8 13c.6-1.3 2.2-2 4-2s3.4.7 4 2M4 19h16M7 21h10"/>',
-  clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/>',
+// Icons: Phosphor Icons (MIT, phosphoricons.com). Duotone for objects, bold for small UI glyphs.
+
+import i0 from '@phosphor-icons/core/assets/bold/magnifying-glass-bold.svg?raw';
+import i1 from '@phosphor-icons/core/assets/bold/list-bold.svg?raw';
+import i2 from '@phosphor-icons/core/assets/bold/x-bold.svg?raw';
+import i3 from '@phosphor-icons/core/assets/duotone/house-duotone.svg?raw';
+import coffee from '@phosphor-icons/core/assets/duotone/coffee-duotone.svg?raw';
+import i4 from '@phosphor-icons/core/assets/duotone/squares-four-duotone.svg?raw';
+import i5 from '@phosphor-icons/core/assets/duotone/star-duotone.svg?raw';
+import i6 from '@phosphor-icons/core/assets/duotone/clock-duotone.svg?raw';
+import i7 from '@phosphor-icons/core/assets/bold/upload-simple-bold.svg?raw';
+import i8 from '@phosphor-icons/core/assets/bold/download-simple-bold.svg?raw';
+import i9 from '@phosphor-icons/core/assets/bold/check-bold.svg?raw';
+import i10 from '@phosphor-icons/core/assets/duotone/warning-circle-duotone.svg?raw';
+import i11 from '@phosphor-icons/core/assets/duotone/info-duotone.svg?raw';
+import i12 from '@phosphor-icons/core/assets/duotone/lock-simple-duotone.svg?raw';
+import i13 from '@phosphor-icons/core/assets/duotone/lightning-duotone.svg?raw';
+import i14 from '@phosphor-icons/core/assets/duotone/wifi-slash-duotone.svg?raw';
+import i15 from '@phosphor-icons/core/assets/duotone/device-mobile-duotone.svg?raw';
+import i16 from '@phosphor-icons/core/assets/duotone/identification-card-duotone.svg?raw';
+import i17 from '@phosphor-icons/core/assets/duotone/signature-duotone.svg?raw';
+import i18 from '@phosphor-icons/core/assets/duotone/fingerprint-duotone.svg?raw';
+import i19 from '@phosphor-icons/core/assets/duotone/image-duotone.svg?raw';
+import i20 from '@phosphor-icons/core/assets/duotone/file-pdf-duotone.svg?raw';
+import i21 from '@phosphor-icons/core/assets/duotone/file-plus-duotone.svg?raw';
+import i22 from '@phosphor-icons/core/assets/duotone/files-duotone.svg?raw';
+import i23 from '@phosphor-icons/core/assets/duotone/scissors-duotone.svg?raw';
+import i24 from '@phosphor-icons/core/assets/duotone/arrows-in-simple-duotone.svg?raw';
+import i25 from '@phosphor-icons/core/assets/duotone/frame-corners-duotone.svg?raw';
+import i26 from '@phosphor-icons/core/assets/duotone/arrows-clockwise-duotone.svg?raw';
+import i27 from '@phosphor-icons/core/assets/duotone/receipt-duotone.svg?raw';
+import i28 from '@phosphor-icons/core/assets/duotone/qr-code-duotone.svg?raw';
+import i29 from '@phosphor-icons/core/assets/duotone/calculator-duotone.svg?raw';
+import i30 from '@phosphor-icons/core/assets/duotone/percent-duotone.svg?raw';
+import i31 from '@phosphor-icons/core/assets/duotone/trend-up-duotone.svg?raw';
+import i32 from '@phosphor-icons/core/assets/duotone/text-aa-duotone.svg?raw';
+import i33 from '@phosphor-icons/core/assets/duotone/brackets-curly-duotone.svg?raw';
+import i34 from '@phosphor-icons/core/assets/duotone/currency-inr-duotone.svg?raw';
+import i35 from '@phosphor-icons/core/assets/bold/arrow-right-bold.svg?raw';
+import i36 from '@phosphor-icons/core/assets/bold/caret-right-bold.svg?raw';
+import i37 from '@phosphor-icons/core/assets/duotone/shield-check-duotone.svg?raw';
+import i38 from '@phosphor-icons/core/assets/duotone/sparkle-duotone.svg?raw';
+import i39 from '@phosphor-icons/core/assets/duotone/trash-duotone.svg?raw';
+import i40 from '@phosphor-icons/core/assets/bold/caret-up-bold.svg?raw';
+import i41 from '@phosphor-icons/core/assets/bold/caret-down-bold.svg?raw';
+import i42 from '@phosphor-icons/core/assets/duotone/copy-duotone.svg?raw';
+import i43 from '@phosphor-icons/core/assets/duotone/printer-duotone.svg?raw';
+import i44 from '@phosphor-icons/core/assets/bold/plus-bold.svg?raw';
+import i45 from '@phosphor-icons/core/assets/duotone/sun-duotone.svg?raw';
+import i46 from '@phosphor-icons/core/assets/duotone/moon-duotone.svg?raw';
+import i47 from '@phosphor-icons/core/assets/duotone/cake-duotone.svg?raw';
+import i48 from '@phosphor-icons/core/assets/duotone/arrow-clockwise-duotone.svg?raw';
+import i49 from '@phosphor-icons/core/assets/duotone/table-duotone.svg?raw';
+import i50 from '@phosphor-icons/core/assets/duotone/user-square-duotone.svg?raw';
+import i51 from '@phosphor-icons/core/assets/duotone/clipboard-text-duotone.svg?raw';
+import i52 from '@phosphor-icons/core/assets/duotone/graduation-cap-duotone.svg?raw';
+import i53 from '@phosphor-icons/core/assets/duotone/calendar-check-duotone.svg?raw';
+
+const RAW: Record<string, string> = { coffee,
+  'search': i0,
+  'menu': i1,
+  'x': i2,
+  'home': i3,
+  'grid': i4,
+  'star': i5,
+  'clock': i6,
+  'upload': i7,
+  'download': i8,
+  'check': i9,
+  'alert': i10,
+  'info': i11,
+  'lock': i12,
+  'zap': i13,
+  'offline': i14,
+  'phone': i15,
+  'id': i16,
+  'pen': i17,
+  'thumb': i18,
+  'image': i19,
+  'file': i20,
+  'file-plus': i21,
+  'merge': i22,
+  'scissors': i23,
+  'shrink': i24,
+  'resize': i25,
+  'refresh': i26,
+  'receipt': i27,
+  'qr': i28,
+  'calc': i29,
+  'percent': i30,
+  'trend': i31,
+  'type': i32,
+  'braces': i33,
+  'rupee': i34,
+  'arrow': i35,
+  'chevron': i36,
+  'shield': i37,
+  'sparkle': i38,
+  'trash': i39,
+  'up': i40,
+  'down': i41,
+  'copy': i42,
+  'printer': i43,
+  'plus': i44,
+  'sun': i45,
+  'moon': i46,
+  'cake': i47,
+  'rotate': i48,
+  'table': i49,
+  'stamp': i50,
+  'clipboard': i51,
+  'grad': i52,
+  'calendar': i53,
 };
 
+const inner = (s: string) => s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+const CACHE: Record<string, string> = {};
+
 export function icon(name: string, size = 20, cls = '') {
-  return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.grid}</svg>`;
+  const body = CACHE[name] ??= inner(RAW[name] || RAW.grid);
+  return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${body}</svg>`;
 }
