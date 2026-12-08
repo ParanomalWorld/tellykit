@@ -1,95 +1,127 @@
 ---
 import Base from '../layouts/Base.astro';
 import ToolCard from '../components/ToolCard.astro';
-import Dropzone from '../components/Dropzone.astro';
+import FeatureCard from '../components/FeatureCard.astro';
 import Icon from '../components/Icon.astro';
-import { TOOLS, CATS, inCat, toolIcon, type Cat } from '../data/tools';
+import { TOOLS, CATS, inCat, toolIcon, bySlug, type Cat } from '../data/tools';
 
-const popular = TOOLS.filter((t) => t.popular);
 const exams = TOOLS.filter((t) => t.cat === 'exam' && /photo-resizer$/.test(t.slug) && t.slug !== 'form-photo-resizer');
+const quick = ['form-photo-resizer', 'image-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf', 'name-and-date-on-photo', 'gst-invoice-generator', 'upi-qr-generator', 'age-calculator', 'pdf-to-jpg', 'image-converter', 'word-counter'].map(bySlug);
+const featured: [Cat, string, string, string[]][] = [
+  ['exam', 'Exam form photos', 'Exact pixels and KB for every big exam, ready to upload.', ['ssc-photo-resizer', 'ibps-signature-resizer', 'name-and-date-on-photo']],
+  ['pdf', 'PDF work', 'Shrink, join and fix PDFs for any upload portal.', ['compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf']],
+  ['business', 'For shops and freelancers', 'Proper GST bills and a printable UPI QR for your counter.', ['gst-invoice-generator', 'upi-qr-generator', 'emi-calculator']],
+];
 const mini = Object.fromEntries(TOOLS.map((t) => [t.slug, { n: t.name, h: t.hi, c: CATS[t.cat].color, i: toolIcon(t) }]));
 const site = Astro.site!.toString();
 const faq: [string, string][] = [
-  ['Is ZutPat really free?', 'Yes. Every tool is free with no sign-up, no watermark and no daily limit.'],
-  ['Are my photos and documents uploaded?', 'No. All processing happens inside your browser, on your own phone or computer. You can switch on airplane mode and the tools keep working.'],
-  ['Will the photo be accepted by the exam portal?', 'Each exam tool outputs the exact pixel size and KB range commonly required. Notifications change from time to time, so check the current one — every value is editable.'],
-  ['Does it work on mobile?', 'Yes. ZutPat is built for phones first, and you can add it to your home screen like an app.'],
+  ['Is ZutPat free?', 'Yes. Every tool is free, with no sign-up, no watermark and no daily limit.'],
+  ['Are my photos and documents uploaded anywhere?', 'No. Everything runs inside your browser on your own phone or computer. Turn on airplane mode and the tools still work.'],
+  ['Will the exam portal accept the photo?', 'Each exam tool is set to the pixel size and KB range commonly asked for. Notices change, so check yours. Every value can be edited.'],
+  ['Does it work on a phone?', 'Yes. ZutPat is built for phones first, and you can add it to your home screen like an app.'],
 ];
+const ssc = bySlug('ssc-photo-resizer').cfg;
 ---
-<Base title="ZutPat — Exam Photo Resizer, PDF to KB, GST Invoice | Free, No Upload" description="Resize photo and signature for SSC, IBPS, UPSC and NEET forms, compress PDF to 100 KB, make GST invoices and UPI QR codes. Free, no sign-up, files never leave your device." active="home"
+<Base title="ZutPat: Exam Photo Resizer, PDF to KB, GST Invoice. Free, nothing uploaded" description="Resize photo and signature for SSC, IBPS, UPSC and NEET forms, compress PDF to 100 KB, make GST invoices and UPI QR codes. Free, no sign-up, and your files never leave your device." active="home"
   jsonld={[
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'ZutPat', url: site },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'ZutPat', url: site, logo: new URL('/icon-512.png', site).toString() },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: 'ZutPat', url: site, logo: new URL('/icon-512.png', site).toString(), email: 'hello@zutpat.com' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ]}>
-  <section class="hero">
+  <section class="hero" id="hero">
     <div>
-      <span class="eyebrow"><span class="bars"><i style="background:#2F8EEB"></i><i style="background:#E8473A"></i><i style="background:#F2A20C"></i><i style="background:#27AE5A"></i></span>{TOOLS.length} free tools · हिंदी / मराठी friendly</span>
-      <h1>Form photos, PDFs and bills — <span>done in seconds, right on your phone.</span></h1>
-      <p class="lede">Get the exact KB photo for your exam form, shrink a PDF for the portal, or make a GST invoice. Everything runs in your browser, so your documents stay with you.</p>
-      <ul class="facts">
-        <li><Icon name="check" size={16} /> No upload</li>
+      <h1>Exam photos, PDFs and bills. Ready zut&#8209;pat.</h1>
+      <p class="lede">Set the exact pixels and KB your form asks for, shrink a PDF for the upload portal, or make a GST bill. It all runs on your phone, so your documents never leave it.</p>
+      <div class="cta">
+        <button type="button" class="btn lg" id="pick"><Icon name="upload" size={19} /> Choose a photo or PDF</button>
+        <a class="btn lg ghost" href="/exam-photo-size/"><Icon name="table" size={19} /> Exam size chart</a>
+      </div>
+      <ul class="assure">
+        <li><Icon name="check" size={16} /> Nothing uploaded</li>
         <li><Icon name="check" size={16} /> No sign-up</li>
-        <li><Icon name="check" size={16} /> No watermark</li>
         <li><Icon name="check" size={16} /> Works offline</li>
+        <li><Icon name="check" size={16} /> हिंदी / मराठी friendly</li>
       </ul>
-      <div class="exam-strip" aria-label="Exam photo tools">
-        {exams.map((t) => <a href={`/tools/${t.slug}/`}>{t.name.replace(' Photo Resizer', '')}</a>)}
-        <a href="/tools/form-photo-resizer/">Any form…</a>
-        <a href="/exam-photo-size/">Size chart →</a>
-      </div>
+      <input type="file" id="uni-input" accept="image/*,application/pdf,.pdf" hidden />
     </div>
-    <div class="uni" id="uni">
-      <Dropzone id="uni-drop" accept="image/*,application/pdf,.pdf" title="Drop a photo or PDF" sub="We'll suggest the right tool for it" kind="a photo or PDF" />
-      <div class="uni-actions"><button type="button" class="btn ghost sm" id="paste"><Icon name="clipboard" size={16} /> Paste from clipboard</button><a class="btn ghost sm" href="/exam-photo-size/"><Icon name="table" size={16} /> Exam size chart</a></div>
-      <div class="uni-res hidden" id="uni-res"></div>
-      <div class="uni-quick" id="uni-quick">
-        <div class="lbl" style="padding:0 6px 4px">Or jump straight in</div>
-        {['form-photo-resizer', 'compress-pdf-to-100kb', 'gst-invoice-generator', 'upi-qr-generator'].map((s) => { const t = TOOLS.find((x) => x.slug === s)!; return (
-          <a href={`/tools/${s}/`}><span class="tile sm" style={`--c:${CATS[t.cat].color}`}><Icon name={toolIcon(t)} size={16} /></span>{t.name}<span class="go"><Icon name="chevron" size={16} /></span></a>
-        ); })}
+
+    <figure class="spec" id="spec" style="margin:0" aria-label="Example: an SSC photo resized to 276 by 354 pixels and 38 KB">
+      <div class="spec-top">
+        <span class="exam"><span class="tile sm" style="--c:var(--blue)"><Icon name="id" size={15} /></span>SSC photo</span>
+        <span>JPG</span>
       </div>
-    </div>
+      <div class="spec-stage">
+        <svg class="photo" viewBox="0 0 200 236" aria-hidden="true">
+          <rect x="14" y="10" width="140" height="180" rx="4" fill="var(--blue)" />
+          <circle cx="84" cy="80" r="30" fill="#fff" />
+          <path d="M28 190c0-40 26-60 56-60s56 20 56 60z" fill="#fff" />
+          <path d="M14 206h140M14 200v12M154 200v12" stroke="var(--ink)" stroke-width="2" />
+          <text x="84" y="228" text-anchor="middle" font-size="15" font-weight="750" fill="var(--ink)" style="font-family:var(--display)">{ssc.w} px</text>
+          <path d="M170 10v180M164 10h12M164 190h12" stroke="var(--ink)" stroke-width="2" />
+          <text x="186" y="104" text-anchor="middle" font-size="15" font-weight="750" fill="var(--ink)" transform="rotate(90 186 104)" style="font-family:var(--display)">{ssc.h} px</text>
+        </svg>
+        <div class="spec-facts">
+          <div>Size<b>{ssc.w} × {ssc.h} px</b></div>
+          <div>Allowed<b>{ssc.minKB}–{ssc.maxKB} KB</b></div>
+          <div>Your file<b id="spec-kb">2.4 MB</b></div>
+        </div>
+      </div>
+      <div class="meter" style={`--min:${ssc.minKB / 60 * 100};--max:${ssc.maxKB / 60 * 100};--at:99`}>
+        <div class="track"><div class="zone"></div></div>
+        <div class="pin" id="pin"><span id="pin-l">2.4 MB</span><i></i></div>
+        <div class="scale"><span>0 KB</span><span>{ssc.minKB}</span><span>{ssc.maxKB}</span><span>60 KB+</span></div>
+      </div>
+      <figcaption class="spec-foot"><span>Drop any photo here to start</span><span class="stamp"><Icon name="check" size={15} /> Ready to upload</span></figcaption>
+    </figure>
   </section>
+  <div class="uni-res hidden" id="uni-res"></div>
 
   <div id="mine" class="hidden">
-    <h2 class="sec">Saved &amp; recent <small>on this device</small></h2>
+    <div class="sec-h"><div><h2>Your saved tools</h2><p>Kept on this device only.</p></div></div>
     <div class="grid" id="mine-grid"></div>
   </div>
 
-  <h2 class="sec">Most used <small>सबसे ज़्यादा इस्तेमाल</small><a href="/tools/">All {TOOLS.length} tools <Icon name="arrow" size={15} /></a></h2>
-  <div class="grid">{popular.slice(0, 12).map((t) => <ToolCard t={t} />)}</div>
+  <div class="sec-h"><div><h2>Photo for your exam form</h2><p>Pick your exam. Size and KB are already set.</p></div><a class="more" href="/exam-photo-size/">Full size chart</a></div>
+  <div class="exams">
+    {exams.map((t) => <a class="exam-chip" href={`/tools/${t.slug}/`}><b>{t.name.replace(' Photo Resizer', '')}</b><span>{t.cfg.w} × {t.cfg.h} px</span><span>{t.cfg.minKB}–{t.cfg.maxKB} KB</span></a>)}
+    <a class="exam-chip any" href="/tools/form-photo-resizer/"><b>Other form</b><span>Type your own size</span></a>
+  </div>
 
-  <h2 class="sec">Browse by category</h2>
-  <div class="cats">
+  <div class="sec-h"><div><h2>Quick actions</h2></div><a class="more" href="/tools/">All {TOOLS.length} tools</a></div>
+  <div class="quick">
+    {quick.map((t) => <a class="qa" href={`/tools/${t.slug}/`}><span class="tile md" style={`--c:${CATS[t.cat].color}`}><Icon name={toolIcon(t)} size={18} /></span>{t.name.replace(/ \(.*\)$/, '')}</a>)}
+  </div>
+
+  <div class="sec-h"><div><h2>Every tool, filed by job</h2><p>Open a box to see what's inside.</p></div></div>
+  <div class="shelf">
     {(Object.keys(CATS) as Cat[]).map((k) => (
-      <a class="cat" href={`/category/${k}/`} style={`--c:${CATS[k].color}`}>
-        <span class="tile" style={`--c:${CATS[k].color}`}><Icon name={CATS[k].icon} size={20} /></span>
-        <span><strong>{CATS[k].name}</strong><br /><small>{inCat(k).length} tools · {CATS[k].hi}</small></span>
+      <a class="boxfile" href={`/category/${k}/`} style={`--c:${CATS[k].color}`}>
+        <span class="label"><b>{CATS[k].short}</b><small>{CATS[k].hi}</small></span>
+        <span class="hole"></span>
+        <span class="glyph"><Icon name={CATS[k].icon} size={30} /><span class="count">{inCat(k).length}</span></span>
       </a>
     ))}
   </div>
 
-  <h2 class="sec">How it works</h2>
+  {featured.map(([cat, title, sub, slugs]) => <>
+    <div class="sec-h"><div><h2>{title}</h2><p>{sub}</p></div><a class="more" href={`/category/${cat}/`}>All {inCat(cat).length} {CATS[cat].short.toLowerCase()} tools</a></div>
+    <div class="features">{slugs.map((s) => <FeatureCard t={bySlug(s)} />)}</div>
+  </>)}
+
+  <div class="sec-h"><div><h2>How it works</h2></div></div>
   <div class="steps">
-    <div><b>Pick your file</b><p>Choose a photo or PDF from your phone or computer. It is opened inside your browser.</p></div>
-    <div><b>Set the size you need</b><p>Exam tools are pre-filled with the required pixels and KB. Change anything if your form differs.</p></div>
-    <div><b>Download and upload</b><p>Save the result and upload it to the portal. Nothing was ever sent to a server.</p></div>
+    <div><b>Choose your file</b><p>Pick a photo or PDF from your phone. It opens inside your browser.</p></div>
+    <div><b>Set the size you need</b><p>Exam tools come set to the right pixels and KB. Change anything your form asks for.</p></div>
+    <div><b>Download and upload</b><p>Save the result and upload it to the portal. Nothing was sent to any server.</p></div>
   </div>
 
-  <div class="below" style="margin-top:28px">
-    <section>
-      <h2>Questions</h2>
-      {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
-    </section>
-    <section>
-      <h2>Why people use ZutPat</h2>
-      <ol>
-        <li>Upload portals reject photos over the KB limit. ZutPat hits the exact range on the first try.</li>
-        <li>Cyber cafés charge for every resize. ZutPat is free and works on your own phone.</li>
-        <li>Other sites upload your Aadhaar or marksheet to their servers. ZutPat never does.</li>
-      </ol>
-    </section>
+  <div class="below">
+    <section><h2>Questions</h2>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
+    <section><h2>Why ZutPat</h2><ol>
+      <li>Portals reject photos that are even 1 KB over the limit. ZutPat lands inside the range on the first try.</li>
+      <li>Cyber cafés charge for every resize. ZutPat is free on your own phone.</li>
+      <li>Many sites upload your Aadhaar or marksheet to their servers. ZutPat never does.</li>
+    </ol></section>
   </div>
 
   <script is:inline id="kk-mini" type="application/json" set:html={JSON.stringify(mini)}></script>
@@ -97,44 +129,59 @@ const faq: [string, string][] = [
     import { favs, recents } from '../lib/store';
     import { esc } from '../lib/search';
     import { icon } from '../lib/icons';
-    import { dropzone, handoff, kb } from '../lib/common';
+    import { handoff, kb } from '../lib/common';
     import { toast } from '../lib/toast';
     const mini = JSON.parse(document.getElementById('kk-mini')!.textContent!);
-    const card = (s: string, star = false) => `<a class="tcard compact" href="/tools/${s}/"><span class="tile" style="--c:${mini[s].c}">${icon(mini[s].i, 20)}</span><span class="tx"><strong>${esc(mini[s].n)}</strong><span class="hi">${star ? 'Saved · ' : ''}${esc(mini[s].h)}</span></span></a>`;
+    const card = (s: string, extra = '') => `<a class="tcard compact" href="/tools/${s}/" ${extra}><span class="tile md" style="--c:${mini[s].c}">${icon(mini[s].i, 18)}</span><span class="tx"><strong>${esc(mini[s].n)}</strong><span class="hi">${esc(mini[s].h)}</span></span></a>`;
 
-    const f = new Set(favs());
-    const list = [...new Set([...favs(), ...recents()])].filter((s) => mini[s]).slice(0, 8);
+    const list = [...new Set([...favs(), ...recents()])].filter((s) => mini[s]).slice(0, 6);
     if (list.length) {
       document.getElementById('mine')!.classList.remove('hidden');
-      document.getElementById('mine-grid')!.innerHTML = list.map((s) => card(s, f.has(s))).join('');
+      document.getElementById('mine-grid')!.innerHTML = list.map((s) => card(s)).join('');
     }
 
+    // The spec card's one animation: the file size drops into the allowed range.
+    const spec = document.getElementById('spec')!;
+    const pin = document.getElementById('pin')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const land = () => {
+      (spec.querySelector('.meter') as HTMLElement).style.setProperty('--at', String(38 / 60 * 100));
+      let n = 2400; const end = 38, t0 = performance.now();
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / 1500), v = Math.round(n - (n - end) * (1 - Math.pow(1 - p, 3)));
+        const label = v >= 1000 ? `${(v / 1000).toFixed(1)} MB` : `${v} KB`;
+        document.getElementById('pin-l')!.textContent = label; document.getElementById('spec-kb')!.textContent = label;
+        if (p < 1) requestAnimationFrame(step); else spec.classList.add('done');
+      };
+      reduce ? (step(t0 + 2000)) : requestAnimationFrame(step);
+    };
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { setTimeout(land, 350); o.disconnect(); } }, { threshold: .5 }).observe(spec);
+
+    // Universal open: pick or drop a file anywhere in the hero, then choose a tool.
     const res = document.getElementById('uni-res')!;
-    const IMG = ['form-photo-resizer', 'image-compressor', 'resize-image-to-50kb', 'jpg-to-pdf', 'image-converter', 'ssc-photo-resizer'];
-    const PDF = ['pdf-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'split-pdf', 'pdf-to-jpg'];
-    const pick = (files: File[]) => {
-      const file = files[0];
+    const IMG = ['form-photo-resizer', 'image-compressor', 'name-and-date-on-photo', 'jpg-to-pdf', 'image-converter', 'resize-image-to-50kb'];
+    const PDF = ['pdf-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'split-pdf', 'rotate-pdf', 'pdf-to-jpg'];
+    const pick = (file: File) => {
       const isPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name);
-      const picks = isPdf ? PDF : IMG;
-      res.classList.remove('hidden'); document.getElementById('uni-quick')!.classList.add('hidden');
-      res.innerHTML = `<div class="lbl">${esc(file.name)} · ${kb(file.size)} — open it in:</div>` +
-        picks.map((s) => card(s).replace('<a ', `<a data-pick="${s}" `)).join('');
+      if (!isPdf && !file.type.startsWith('image/')) { toast('Choose a photo (JPG, PNG, WebP) or a PDF.', 'err'); return; }
+      res.classList.remove('hidden');
+      res.innerHTML = `<h3>Open ${esc(file.name)} (${kb(file.size)}) in</h3><div class="picks">` + (isPdf ? PDF : IMG).map((s) => card(s, `data-pick="${s}"`)).join('') + '</div>';
+      res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
       res.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => a.addEventListener('click', async (e) => {
         e.preventDefault();
-        const ok = await handoff(file);
-        if (!ok) toast('Could not pass the file — please choose it again inside the tool.', 'info');
+        if (!(await handoff(file))) toast('Could not pass the file along. Choose it again inside the tool.', 'info');
         location.href = a.href;
       }));
     };
-    dropzone(document.getElementById('uni-drop')!, pick);
-    document.getElementById('paste')!.addEventListener('click', async () => {
-      try {
-        for (const item of await navigator.clipboard.read()) {
-          const type = item.types.find((t) => t.startsWith('image/') || t === 'application/pdf');
-          if (type) { const b = await item.getType(type); pick([new File([b], `pasted.${type.split('/')[1]}`, { type })]); return; }
-        }
-        toast('No image or PDF found on the clipboard. Copy a photo first.', 'info');
-      } catch { toast('Clipboard blocked by the browser. Press Ctrl+V instead.', 'info'); }
-    });
+    const input = document.getElementById('uni-input') as HTMLInputElement;
+    document.getElementById('pick')!.addEventListener('click', () => input.click());
+    spec.addEventListener('click', () => input.click());
+    spec.style.cursor = 'pointer';
+    input.addEventListener('change', () => { if (input.files?.[0]) pick(input.files[0]); input.value = ''; });
+    const hero = document.getElementById('hero')!;
+    hero.addEventListener('dragover', (e) => { e.preventDefault(); hero.classList.add('over'); });
+    hero.addEventListener('dragleave', () => hero.classList.remove('over'));
+    hero.addEventListener('drop', (e) => { e.preventDefault(); hero.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) pick(f); });
+    window.addEventListener('paste', (e) => { const f = e.clipboardData?.files?.[0]; if (f) pick(f); });
   </script>
 </Base>

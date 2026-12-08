@@ -5,11 +5,11 @@ import Icon from '../../components/Icon.astro';
 import { CATS, inCat, TOOLS, type Cat } from '../../data/tools';
 ---
 <Base title={`All ${TOOLS.length} Free Tools — ZutPat`} description="Every ZutPat tool in one place: exam photo resizers, PDF compress and merge, image tools, GST invoice, UPI QR and calculators." crumbs={[['All tools']]} active="all">
-  <div class="thead"><div><h1>All tools</h1><p>{TOOLS.length} free tools. All of them run on your device.</p></div></div>
+  <div class="page-h"><h1>All tools</h1><p>{TOOLS.length} free tools, filed by job. Every one runs on your device.</p></div>
   <label class="filter"><Icon name="search" size={18} /><input id="flt" type="search" placeholder="Filter tools…" autocomplete="off" aria-label="Filter tools" /></label>
   {(Object.keys(CATS) as Cat[]).map((k) => (
     <section data-sec>
-      <h2 class="sec"><span class="tile sm" style={`--c:${CATS[k].color}`}><Icon name={CATS[k].icon} size={16} /></span>{CATS[k].name}<small>{inCat(k).length}</small></h2>
+      <div class="sec-h" style="margin-top:36px"><span class="tile" style={`--c:${CATS[k].color}`}><Icon name={CATS[k].icon} size={20} /></span><div><h2>{CATS[k].name}</h2><p>{inCat(k).length} tools · {CATS[k].hi}</p></div></div>
       <div class="grid">{inCat(k).map((t) => <div data-t={`${t.name} ${t.hi} ${t.kw.join(' ')}`.toLowerCase()}><ToolCard t={t} compact /></div>)}</div>
     </section>
   ))}

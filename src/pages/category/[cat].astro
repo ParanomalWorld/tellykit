@@ -1,16 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
+import FeatureCard from '../../components/FeatureCard.astro';
 import Icon from '../../components/Icon.astro';
 import { CATS, inCat, type Cat } from '../../data/tools';
 export function getStaticPaths() { return Object.keys(CATS).map((cat) => ({ params: { cat } })); }
 const cat = Astro.params.cat as Cat;
 const c = CATS[cat];
+const all = inCat(cat);
+const featured = [...all.filter((t) => t.popular), ...all.filter((t) => !t.popular)].slice(0, 3);
+const rest = all.filter((t) => !featured.includes(t));
 ---
-<Base title={`${c.name} — Free Online, No Upload | ZutPat`} description={c.blurb} crumbs={[[c.name]]} active={cat}>
-  <div class="thead">
-    <span class="tile lg" style={`--c:${c.color}`}><Icon name={c.icon} size={26} /></span>
-    <div><h1>{c.name}</h1><div class="hi">{c.hi} · {inCat(cat).length} tools</div><p>{c.blurb}</p></div>
-  </div>
-  <div class="grid">{inCat(cat).map((t) => <ToolCard t={t} />)}</div>
+<Base title={`${c.name}: free, online, nothing uploaded | ZutPat`} description={c.blurb} crumbs={[[c.name]]} active={cat}>
+  <section class="cat-hero" style={`--c:${c.color}`}>
+    <div class="label">
+      <h1>{c.name}</h1>
+      <div class="hi">{c.hi}</div>
+      <p>{c.blurb}</p>
+    </div>
+    <div class="count"><div><b>{all.length}</b><span>tools inside</span></div><span class="hole"></span></div>
+  </section>
+
+  <div class="sec-h"><div><h2>Start here</h2><p>The ones people open most.</p></div></div>
+  <div class="features">{featured.map((t) => <FeatureCard t={t} />)}</div>
+
+  {rest.length > 0 && <>
+    <div class="sec-h"><div><h2>All {c.short.toLowerCase()} tools</h2></div></div>
+    <div class="grid">{rest.map((t) => <ToolCard t={t} />)}</div>
+  </>}
 </Base>

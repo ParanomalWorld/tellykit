@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import { CATS, toolIcon, type Tool } from '../data/tools';
+import { illustration } from '../lib/illus';
+const { t } = Astro.props as { t: Tool };
+---
+<a class="fcard" href={`/tools/${t.slug}/`} style={`--c:${CATS[t.cat].color}`}>
+  <div class="art" set:html={illustration(t)} />
+  <div class="body">
+    <span class="tile md" style={`--c:${CATS[t.cat].color}`}><Icon name={toolIcon(t)} size={18} /></span>
+    <div><h3>{t.name}</h3><p>{t.desc}</p></div>
+  </div>
+</a>

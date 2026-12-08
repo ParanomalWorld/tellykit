@@ -9,8 +9,8 @@ const { accept, multiple = false, title, sub, kind, sample = false, id = 'drop' 
   <strong class="drop-t">{title}</strong>
   <span class="drop-s">{sub}</span>
   <span class="drop-actions">
-    <span class="btn">{multiple ? 'Choose files' : 'Choose file'}</span>
-    {sample && <button type="button" class="btn ghost" data-sample>Try a sample photo</button>}
+    <span class="btn">{multiple ? 'Choose files' : 'Choose a file'}</span>
+    {sample && <button type="button" class="btn ghost" data-sample>Try with a sample photo</button>}
   </span>
-  <span class="drop-note"><Icon name="lock" size={14} /> Processed on your device · 0 bytes uploaded</span>
+  <span class="drop-note"><Icon name="lock" size={14} /> Opens on your device. Nothing is uploaded.</span>
 </div>

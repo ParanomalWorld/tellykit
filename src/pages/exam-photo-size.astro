@@ -25,10 +25,9 @@ const faq: [string, string][] = [
 ---
 <Base title="Exam Photo & Signature Size Chart (SSC, IBPS, UPSC, NEET, RRB, PAN) | ZutPat" description="One table with the photo and signature size in pixels and KB for SSC, IBPS, SBI, UPSC, NEET, RRB, PAN card and MPSC forms, with a one-click resizer for each." crumbs={[['Exam size chart']]} active="sizes"
   jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
-  <div class="thead">
-    <span class="tile lg" style="--c:#2F8EEB"><Icon name="table" size={26} /></span>
-    <div><h1>Exam photo &amp; signature size chart</h1><div class="hi">सभी परीक्षाओं के फोटो और हस्ताक्षर का साइज</div>
-    <p>Pixel size and KB range for common Indian exam and government forms. Click any size to open a resizer that is already set to it.</p></div>
+  <div class="page-h">
+    <h1>Exam photo &amp; signature size chart</h1>
+    <p>Pixel size and KB range for common Indian exam and government forms. Click any size to open a resizer already set to it. सभी परीक्षाओं के फोटो और हस्ताक्षर का साइज।</p>
   </div>
   <p class="note"><Icon name="info" size={18} /><span>These are the commonly published values. Rules change between notifications, so always confirm in the official notice for your exam.</span></p>
   <div class="size-table">

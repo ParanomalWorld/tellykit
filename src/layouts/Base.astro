@@ -4,8 +4,9 @@ import fontUrl from '@fontsource-variable/figtree/files/figtree-latin-wght-norma
 import Icon from '../components/Icon.astro';
 import { searchIndex, CATS, inCat, TOOLS, type Cat } from '../data/tools';
 
-interface Props { title: string; description: string; jsonld?: object[]; crumbs?: [string, string?][]; active?: string }
-const { title, description, jsonld = [], crumbs = [], active = '' } = Astro.props;
+interface Props { title: string; description: string; jsonld?: object[]; crumbs?: [string, string?][]; active?: string; tool?: string }
+const { title, description, jsonld = [], crumbs = [], active = '', tool = '' } = Astro.props;
+const logoW30 = 149, logoW26 = 129;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og-image.png', Astro.site);
 const idx = JSON.stringify(searchIndex());
@@ -44,22 +45,29 @@ const cats = Object.keys(CATS) as Cat[];
   <a class="skip" href="#content">Skip to content</a>
   <div class="shell">
     <aside class="side" id="side" aria-label="Main navigation">
-      <a class="brand" href="/" aria-label="ZutPat home"><img class="logo-img" src="/logo.svg" alt="ZutPat" width="149" height="30" /></a>
+      <a class="brand" href="/" aria-label="ZutPat home"><img class="logo-img" src="/logo.svg" alt="ZutPat" width={logoW30} height="30" /></a>
       <button type="button" class="side-search" data-open-search><Icon name="search" size={16} /><span>Search tools</span><kbd>/</kbd></button>
       <a class:list={['nav-a', { on: active === 'home' }]} href="/"><Icon name="home" size={18} /> Home</a>
       <a class:list={['nav-a', { on: active === 'all' }]} href="/tools/"><Icon name="grid" size={18} /> All tools <span class="n">{TOOLS.length}</span></a>
-      <a class="nav-a" href="/#mine" data-saved-link><Icon name="star" size={18} /> Saved &amp; recent</a>
       <a class:list={['nav-a', { on: active === 'sizes' }]} href="/exam-photo-size/"><Icon name="table" size={18} /> Exam size chart</a>
-      <div class="nav-h">Categories</div>
-      {cats.map((c) => (
-        <a class:list={['nav-a', { on: active === c }]} href={`/category/${c}/`}>
-          <span class="dot" style={`background:${CATS[c].color}`}></span>{CATS[c].short}<span class="n">{inCat(c).length}</span>
-        </a>
-      ))}
+      <a class="nav-a" href="/#mine"><Icon name="star" size={18} /> Saved tools</a>
+      <div class="nav-h">Tools</div>
+      {cats.map((c) => {
+        const list = inCat(c);
+        const open = active === c;
+        return (
+          <details class:list={['cat-nav', { on: open }]} open={open}>
+            <summary><span class="tile sm" style={`--c:${CATS[c].color}`}><Icon name={CATS[c].icon} size={15} /></span>{CATS[c].short}<span class="n">{list.length}</span><Icon name="chevron" size={15} class="chev" /></summary>
+            <ul>
+              {list.slice(0, 5).map((t) => <li><a href={`/tools/${t.slug}/`} class:list={{ on: tool === t.slug }}>{t.name}</a></li>)}
+              <li class="all"><a href={`/category/${c}/`}>All {list.length} tools</a></li>
+            </ul>
+          </details>
+        );
+      })}
       <div class="side-foot">
         <a class="nav-a" href="/privacy/"><Icon name="shield" size={18} /> Privacy</a>
-        <a class="nav-a" href="/about/"><Icon name="info" size={18} /> About</a>
-        <span class="badge"><Icon name="lock" size={14} /> 100% on-device processing</span>
+        <a class="nav-a" href="/about/"><Icon name="info" size={18} /> About ZutPat</a>
       </div>
     </aside>
     <div class="scrim" data-close-nav></div>
@@ -67,15 +75,15 @@ const cats = Object.keys(CATS) as Cat[];
     <div class="main">
       <header class="topbar">
         <button type="button" class="icon-btn menu-btn" data-open-nav aria-label="Open menu"><Icon name="menu" size={18} /></button>
-        <a class="top-logo" href="/" aria-label="ZutPat home"><img class="logo-img" src="/logo.svg" alt="ZutPat" width="129" height="26" /></a>
+        <a class="top-logo" href="/" aria-label="ZutPat home"><img class="logo-img" src="/logo.svg" alt="ZutPat" width={logoW26} height="26" /></a>
         <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a>
-          {crumbs.map(([label, href]) => <><Icon name="chevron" size={14} />{href ? <a href={href}>{label}</a> : <b>{label}</b>}</>)}
+          {crumbs.length ? <><a href="/">Home</a>{crumbs.map(([label, href]) => <><Icon name="chevron" size={14} />{href ? <a href={href}>{label}</a> : <b>{label}</b>}</>)}</> : <b>Home</b>}
         </nav>
         <div class="right">
-          <button type="button" class="icon-btn top-search" data-open-search aria-label="Search tools"><Icon name="search" size={18} /></button>
+          <button type="button" class="top-search" data-open-search><Icon name="search" size={16} /><span>Search {TOOLS.length} tools</span><kbd>Ctrl K</kbd></button>
+          <button type="button" class="icon-btn search-mini" data-open-search aria-label="Search tools"><Icon name="search" size={18} /></button>
+          <span class="local" title="Every tool runs inside your browser. Files are never uploaded."><span class="dot"></span><span class="t">On your device</span></span>
           <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Switch light or dark theme"><Icon name="sun" size={18} class="sun" /><Icon name="moon" size={18} class="moon" /></button>
-          <span class="local"><Icon name="lock" size={14} /><span class="t">Files never leave your device</span></span>
         </div>
       </header>
 
@@ -85,11 +93,13 @@ const cats = Object.keys(CATS) as Cat[];
 
       <footer class="foot">
         <div class="in">
-          <span class="stripe"><i style="background:#2F8EEB"></i><i style="background:#E8473A"></i><i style="background:#F2A20C"></i><i style="background:#27AE5A"></i></span>
-          <span>© {new Date().getFullYear()} ZutPat · Free tools for forms, PDFs and bills</span>
+          <span class="bars"><i style="background:var(--blue)"></i><i style="background:var(--red)"></i><i style="background:var(--amber)"></i><i style="background:var(--green)"></i></span>
+          <span>© {new Date().getFullYear()} ZutPat. Free tools for forms, PDFs and bills.</span>
           {cats.map((c) => <a href={`/category/${c}/`}>{CATS[c].short}</a>)}
+          <a href="/exam-photo-size/">Exam size chart</a>
           <a href="/privacy/">Privacy</a>
           <a href="/about/">About</a>
+          <a href="mailto:hello@zutpat.com">hello@zutpat.com</a>
         </div>
       </footer>
     </div>
@@ -97,7 +107,7 @@ const cats = Object.keys(CATS) as Cat[];
 
   <div class="cmd" id="cmd" hidden role="dialog" aria-modal="true" aria-label="Search tools">
     <div class="cmd-box">
-      <div class="cmd-in"><Icon name="search" size={20} /><input id="cmd-q" type="search" placeholder="Search 30+ tools — try “ssc photo” or “pdf 100kb”" autocomplete="off" spellcheck="false" /><kbd>Esc</kbd></div>
+      <div class="cmd-in"><Icon name="search" size={20} /><input id="cmd-q" type="search" placeholder="Search tools, for example ssc photo or pdf 100kb" autocomplete="off" spellcheck="false" /><kbd>Esc</kbd></div>
       <div class="cmd-list" id="cmd-list" role="listbox"></div>
       <div class="cmd-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>/</kbd> or <kbd>Ctrl K</kbd> to search anywhere</span></div>
     </div>

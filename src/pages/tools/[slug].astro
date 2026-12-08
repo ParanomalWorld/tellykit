@@ -43,34 +43,37 @@ const jsonld = [
     { '@type': 'ListItem', position: 3, name: t.name } ] },
 ];
 ---
-<Base title={`${t.name} — Free, Online, No Upload | ZutPat`} description={t.desc} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat}>
-  <div class="thead">
+<Base title={`${t.name}: free, online, nothing uploaded | ZutPat`} description={t.desc} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat} tool={t.slug}>
+  <div class="tool-head">
     <span class="tile lg" style={`--c:${cat.color}`}><Icon name={toolIcon(t)} size={26} /></span>
-    <div>
+    <div class="tt">
+      <a class="cat-link" href={`/category/${t.cat}/`}>{cat.name}</a>
       <h1>{t.name}</h1>
-      <div class="hi">{t.hi}</div>
-      <p>{t.desc}</p>
     </div>
-    <button class="star" id="star" data-slug={t.slug} aria-pressed="false"><Icon name="star" size={16} /><span>Save</span></button>
+    <div class="acts"><button class="star" id="star" data-slug={t.slug} aria-pressed="false"><Icon name="star" size={16} /><span>Save</span></button></div>
   </div>
+  <p class="tool-lede">{t.desc} <span class="hi">{t.hi}</span></p>
   {t.note && <p class="note"><Icon name="info" size={18} /><span>{t.note}</span></p>}
 
-  {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
-  {t.kind === 'pdf-merge' && <PdfMerge />}
-  {t.kind === 'pdf-split' && <PdfSplit />}
-  {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
-  {t.kind === 'pdf-to-jpg' && <PdfToJpg />}
-  {t.kind === 'images-to-pdf' && <ImagesToPdf />}
-  {t.kind === 'gst-invoice' && <GstInvoice />}
-  {t.kind === 'upi-qr' && <Qr upi />}
-  {t.kind === 'qr' && <Qr />}
-  {t.kind === 'pdf-rotate' && <PdfRotate />}
-  {(['emi', 'gst-calc', 'sip', 'age', 'cgpa'] as string[]).includes(t.kind) && <Calc kind={t.kind} />}
-  {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
+  <div class="workspace">
+    {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
+    {t.kind === 'pdf-merge' && <PdfMerge />}
+    {t.kind === 'pdf-split' && <PdfSplit />}
+    {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
+    {t.kind === 'pdf-to-jpg' && <PdfToJpg />}
+    {t.kind === 'images-to-pdf' && <ImagesToPdf />}
+    {t.kind === 'gst-invoice' && <GstInvoice />}
+    {t.kind === 'upi-qr' && <Qr upi />}
+    {t.kind === 'qr' && <Qr />}
+    {t.kind === 'pdf-rotate' && <PdfRotate />}
+    {(['emi', 'gst-calc', 'sip', 'age', 'cgpa'] as string[]).includes(t.kind) && <Calc kind={t.kind} />}
+    {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
+    <div class="statusbar"><span class="st"><span class="dot"></span>Ready</span><span>Runs in this browser. Nothing is uploaded.</span><span class="r"><Icon name="offline" size={14} /> Works offline</span></div>
+  </div>
 
   <Trust />
 
-  <div class="below" style="margin-top:28px">
+  <div class="below">
     <section>
       <h2>How to use</h2>
       <ol>{steps.map((s) => <li>{s}</li>)}</ol>
@@ -82,7 +85,7 @@ const jsonld = [
   </div>
 
   {related.length > 0 && <>
-    <h2 class="sec">More {cat.short.toLowerCase()} tools <a href={`/category/${t.cat}/`}>See all <Icon name="arrow" size={15} /></a></h2>
+    <div class="sec-h"><div><h2>More {cat.short.toLowerCase()} tools</h2></div><a class="more" href={`/category/${t.cat}/`}>All {TOOLS.filter((x) => x.cat === t.cat).length}</a></div>
     <div class="grid">{related.map((r) => <ToolCard t={r} compact />)}</div>
   </>}
 
