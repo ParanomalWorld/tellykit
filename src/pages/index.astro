@@ -10,16 +10,16 @@ const exams = TOOLS.filter((t) => t.cat === 'exam' && /photo-resizer$/.test(t.sl
 const mini = Object.fromEntries(TOOLS.map((t) => [t.slug, { n: t.name, h: t.hi, c: CATS[t.cat].color, i: toolIcon(t) }]));
 const site = Astro.site!.toString();
 const faq: [string, string][] = [
-  ['Is KaamKit really free?', 'Yes. Every tool is free with no sign-up, no watermark and no daily limit.'],
+  ['Is ZutPat really free?', 'Yes. Every tool is free with no sign-up, no watermark and no daily limit.'],
   ['Are my photos and documents uploaded?', 'No. All processing happens inside your browser, on your own phone or computer. You can switch on airplane mode and the tools keep working.'],
   ['Will the photo be accepted by the exam portal?', 'Each exam tool outputs the exact pixel size and KB range commonly required. Notifications change from time to time, so check the current one — every value is editable.'],
-  ['Does it work on mobile?', 'Yes. KaamKit is built for phones first, and you can add it to your home screen like an app.'],
+  ['Does it work on mobile?', 'Yes. ZutPat is built for phones first, and you can add it to your home screen like an app.'],
 ];
 ---
-<Base title="KaamKit — Exam Photo Resizer, PDF to KB, GST Invoice | Free, No Upload" description="Resize photo and signature for SSC, IBPS, UPSC and NEET forms, compress PDF to 100 KB, make GST invoices and UPI QR codes. Free, no sign-up, files never leave your device." active="home"
+<Base title="ZutPat — Exam Photo Resizer, PDF to KB, GST Invoice | Free, No Upload" description="Resize photo and signature for SSC, IBPS, UPSC and NEET forms, compress PDF to 100 KB, make GST invoices and UPI QR codes. Free, no sign-up, files never leave your device." active="home"
   jsonld={[
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'KaamKit', url: site },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'KaamKit', url: site, logo: new URL('/icon-512.png', site).toString() },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'ZutPat', url: site },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: 'ZutPat', url: site, logo: new URL('/icon-512.png', site).toString() },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ]}>
   <section class="hero">
@@ -36,10 +36,12 @@ const faq: [string, string][] = [
       <div class="exam-strip" aria-label="Exam photo tools">
         {exams.map((t) => <a href={`/tools/${t.slug}/`}>{t.name.replace(' Photo Resizer', '')}</a>)}
         <a href="/tools/form-photo-resizer/">Any form…</a>
+        <a href="/exam-photo-size/">Size chart →</a>
       </div>
     </div>
     <div class="uni" id="uni">
       <Dropzone id="uni-drop" accept="image/*,application/pdf,.pdf" title="Drop a photo or PDF" sub="We'll suggest the right tool for it" kind="a photo or PDF" />
+      <div class="uni-actions"><button type="button" class="btn ghost sm" id="paste"><Icon name="clipboard" size={16} /> Paste from clipboard</button><a class="btn ghost sm" href="/exam-photo-size/"><Icon name="table" size={16} /> Exam size chart</a></div>
       <div class="uni-res hidden" id="uni-res"></div>
       <div class="uni-quick" id="uni-quick">
         <div class="lbl" style="padding:0 6px 4px">Or jump straight in</div>
@@ -81,11 +83,11 @@ const faq: [string, string][] = [
       {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
     </section>
     <section>
-      <h2>Why people use KaamKit</h2>
+      <h2>Why people use ZutPat</h2>
       <ol>
-        <li>Upload portals reject photos over the KB limit. KaamKit hits the exact range on the first try.</li>
-        <li>Cyber cafés charge for every resize. KaamKit is free and works on your own phone.</li>
-        <li>Other sites upload your Aadhaar or marksheet to their servers. KaamKit never does.</li>
+        <li>Upload portals reject photos over the KB limit. ZutPat hits the exact range on the first try.</li>
+        <li>Cyber cafés charge for every resize. ZutPat is free and works on your own phone.</li>
+        <li>Other sites upload your Aadhaar or marksheet to their servers. ZutPat never does.</li>
       </ol>
     </section>
   </div>
@@ -110,7 +112,7 @@ const faq: [string, string][] = [
     const res = document.getElementById('uni-res')!;
     const IMG = ['form-photo-resizer', 'image-compressor', 'resize-image-to-50kb', 'jpg-to-pdf', 'image-converter', 'ssc-photo-resizer'];
     const PDF = ['pdf-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'split-pdf', 'pdf-to-jpg'];
-    dropzone(document.getElementById('uni-drop')!, (files) => {
+    const pick = (files: File[]) => {
       const file = files[0];
       const isPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name);
       const picks = isPdf ? PDF : IMG;
@@ -123,6 +125,16 @@ const faq: [string, string][] = [
         if (!ok) toast('Could not pass the file — please choose it again inside the tool.', 'info');
         location.href = a.href;
       }));
+    };
+    dropzone(document.getElementById('uni-drop')!, pick);
+    document.getElementById('paste')!.addEventListener('click', async () => {
+      try {
+        for (const item of await navigator.clipboard.read()) {
+          const type = item.types.find((t) => t.startsWith('image/') || t === 'application/pdf');
+          if (type) { const b = await item.getType(type); pick([new File([b], `pasted.${type.split('/')[1]}`, { type })]); return; }
+        }
+        toast('No image or PDF found on the clipboard. Copy a photo first.', 'info');
+      } catch { toast('Clipboard blocked by the browser. Press Ctrl+V instead.', 'info'); }
     });
   </script>
 </Base>

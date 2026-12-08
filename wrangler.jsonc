@@ -1,0 +1,10 @@
+// Only used if you deploy with Cloudflare Workers ("npx wrangler deploy").
+// Cloudflare Pages ignores this file. Both serve the same static site from ./dist.
+{
+  "name": "zutpat",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

@@ -18,6 +18,15 @@ const { kind } = Astro.props;
     <div class="field"><label for="n">Years</label><input id="n" type="number" inputmode="numeric" value="15" /></div>
     <div class="field"><label for="u">Step-up % / year</label><input id="u" type="number" inputmode="decimal" value="0" /></div>
   </div>}
+  {kind === 'age' && <div class="row">
+    <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date" value="2002-06-15" /></div>
+    <div class="field"><label for="on">Age as on</label><input id="on" type="date" /></div>
+  </div>}
+  {kind === 'cgpa' && <div class="row">
+    <div class="field"><label for="cg">CGPA</label><input id="cg" type="number" step="0.01" min="0" max="10" inputmode="decimal" value="8.2" /></div>
+    <div class="field"><label for="fx">Formula</label><select id="fx"><option value="9.5">CBSE / most boards (× 9.5)</option><option value="10">× 10</option><option value="sub">(CGPA − 0.75) × 10 (some universities)</option><option value="sub5">(CGPA − 0.5) × 10 (some universities)</option></select></div>
+    <div class="field"><label for="pc">or Percentage %</label><input id="pc" type="number" step="0.01" min="0" max="100" inputmode="decimal" placeholder="e.g. 78" /></div>
+  </div>}
   <div id="out" style="margin-top:18px"></div>
 </div>
 <script>
@@ -60,7 +69,28 @@ const { kind } = Astro.props;
       <details style="margin-top:14px"><summary>Year-wise growth</summary><div style="overflow-x:auto"><table class="t"><thead><tr><th>Year</th><th>Monthly SIP ₹</th><th>Invested ₹</th><th>Value ₹</th></tr></thead><tbody>${rows}</tbody></table></div></details>
       <p class="muted" style="font-size:13px">Estimate only. Mutual fund returns are not guaranteed.</p>`;
   }
-  const run = () => (kind === 'emi' ? emi() : kind === 'gst-calc' ? gst() : sip());
+  function age() {
+    const on = root.querySelector('#on') as HTMLInputElement;
+    if (!on.value) on.value = new Date().toISOString().slice(0, 10);
+    const d = new Date(s('dob')), t = new Date(on.value);
+    if (isNaN(+d) || isNaN(+t) || t < d) return (out.innerHTML = '<p class="muted">Enter a valid date of birth before the "as on" date.</p>');
+    let y = t.getFullYear() - d.getFullYear(), m = t.getMonth() - d.getMonth(), dd = t.getDate() - d.getDate();
+    if (dd < 0) { m--; dd += new Date(t.getFullYear(), t.getMonth(), 0).getDate(); }
+    if (m < 0) { y--; m += 12; }
+    const days = Math.round((+t - +d) / 864e5);
+    const next = new Date(t.getFullYear(), d.getMonth(), d.getDate()); if (next <= t) next.setFullYear(next.getFullYear() + 1);
+    out.innerHTML = `<div class="big-num">${y} years ${m} months ${dd} days</div>
+      <p class="muted">${inr(days)} days in total · ${inr(Math.floor(days / 7))} weeks · next birthday in ${Math.round((+next - +t) / 864e5)} days</p>`;
+  }
+  function cgpa() {
+    const fx = s('fx'), pc = n('pc'), cg = n('cg');
+    const toPct = (c: number) => fx === 'sub' ? (c - 0.75) * 10 : fx === 'sub5' ? (c - 0.5) * 10 : c * +fx;
+    const toCg = (p: number) => fx === 'sub' ? p / 10 + 0.75 : fx === 'sub5' ? p / 10 + 0.5 : p / +fx;
+    const a = pc > 0 ? `<div class="big-num">${toCg(pc).toFixed(2)} CGPA</div><p class="muted">${pc}% converted with the chosen formula.</p>`
+      : `<div class="big-num">${toPct(cg).toFixed(2)}%</div><p class="muted">CGPA ${cg} converted with the chosen formula.</p>`;
+    out.innerHTML = a + '<p class="muted" style="font-size:13px">Use the formula printed on your marksheet or university rules — it is what the form will check.</p>';
+  }
+  const run = () => (kind === 'emi' ? emi() : kind === 'gst-calc' ? gst() : kind === 'sip' ? sip() : kind === 'age' ? age() : cgpa());
   root.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', run));
   run();
 </script>

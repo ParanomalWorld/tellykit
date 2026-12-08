@@ -15,6 +15,7 @@ const cats = Object.keys(CATS) as Cat[];
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <script is:inline>try{var t=localStorage.getItem("kk-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -27,7 +28,7 @@ const cats = Object.keys(CATS) as Cat[];
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="KaamKit" />
+  <meta property="og:site_name" content="ZutPat" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
@@ -43,11 +44,12 @@ const cats = Object.keys(CATS) as Cat[];
   <a class="skip" href="#content">Skip to content</a>
   <div class="shell">
     <aside class="side" id="side" aria-label="Main navigation">
-      <a class="brand" href="/" aria-label="KaamKit home"><img class="logo-img" src="/logo.svg" alt="KaamKit" width="160" height="30" /></a>
+      <a class="brand" href="/" aria-label="ZutPat home"><img class="logo-img" src="/logo.svg" alt="ZutPat" width="149" height="30" /></a>
       <button type="button" class="side-search" data-open-search><Icon name="search" size={16} /><span>Search tools</span><kbd>/</kbd></button>
       <a class:list={['nav-a', { on: active === 'home' }]} href="/"><Icon name="home" size={18} /> Home</a>
       <a class:list={['nav-a', { on: active === 'all' }]} href="/tools/"><Icon name="grid" size={18} /> All tools <span class="n">{TOOLS.length}</span></a>
       <a class="nav-a" href="/#mine" data-saved-link><Icon name="star" size={18} /> Saved &amp; recent</a>
+      <a class:list={['nav-a', { on: active === 'sizes' }]} href="/exam-photo-size/"><Icon name="table" size={18} /> Exam size chart</a>
       <div class="nav-h">Categories</div>
       {cats.map((c) => (
         <a class:list={['nav-a', { on: active === c }]} href={`/category/${c}/`}>
@@ -65,13 +67,14 @@ const cats = Object.keys(CATS) as Cat[];
     <div class="main">
       <header class="topbar">
         <button type="button" class="icon-btn menu-btn" data-open-nav aria-label="Open menu"><Icon name="menu" size={18} /></button>
-        <a class="top-logo" href="/" aria-label="KaamKit home"><img class="logo-img" src="/logo.svg" alt="KaamKit" width="139" height="26" /></a>
+        <a class="top-logo" href="/" aria-label="ZutPat home"><img class="logo-img" src="/logo.svg" alt="ZutPat" width="129" height="26" /></a>
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href="/">Home</a>
           {crumbs.map(([label, href]) => <><Icon name="chevron" size={14} />{href ? <a href={href}>{label}</a> : <b>{label}</b>}</>)}
         </nav>
         <div class="right">
           <button type="button" class="icon-btn top-search" data-open-search aria-label="Search tools"><Icon name="search" size={18} /></button>
+          <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Switch light or dark theme"><Icon name="sun" size={18} class="sun" /><Icon name="moon" size={18} class="moon" /></button>
           <span class="local"><Icon name="lock" size={14} /><span class="t">Files never leave your device</span></span>
         </div>
       </header>
@@ -83,7 +86,7 @@ const cats = Object.keys(CATS) as Cat[];
       <footer class="foot">
         <div class="in">
           <span class="stripe"><i style="background:#2F8EEB"></i><i style="background:#E8473A"></i><i style="background:#F2A20C"></i><i style="background:#27AE5A"></i></span>
-          <span>© {new Date().getFullYear()} KaamKit · Free tools for forms, PDFs and bills</span>
+          <span>© {new Date().getFullYear()} ZutPat · Free tools for forms, PDFs and bills</span>
           {cats.map((c) => <a href={`/category/${c}/`}>{CATS[c].short}</a>)}
           <a href="/privacy/">Privacy</a>
           <a href="/about/">About</a>
@@ -110,6 +113,12 @@ const cats = Object.keys(CATS) as Cat[];
     document.querySelector('[data-open-nav]')?.addEventListener('click', () => body.classList.add('nav-open'));
     document.querySelector('[data-close-nav]')?.addEventListener('click', () => body.classList.remove('nav-open'));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') body.classList.remove('nav-open'); });
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+      const root = document.documentElement;
+      const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = dark ? 'light' : 'dark';
+      try { localStorage.setItem('kk-theme', root.dataset.theme); } catch {}
+    });
     if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }

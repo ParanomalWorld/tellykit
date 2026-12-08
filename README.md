@@ -1,4 +1,4 @@
-# KaamKit
+# ZutPat
 
 Free, private tools for everyday Indian paperwork: exam form photo/signature resizers, compressing images and PDFs to an exact KB, merging and splitting PDFs, GST invoices, UPI QR codes and calculators.
 
@@ -55,6 +55,13 @@ The logo, colours and usage rules are in [`brand/BRAND.md`](brand/BRAND.md). The
 - Self-hosted Figtree font (preloaded) and hand-drawn SVG icons with no icon-font download
 - Cloudflare `_headers`: immutable caching for hashed assets, plus security headers
 - Service worker: pages are network-first, assets are cache-first, works offline
+
+## Added in the ZutPat update
+
+- "Continue with" chaining: send a result straight into the next tool (photo to PDF, PDF to compress, and more)
+- New tools: Name & Date on Photo, Rotate PDF, Age Calculator (as on date), CGPA to Percentage
+- `/exam-photo-size/`: an exam size chart generated from the tool registry, so it stays in sync
+- `/llms.txt` for AI search engines, a light/dark theme toggle, and Paste from clipboard on the home page
 
 ## Roadmap ideas
 

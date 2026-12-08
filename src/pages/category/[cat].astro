@@ -7,7 +7,7 @@ export function getStaticPaths() { return Object.keys(CATS).map((cat) => ({ para
 const cat = Astro.params.cat as Cat;
 const c = CATS[cat];
 ---
-<Base title={`${c.name} — Free Online, No Upload | KaamKit`} description={c.blurb} crumbs={[[c.name]]} active={cat}>
+<Base title={`${c.name} — Free Online, No Upload | ZutPat`} description={c.blurb} crumbs={[[c.name]]} active={cat}>
   <div class="thead">
     <span class="tile lg" style={`--c:${c.color}`}><Icon name={c.icon} size={26} /></span>
     <div><h1>{c.name}</h1><div class="hi">{c.hi} · {inCat(cat).length} tools</div><p>{c.blurb}</p></div>

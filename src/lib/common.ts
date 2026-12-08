@@ -42,7 +42,7 @@ export function dropzone(el: HTMLElement, onFiles: (files: File[]) => void) {
 // ---- Hand-off: a file dropped on the home page opens directly inside the chosen tool (IndexedDB, any size) ----
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('kaamkit', 1);
+    const r = indexedDB.open('zutpat', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('handoff');
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });

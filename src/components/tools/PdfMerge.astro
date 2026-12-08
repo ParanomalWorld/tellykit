@@ -10,11 +10,13 @@ import Icon from '../Icon.astro';
     <button class="btn ghost hidden" id="add">+ Add more</button>
   </div>
   <p id="msg" class="muted"></p>
+  <div id="chain"></div>
 </div>
 <script>
   import { dropzone, download, kb } from '../../lib/common';
   import { fileList } from '../../lib/filelist';
   import { merge } from '../../lib/pdf';
+  import { chainBar } from '../../lib/chain';
   const root = document.getElementById('pm')!;
   const go = root.querySelector('#go') as HTMLButtonElement;
   const msg = root.querySelector('#msg')!;
@@ -31,6 +33,7 @@ import Icon from '../Icon.astro';
       const b = await merge(list.files);
       download(b, 'merged.pdf');
       msg.textContent = `Done — merged.pdf (${kb(b.size)}) downloaded.`;
+      chainBar(root.querySelector('#chain')!, () => new File([b], 'merged.pdf', { type: 'application/pdf' }), [['pdf-compressor', 'Compress it'], ['rotate-pdf', 'Rotate pages']]);
     } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
     go.disabled = false;
   });

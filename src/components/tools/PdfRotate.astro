@@ -1,0 +1,45 @@
+---
+import Dropzone from '../Dropzone.astro';
+import Icon from '../Icon.astro';
+---
+<div class="panel" id="pr">
+  <Dropzone accept="application/pdf,.pdf" title="Drop the PDF to rotate" sub="Fix sideways or upside-down scans" kind="a PDF file" />
+  <div id="work" class="hidden">
+    <p id="info"></p>
+    <div class="row">
+      <div class="field"><label for="by">Rotate</label>
+        <select id="by"><option value="90">90° clockwise</option><option value="180">180° (upside down)</option><option value="270">90° anti-clockwise</option></select>
+      </div>
+      <div class="field"><label for="pg">Pages (blank = all, or e.g. 1, 3-4)</label><input id="pg" placeholder="All pages" /></div>
+      <button class="btn" id="go"><Icon name="rotate" size={18} /> Rotate &amp; download</button>
+    </div>
+    <div id="chain"></div>
+  </div>
+</div>
+<script>
+  import { dropzone, download, kb, parseRanges, baseName } from '../../lib/common';
+  import { rotate, loadPdfLib } from '../../lib/pdf';
+  import { chainBar } from '../../lib/chain';
+  import { toast } from '../../lib/toast';
+  const root = document.getElementById('pr')!;
+  let file: File | null = null, total = 0;
+  dropzone(root.querySelector('#drop')!, async (fs) => {
+    try {
+      file = fs[0];
+      total = (await loadPdfLib(file)).getPageCount();
+      root.querySelector('#info')!.innerHTML = `<b>${file.name}</b> — ${total} page${total > 1 ? 's' : ''}, ${kb(file.size)}`;
+      root.querySelector('#work')!.classList.remove('hidden');
+    } catch (e: any) { toast(e.message, 'err'); }
+  });
+  root.querySelector('#go')!.addEventListener('click', async () => {
+    try {
+      const spec = (root.querySelector('#pg') as HTMLInputElement).value.trim();
+      const idx = spec ? parseRanges(spec, total) : null;
+      if (idx && !idx.length) throw new Error('No valid pages selected.');
+      const b = await rotate(file!, +(root.querySelector('#by') as HTMLSelectElement).value, idx);
+      const name = `${baseName(file!.name)}-rotated.pdf`;
+      download(b, name);
+      chainBar(root.querySelector('#chain')!, () => new File([b], name, { type: 'application/pdf' }), [['pdf-compressor', 'Compress it'], ['merge-pdf', 'Merge with more PDFs']]);
+    } catch (e: any) { toast(e.message, 'err'); }
+  });
+</script>

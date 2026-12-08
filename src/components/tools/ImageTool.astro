@@ -26,6 +26,10 @@ const fmt = cfg.format || 'image/jpeg';
       </div>
     </div>
 
+    {cfg.stamp && <div class="row" style="margin-top:12px">
+      <div class="field"><label for="sn">Name on photo</label><input id="sn" placeholder="RAHUL SHARMA" autocomplete="name" style="text-transform:uppercase" /></div>
+      <div class="field"><label for="sd">Date on photo</label><input id="sd" type="date" /></div>
+    </div>}
     <div class="row" id="framing" style="margin-top:12px">
       <div class="field"><label for="fit">Fit</label>
         <select id="fit"><option value="cover">Fill frame (crop)</option><option value="contain">Show whole photo (white border)</option></select>
@@ -52,6 +56,7 @@ const fmt = cfg.format || 'image/jpeg';
       <button class="btn" id="dl" disabled><Icon name="download" size={18} /> Download</button>
       <button class="btn ghost" id="again">Choose another photo</button>
     </div>
+    <div id="chain"></div>
   </div>
   <p id="error" class="err"></p>
 </div>
@@ -59,6 +64,7 @@ const fmt = cfg.format || 'image/jpeg';
 <script>
   import { dropzone, download, kb, debounce, baseName, $, $in } from '../../lib/common';
   import { decode, dims, frame, encodeToRange, extFor, type Mime, type Fit } from '../../lib/image';
+  import { chainBar } from '../../lib/chain';
 
   const root = document.getElementById('imgtool')!;
   const cfg = JSON.parse(root.dataset.cfg || '{}');
@@ -113,7 +119,8 @@ const fmt = cfg.format || 'image/jpeg';
     ($in<HTMLButtonElement>('#dl', root)).disabled = true;
     $('#rstat', root).innerHTML = '<span class="chip">Working…</span>';
     try {
-      const r = await encodeToRange((s) => frame(img!, t.w * s, t.h * s, opts), type, minKB, maxKB, t.both);
+      const render = (s: number) => cfg.stamp ? stamped(t.w * s, t.h * s, opts) : frame(img!, t.w * s, t.h * s, opts);
+      const r = await encodeToRange(render, type, minKB, maxKB, t.both);
       if (my !== job) return;
       result = r.blob;
       resultName = `${cfg.outName || baseName(file!.name)}-${r.w}x${r.h}.${extFor(type)}`;
@@ -130,11 +137,31 @@ const fmt = cfg.format || 'image/jpeg';
         (r.padded ? `<span class="chip">padded to reach min size</span>` : '');
       $('#warn', root).textContent = r.warn || '';
       ($in<HTMLButtonElement>('#dl', root)).disabled = false;
+      chainBar($('#chain', root), () => result && new File([result], resultName, { type: result.type }),
+        cfg.maxKB ? [['jpg-to-pdf', 'Make a PDF']] : [['jpg-to-pdf', 'Make a PDF'], ['image-compressor', 'Compress to KB'], ['image-converter', 'Convert format']]);
     } catch (e: any) {
       $('#warn', root).textContent = e.message || 'Something went wrong';
     }
   }
 
+  const sd = q('#sd'); if (sd && !sd.value) sd.value = new Date().toISOString().slice(0, 10);
+  /** Photo on top, white strip with NAME and DATE underneath. */
+  function stamped(w: number, h: number, opts: any) {
+    const strip = Math.round(h * 0.2);
+    const photo = frame(img!, w, h - strip, opts);
+    const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(photo, 0, 0);
+    const name = (q('#sn')?.value || '').trim().toUpperCase() || 'YOUR NAME';
+    const dv = q('#sd')?.value; const date = dv ? dv.split('-').reverse().join('-') : '';
+    x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const fit = (txt: string, max: number, weight: number) => { let fs = max; do { x.font = `${weight} ${fs}px Arial, sans-serif`; fs -= 1; } while (x.measureText(txt).width > c.width * 0.92 && fs > 6); };
+    const top = c.height - strip;
+    fit(name, strip * 0.36, 700); x.fillText(name, c.width / 2, top + strip * 0.34);
+    if (date) { fit(date, strip * 0.3, 600); x.fillText(date, c.width / 2, top + strip * 0.74); }
+    return c;
+  }
   const rerun = debounce(run, 180);
   root.querySelectorAll('input:not([type=file]), select').forEach((el) => el.addEventListener('input', rerun));
   $('#dl', root).addEventListener('click', () => result && download(result, resultName));

@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { TOOLS } from '../data/tools';
+
+// Build one row per exam from the registry, so the chart never drifts from the tools.
+type Cell = { slug: string; w: number; h: number; minKB: number; maxKB: number };
+const rows = new Map<string, { photo?: Cell; sign?: Cell; thumb?: Cell }>();
+for (const t of TOOLS) {
+  if (t.cat !== 'exam' || !t.cfg?.w || t.cfg.stamp || t.slug === 'form-photo-resizer') continue;
+  const m = t.name.match(/^(.*) (Photo|Signature|Thumb Impression) Resizer$/);
+  if (!m) continue;
+  const key = m[1];
+  const cell = { slug: t.slug, w: t.cfg.w, h: t.cfg.h, minKB: t.cfg.minKB, maxKB: t.cfg.maxKB };
+  const r = rows.get(key) || {};
+  if (m[2] === 'Photo') r.photo = cell; else if (m[2] === 'Signature') r.sign = cell; else r.thumb = cell;
+  rows.set(key, r);
+}
+const list = [...rows.entries()];
+const faq: [string, string][] = [
+  ['What is the most common exam photo size?', 'Most Indian exam portals ask for a JPG between 20 KB and 50 KB with a passport-style ratio, for example 200×230 px (IBPS, SBI) or about 3.5×4.5 cm (SSC).'],
+  ['What size should the signature be?', 'Usually 10–20 KB in JPG, landscape, for example 140×60 px for IBPS and SBI. Sign in black ink on white paper.'],
+  ['What if my exam is not listed?', 'Use the Any Form Photo Resizer and type the pixel size and KB range from your notification.'],
+];
+---
+<Base title="Exam Photo & Signature Size Chart (SSC, IBPS, UPSC, NEET, RRB, PAN) | ZutPat" description="One table with the photo and signature size in pixels and KB for SSC, IBPS, SBI, UPSC, NEET, RRB, PAN card and MPSC forms, with a one-click resizer for each." crumbs={[['Exam size chart']]} active="sizes"
+  jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
+  <div class="thead">
+    <span class="tile lg" style="--c:#2F8EEB"><Icon name="table" size={26} /></span>
+    <div><h1>Exam photo &amp; signature size chart</h1><div class="hi">सभी परीक्षाओं के फोटो और हस्ताक्षर का साइज</div>
+    <p>Pixel size and KB range for common Indian exam and government forms. Click any size to open a resizer that is already set to it.</p></div>
+  </div>
+  <p class="note"><Icon name="info" size={18} /><span>These are the commonly published values. Rules change between notifications, so always confirm in the official notice for your exam.</span></p>
+  <div class="size-table">
+    <table class="t">
+      <thead><tr><th>Exam / form</th><th>Photo</th><th>Signature</th><th>Thumb impression</th></tr></thead>
+      <tbody>
+        {list.map(([exam, r]) => (
+          <tr>
+            <td><b>{exam}</b></td>
+            {[r.photo, r.sign, r.thumb].map((c) => <td>{c ? <a href={`/tools/${c.slug}/`}>{c.w}×{c.h} px · {c.minKB}–{c.maxKB} KB</a> : <span class="muted">—</span>}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <a class="btn" href="/tools/form-photo-resizer/"><Icon name="resize" size={18} /> My exam isn't listed — custom size</a>
+    <a class="btn ghost" href="/tools/name-and-date-on-photo/"><Icon name="stamp" size={18} /> Need name &amp; date on photo?</a>
+  </div>
+  <div class="below" style="margin-top:28px">
+    <section><h2>Photo checklist</h2><ol>
+      <li>Recent photo (within 3 months), plain white or light background.</li>
+      <li>Face covers about 70–80% of the frame, with both ears visible and eyes open.</li>
+      <li>No cap or dark glasses. Spectacles are fine if there is no glare.</li>
+      <li>Save as JPG/JPEG. Most portals reject PNG.</li>
+    </ol></section>
+    <section><h2>Questions</h2>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
+  </div>
+</Base>

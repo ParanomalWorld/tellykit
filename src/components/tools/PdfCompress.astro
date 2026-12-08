@@ -10,11 +10,12 @@ const { cfg = {} } = Astro.props;
     <button class="btn" id="go" disabled>Compress</button>
   </div>
   <p id="msg" class="muted">Pages are re-drawn as images to hit your size, so text in the result is not selectable.</p>
-  <div class="row hidden" id="done"><button class="btn" id="dl"><Icon name="download" size={18} /> Download</button></div>
+  <div class="hidden" id="done"><div class="row"><button class="btn" id="dl"><Icon name="download" size={18} /> Download</button></div><div id="chain"></div></div>
 </div>
 <script>
   import { dropzone, download, kb, baseName } from '../../lib/common';
   import { compress } from '../../lib/pdf';
+  import { chainBar } from '../../lib/chain';
   const root = document.getElementById('pc')!;
   const msg = root.querySelector('#msg')!;
   const go = root.querySelector('#go') as HTMLButtonElement;
@@ -40,6 +41,7 @@ const { cfg = {} } = Astro.props;
           ? `✓ ${kb(file.size)} → ${kb(out.size)} (${r.pages} pages).`
           : `Smallest possible: ${kb(out.size)} — still above ${t} KB. Try removing pages with Split PDF.`;
         root.querySelector('#done')!.classList.remove('hidden');
+        chainBar(root.querySelector('#chain')!, () => out && new File([out], `${baseName(file!.name)}-compressed.pdf`, { type: 'application/pdf' }), [['merge-pdf', 'Merge with more PDFs'], ['split-pdf', 'Pick pages'], ['pdf-to-jpg', 'Turn into JPG']]);
       }
     } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
     go.disabled = false;

@@ -12,12 +12,14 @@ import Icon from '../Icon.astro';
     <button class="btn" id="go" disabled>Make PDF</button>
   </div>
   <p id="msg" class="muted"></p>
+  <div id="chain"></div>
 </div>
 <script>
   import { dropzone, download, kb } from '../../lib/common';
   import { fileList } from '../../lib/filelist';
   import { decode, dims, frame } from '../../lib/image';
   import { imagesToPdf } from '../../lib/pdf';
+  import { chainBar } from '../../lib/chain';
   const root = document.getElementById('ip')!;
   const go = root.querySelector('#go') as HTMLButtonElement;
   const msg = root.querySelector('#msg')!;
@@ -38,6 +40,7 @@ import Icon from '../Icon.astro';
       const b = await imagesToPdf(canvases, { size: val('#sz') as any, margin: +val('#mg'), quality: +val('#ql') });
       download(b, 'photos.pdf');
       msg.textContent = `Done — photos.pdf (${kb(b.size)}, ${canvases.length} pages).`;
+      chainBar(root.querySelector('#chain')!, () => new File([b], 'photos.pdf', { type: 'application/pdf' }), [['pdf-compressor', 'Compress to KB'], ['merge-pdf', 'Merge with more PDFs']]);
     } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
     go.disabled = false;
   });

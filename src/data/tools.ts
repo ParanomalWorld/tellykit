@@ -14,10 +14,11 @@ export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: 
 
 const KIND_ICON: Record<string, string> = {
   'pdf-merge': 'merge', 'pdf-split': 'scissors', 'pdf-compress': 'shrink', 'pdf-to-jpg': 'image', 'images-to-pdf': 'file-plus',
+  'pdf-rotate': 'rotate', age: 'cake', cgpa: 'percent',
   'gst-invoice': 'receipt', 'upi-qr': 'qr', qr: 'qr', emi: 'calc', 'gst-calc': 'percent', sip: 'trend', 'word-count': 'type', json: 'braces',
 };
 export function toolIcon(t: Tool) {
-  if (t.kind === 'image') return t.cat === 'exam' ? (/signature/.test(t.slug) ? 'pen' : /thumb/.test(t.slug) ? 'thumb' : 'id') : /convert/.test(t.slug) ? 'refresh' : /resizer/.test(t.slug) ? 'resize' : 'shrink';
+  if (t.kind === 'image') return t.cfg?.stamp ? 'stamp' : t.cat === 'exam' ? (/signature/.test(t.slug) ? 'pen' : /thumb/.test(t.slug) ? 'thumb' : 'id') : /convert/.test(t.slug) ? 'refresh' : /resizer/.test(t.slug) ? 'resize' : 'shrink';
   return KIND_ICON[t.kind] || 'grid';
 }
 
@@ -28,6 +29,7 @@ export type ImageCfg = {
   lockDims?: boolean;              // portal requires exact pixels
   showDims?: boolean; showKB?: boolean; showFormat?: boolean;
   outName?: string;
+  stamp?: boolean;                 // print name + date strip under the photo
 };
 
 export type Tool = {
@@ -38,7 +40,7 @@ export type Tool = {
   cat: Cat;
   kind:
     | 'image' | 'pdf-merge' | 'pdf-split' | 'pdf-compress' | 'pdf-to-jpg' | 'images-to-pdf'
-    | 'gst-invoice' | 'upi-qr' | 'qr' | 'emi' | 'gst-calc' | 'sip' | 'word-count' | 'json';
+    | 'gst-invoice' | 'upi-qr' | 'qr' | 'emi' | 'gst-calc' | 'sip' | 'word-count' | 'json' | 'pdf-rotate' | 'age' | 'cgpa';
   cfg?: any;
   kw: string[];
   popular?: boolean;
@@ -71,7 +73,7 @@ function exam(
     faq: [
       [`What is the ${exam} ${what.toLowerCase()} size?`, `Commonly ${w}×${h} pixels, JPG/JPEG, between ${minKB} KB and ${maxKB} KB. Check your exam's latest notification; you can edit every value in this tool.`],
       ['Is my photo uploaded to any server?', 'No. Everything runs inside your browser. Your photo never leaves your phone or computer.'],
-      [`The portal says my file is too small. What do I do?`, `KaamKit guarantees the file is at least ${minKB} KB by adding invisible padding to the JPG — the picture is unchanged and portals accept it.`],
+      [`The portal says my file is too small. What do I do?`, `ZutPat guarantees the file is at least ${minKB} KB by adding invisible padding to the JPG — the picture is unchanged and portals accept it.`],
     ],
   };
 }
@@ -84,7 +86,7 @@ function kbPage(kb: number, popular = false): Tool {
     cfg: { maxKB: kb, minKB: Math.max(1, Math.round(kb * 0.6)), format: 'image/jpeg', showDims: true, showKB: true, outName: `image-${kb}kb` } as ImageCfg,
     kw: [`${kb}kb`, `${kb} kb`, 'compress', 'reduce size', 'photo', 'image'],
     faq: [
-      [`How do I reduce photo size to ${kb} KB?`, `Drop your photo above. KaamKit finds the best JPG quality that keeps it under ${kb} KB, and shrinks the dimensions only if needed.`],
+      [`How do I reduce photo size to ${kb} KB?`, `Drop your photo above. ZutPat finds the best JPG quality that keeps it under ${kb} KB, and shrinks the dimensions only if needed.`],
       ['Will the quality drop?', 'It keeps the highest quality that fits. For very large photos, reducing width/height first often looks better than heavy compression.'],
     ],
   };
@@ -119,6 +121,15 @@ export const TOOLS: Tool[] = [
   exam('pan-card-signature-resizer', 'PAN Card', 'Signature', 354, 157, 5, 50, ['nsdl', 'utiitsl', '200 dpi']),
   exam('mpsc-photo-resizer', 'MPSC', 'Photo', 276, 354, 5, 50, ['maharashtra', 'police bharti', 'talathi']),
   exam('mpsc-signature-resizer', 'MPSC', 'Signature', 315, 157, 5, 50, ['maharashtra', 'police bharti', 'talathi']),
+  {
+    slug: 'name-and-date-on-photo', cat: 'exam', kind: 'image', popular: true,
+    name: 'Name & Date on Photo', hi: 'फोटो पर नाम और तारीख',
+    desc: 'Add your name and the date the photo was taken below your passport photo, as UPSC, NDA, CDS and many state forms ask, then fit it to the KB limit.',
+    cfg: { w: 350, h: 450, minKB: 20, maxKB: 300, format: 'image/jpeg', showDims: true, showKB: true, stamp: true, outName: 'photo-name-date' },
+    kw: ['name and date on photo', 'date on photo', 'upsc photo', 'nda', 'cds', 'name below photo', 'photo with name'],
+    note: 'Check your notification for whether it wants the name and date on the photo, and which size. Every value can be edited.',
+    steps: ['Choose a recent photo with a plain light background.', 'Type your name exactly as in the form and the date the photo was taken.', 'Adjust Zoom and Move so your face is centred above the strip.', 'Download the JPG and upload it.'],
+  },
   {
     slug: 'form-photo-resizer', cat: 'exam', kind: 'image', popular: true,
     name: 'Any Form Photo Resizer (Custom)', hi: 'कोई भी फॉर्म फोटो',
@@ -178,6 +189,12 @@ export const TOOLS: Tool[] = [
     kw: ['jpg to pdf', 'image to pdf', 'photo to pdf', 'png to pdf', 'scan'],
   },
   {
+    slug: 'rotate-pdf', cat: 'pdf', kind: 'pdf-rotate',
+    name: 'Rotate PDF', hi: 'PDF घुमाएं',
+    desc: 'Fix sideways or upside-down scanned pages. Rotate every page or only the pages you choose.',
+    kw: ['rotate pdf', 'turn pdf', 'sideways', 'upside down', 'landscape'],
+  },
+  {
     slug: 'pdf-to-jpg', cat: 'pdf', kind: 'pdf-to-jpg',
     name: 'PDF to JPG', hi: 'PDF से फोटो',
     desc: 'Convert every PDF page to a high-quality JPG. Download one page or all as ZIP.',
@@ -199,6 +216,18 @@ export const TOOLS: Tool[] = [
   },
 
   // ---------- Calculators ----------
+  {
+    slug: 'age-calculator', cat: 'calc', kind: 'age', popular: true,
+    name: 'Age Calculator (as on date)', hi: 'आयु कैलकुलेटर',
+    desc: 'Exact age in years, months and days on any date. Check exam age limits such as "age as on 01-08-2026" in one step.',
+    kw: ['age calculator', 'age as on', 'date of birth', 'age limit', 'eligibility', 'dob'],
+  },
+  {
+    slug: 'cgpa-to-percentage', cat: 'calc', kind: 'cgpa',
+    name: 'CGPA to Percentage', hi: 'CGPA से प्रतिशत',
+    desc: 'Convert CGPA to percentage (CBSE ×9.5 or your university formula) and percentage back to CGPA.',
+    kw: ['cgpa', 'sgpa', 'percentage', 'cbse', '9.5', 'gpa', 'marks'],
+  },
   {
     slug: 'emi-calculator', cat: 'calc', kind: 'emi', popular: true,
     name: 'EMI Calculator', hi: 'EMI कैलकुलेटर',

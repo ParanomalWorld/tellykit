@@ -13,6 +13,7 @@ import GstInvoice from '../../components/tools/GstInvoice.astro';
 import Qr from '../../components/tools/Qr.astro';
 import Calc from '../../components/tools/Calc.astro';
 import TextTools from '../../components/tools/TextTools.astro';
+import PdfRotate from '../../components/tools/PdfRotate.astro';
 import { TOOLS, CATS, toolIcon, type Tool } from '../../data/tools';
 
 export function getStaticPaths() {
@@ -29,7 +30,7 @@ const steps = t.steps ?? [
 ];
 const faq: [string, string][] = [
   ...(t.faq ?? []),
-  ...(t.faq?.some(([q]) => /uploaded/i.test(q)) ? [] : [['Are my files safe?', 'Yes. KaamKit runs entirely in your browser. Files are never uploaded to any server, so they stay private.'] as [string, string]]),
+  ...(t.faq?.some(([q]) => /uploaded/i.test(q)) ? [] : [['Are my files safe?', 'Yes. ZutPat runs entirely in your browser. Files are never uploaded to any server, so they stay private.'] as [string, string]]),
   ['Is it free?', 'Yes, completely free with no watermark, no sign-up and no limit.'],
 ];
 const site = Astro.site!.toString().replace(/\/$/, '');
@@ -42,7 +43,7 @@ const jsonld = [
     { '@type': 'ListItem', position: 3, name: t.name } ] },
 ];
 ---
-<Base title={`${t.name} — Free, Online, No Upload | KaamKit`} description={t.desc} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat}>
+<Base title={`${t.name} — Free, Online, No Upload | ZutPat`} description={t.desc} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat}>
   <div class="thead">
     <span class="tile lg" style={`--c:${cat.color}`}><Icon name={toolIcon(t)} size={26} /></span>
     <div>
@@ -63,7 +64,8 @@ const jsonld = [
   {t.kind === 'gst-invoice' && <GstInvoice />}
   {t.kind === 'upi-qr' && <Qr upi />}
   {t.kind === 'qr' && <Qr />}
-  {(t.kind === 'emi' || t.kind === 'gst-calc' || t.kind === 'sip') && <Calc kind={t.kind} />}
+  {t.kind === 'pdf-rotate' && <PdfRotate />}
+  {(['emi', 'gst-calc', 'sip', 'age', 'cgpa'] as string[]).includes(t.kind) && <Calc kind={t.kind} />}
   {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
 
   <Trust />

@@ -124,3 +124,13 @@ export async function imagesToPdf(
   }
   return new Blob([await out.save()], { type: 'application/pdf' });
 }
+
+export async function rotate(file: File, by: number, idx: number[] | null): Promise<Blob> {
+  const { degrees } = await pdfLib();
+  const doc = await loadPdfLib(file);
+  doc.getPages().forEach((p, i) => {
+    if (idx && !idx.includes(i)) return;
+    p.setRotation(degrees((p.getRotation().angle + by + 360) % 360));
+  });
+  return new Blob([await doc.save()], { type: 'application/pdf' });
+}
