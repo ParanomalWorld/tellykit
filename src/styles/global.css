@@ -461,17 +461,21 @@ footer.foot .bars i { width: 5px; height: 16px; border-radius: 1.5px; }
 [data-theme="dark"] .support-card .ico, [data-theme="dark"] .nudge .ico { color: var(--amber); }
 .support-card b { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); }
 .support-card small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
-.support-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--amber); color: #1b2230; border: 0; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+.support-btn { display: inline-flex; align-items: center; gap: 10px; background: #ffdd00; color: #0d0c22; border: 0; padding: 10px 20px 10px 10px; border-radius: 12px; font-weight: 700; text-decoration: none; }
 .support-btn:hover { filter: brightness(1.05); }
 .nudge { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: 460px; padding: 12px 12px 12px 14px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 12px 32px rgba(15, 20, 29, .16); animation: nudge-in .3s ease-out; }
 .nudge[hidden] { display: none; }
 .nudge .tx { flex: 1; min-width: 0; }
 .nudge b { display: block; font-size: 14.5px; }
 .nudge small { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; }
-.nudge .btn-s { flex: none; background: var(--amber); color: #1b2230; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 10px; text-decoration: none; }
+.nudge .btn-s { flex: none; background: #ffdd00; color: #0d0c22; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 10px; text-decoration: none; }
 .nudge .x { flex: none; background: none; border: 0; color: var(--muted); padding: 6px; cursor: pointer; border-radius: 8px; }
 .nudge .x:hover { color: var(--ink); background: var(--sheet-2); }
 @keyframes nudge-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
 @media (max-width: 640px) { .nudge { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
 .side > * { flex-shrink: 0; }
+.bmc { width: 36px; height: 36px; border-radius: 10px; flex: none; display: block; }
+.support-btn .bmc { width: 26px; height: 26px; border-radius: 7px; }
+.support-card { background: color-mix(in srgb, #ffdd00 14%, var(--sheet)); border-color: color-mix(in srgb, #ffdd00 40%, var(--rule)); }
+.support-card:hover { background: color-mix(in srgb, #ffdd00 24%, var(--sheet)); }

@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
 import { SUPPORT_URL } from '../data/site';
 ---
 <Base title="About — ZutPat" description="ZutPat makes free, private tools for everyday Indian paperwork." crumbs={[["About"]]}>
@@ -11,6 +10,6 @@ import { SUPPORT_URL } from '../data/site';
     <p><b>How to say it:</b> ZutPat sounds like “jhat-pat” with a Z — <b>ज़ट-पट</b>. Because that's how fast your form work should be.</p>
     <h2>Support ZutPat</h2>
     <p>Every tool is free, with no sign-up and no ads, and your files never leave your device. If ZutPat saved you time or a trip to the cyber cafe, you can buy us a chai. It pays for the domain and for new tools.</p>
-    <p><a class="btn support-btn" href={SUPPORT_URL} target="_blank" rel="noopener"><Icon name="coffee" size={20} /> Buy us a chai</a></p>
+    <p><a class="btn support-btn" href={SUPPORT_URL} target="_blank" rel="noopener"><img class="bmc" src="/bmc.png" width="26" height="26" alt="" /> Buy us a chai</a></p>
   </section>
 </Base>

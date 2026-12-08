@@ -1,7 +1,7 @@
 // ZutPat offline support.
 // Pages: network-first (always fresh), fall back to cache offline.
 // Hashed assets (/_astro/*): cache-first forever. Other static files: stale-while-revalidate.
-const V = 'zutpat-v4';
+const V = 'zutpat-v5';
 const SHELL = ['/', '/tools/', '/logo.svg', '/favicon.svg', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
