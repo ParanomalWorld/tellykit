@@ -1,13 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Privacy — ZutPat" description="ZutPat processes your files inside your browser. Nothing is uploaded." crumbs={[["Privacy"]]}>
+<Base title="Privacy — ZutPat" description="ZutPat tools process your files inside your browser. An optional account stores only what you choose to keep." crumbs={[["Privacy"]]}>
   <section class="prose">
     <h1>Privacy</h1>
     <p><b>Your files never leave your device.</b> Every ZutPat tool, including the image, PDF, invoice and QR tools, runs inside your web browser using JavaScript and WebAssembly. Files you choose are read by your browser and processed in memory. They are never sent to our servers or anyone else.</p>
     <p>You can check this yourself: open a tool, turn on airplane mode, and it keeps working.</p>
-    <h2>What is stored</h2>
+    <h2>Without an account</h2>
     <p>Your saved tools, recently used tools and the details you type into the GST invoice form are saved in your browser's local storage, on this device only. Clearing your browser data removes them.</p>
+    <h2>If you create an account</h2>
+    <p>An account is optional. When you sign in, we store on our server only what you choose to keep there:</p>
+    <ul>
+      <li>Your email address, and your name and profile photo if you sign in with Google.</li>
+      <li>Your saved and recent tools, so they show on your phone and computer.</li>
+      <li>Bills, customers and business details you save in the ZutPat app.</li>
+      <li>Files you add to your document locker. They are private to your account.</li>
+      <li>The exams you want reminders for, and your phone's notification token.</li>
+      <li>What you type into AI studio and the answer. To write the answer, that text is sent to our AI provider. Do not put Aadhaar, PAN or bank numbers into AI studio.</li>
+    </ul>
+    <p>Files you open in the tools are still processed on your device and are not uploaded, even when you are signed in. A file goes to our server only when you choose "Save to locker".</p>
+    <p>You can delete your account at any time from the Account page or the app. This deletes everything listed above. We do not sell your data or show ads.</p>
+    <p>Questions: <a href="mailto:hello@zutpat.com">hello@zutpat.com</a></p>
     <h2>Analytics</h2>
     <p>We may count page visits with privacy-friendly, cookie-free analytics, to know which tools people use. We never see your files or what you type.</p>
   </section>

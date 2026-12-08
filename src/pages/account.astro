@@ -1,0 +1,290 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { TOOLS } from '../data/tools';
+const names = Object.fromEntries(TOOLS.map((t) => [t.slug, t.name]));
+---
+<Base title="Your account | ZutPat" description="Sign in to ZutPat to sync saved tools between the app and the website, keep documents in your locker, get exam form reminders and use AI studio." crumbs={[['Account']]} active="account">
+  <div class="page-h"><h1>Account</h1><p>Every tool works without an account. Sign in, free, to keep your things and use them on any device.</p></div>
+
+  <!-- Guest -->
+  <section id="guest" class="acct hidden">
+    <div class="panel signin">
+      <h2>Sign in to ZutPat</h2>
+      <ul class="perks">
+        <li><Icon name="star" size={18} /> Saved tools on your phone and computer</li>
+        <li><Icon name="folder" size={18} /> Document locker for photos, signatures and PDFs</li>
+        <li><Icon name="bell" size={18} /> Reminder before exam forms close</li>
+        <li><Icon name="ai" size={18} /> AI studio: letters, YouTube notes, business posts</li>
+      </ul>
+      <div id="gbtn" class="gbtn"></div>
+      <p class="or hidden" id="or"><span>or use email</span></p>
+      <form id="f-email" class="stack">
+        <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required placeholder="you@example.com" /></div>
+        <button class="btn lg" type="submit">Send code</button>
+      </form>
+      <form id="f-code" class="stack hidden">
+        <p id="sent-to"></p>
+        <div class="field"><label for="code">6-digit code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required class="code-in" /></div>
+        <button class="btn lg" type="submit">Sign in</button>
+        <button class="btn ghost" type="button" id="back">Use a different email</button>
+      </form>
+      <p class="err hidden" id="err" role="alert"></p>
+      <p class="muted fine">By signing in you agree to our <a href="/privacy/">privacy policy</a>.</p>
+    </div>
+  </section>
+
+  <!-- Signed in -->
+  <section id="me" class="acct hidden">
+    <div class="who panel">
+      <span class="av" id="av"></span>
+      <div><b id="nm"></b><span class="muted" id="mail"></span></div>
+      <button class="btn ghost sm" id="out"><Icon name="signout" size={16} /> Sign out</button>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="saved" aria-selected="true">Saved tools</button>
+      <button role="tab" data-tab="locker">Locker</button>
+      <button role="tab" data-tab="exams">Form dates</button>
+      <button role="tab" data-tab="ai">AI studio</button>
+      <button role="tab" data-tab="bills">GST bills</button>
+    </nav>
+
+    <div class="tabp" data-p="saved">
+      <p class="muted">Tools you star here or in the app show up on both.</p>
+      <div class="tlist" id="saved-list"></div>
+    </div>
+
+    <div class="tabp hidden" data-p="locker">
+      <div class="bar"><p class="muted" id="quota"></p><label class="btn sm"><Icon name="upload" size={16} /> Add file<input type="file" id="up" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden /></label></div>
+      <div class="tlist one" id="files"></div>
+    </div>
+
+    <div class="tabp hidden" data-p="exams">
+      <p class="muted">Turn on a reminder and we tell you before the form closes. Always check the official website too.</p>
+      <div class="tlist one" id="exams"></div>
+    </div>
+
+    <div class="tabp hidden" data-p="ai">
+      <form id="f-ai" class="panel stack">
+        <div class="row">
+          <div class="field"><label for="ai-kind">What do you need?</label>
+            <select id="ai-kind">
+              <option value="letter">Letter or application</option>
+              <option value="youtube">YouTube video to notes</option>
+              <option value="caption">Post for my business</option>
+              <option value="free">Ask anything</option>
+            </select>
+          </div>
+          <div class="field"><label for="ai-lang">Language</label>
+            <select id="ai-lang"><option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select>
+          </div>
+        </div>
+        <div class="field" id="ai-a-w"><label for="ai-a" id="ai-a-l">Type of letter</label><input id="ai-a" required /></div>
+        <div class="field" id="ai-b-w"><label for="ai-b" id="ai-b-l">Details</label><textarea id="ai-b" rows="5"></textarea></div>
+        <div class="field hidden" id="ai-mode-w"><label for="ai-mode">Make</label><select id="ai-mode"><option value="notes">Study notes</option><option value="summary">Summary</option><option value="quiz">Quiz</option></select></div>
+        <button class="btn lg" type="submit" id="ai-go">Write it</button>
+        <p class="muted fine" id="credits"></p>
+      </form>
+      <div class="panel hidden" id="ai-out-w"><pre id="ai-out" class="ai-out"></pre><button class="btn ghost sm" id="ai-copy">Copy</button></div>
+    </div>
+
+    <div class="tabp hidden" data-p="bills">
+      <p class="muted">Bills you save in the ZutPat app. Make a quick bill on the web with the <a href="/tools/gst-invoice-generator/">GST invoice generator</a>.</p>
+      <div class="tlist one" id="bills"></div>
+    </div>
+
+    <p class="danger"><button class="linkbtn" id="del">Delete my account</button></p>
+  </section>
+
+  <script id="names" type="application/json" set:html={JSON.stringify(names)} />
+  <script>
+    import { api, currentUser, deleteAccount, GOOGLE_CLIENT_ID, signedIn, signInGoogle, signOut, startEmail, syncTools, verifyEmail, ApiError } from '../lib/account';
+    import { toast } from '../lib/toast';
+    import { icon } from '../lib/icons';
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const names: Record<string, string> = JSON.parse($('names').textContent!);
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const size = (b: number) => (b < 1048576 ? `${Math.round(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`);
+    const dmy = (d: string) => d.slice(0, 10).split('-').reverse().join('/');
+    const fail = (e: unknown) => toast(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.', 'err');
+
+    function render() {
+      const on = signedIn();
+      $('guest').classList.toggle('hidden', on);
+      $('me').classList.toggle('hidden', !on);
+      if (on) showMe(); else setupGuest();
+    }
+    addEventListener('zp-auth', render);
+
+    // ---------- Guest: sign in ----------
+    let googleReady = false;
+    function setupGuest() {
+      if (!GOOGLE_CLIENT_ID || googleReady) return;
+      googleReady = true;
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.onload = () => {
+        const g = (window as any).google;
+        g.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (r: { credential: string }) => signInGoogle(r.credential).then(() => toast('Signed in')).catch(showErr),
+        });
+        g.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 320 });
+        $('or').classList.remove('hidden');
+      };
+      document.head.appendChild(s);
+    }
+    const showErr = (e: unknown) => { const el = $('err'); el.textContent = e instanceof ApiError ? e.message : 'Something went wrong. Please try again.'; el.classList.remove('hidden'); };
+    const hideErr = () => $('err').classList.add('hidden');
+
+    $('f-email').addEventListener('submit', async (ev) => {
+      ev.preventDefault(); hideErr();
+      const email = $<HTMLInputElement>('em').value.trim();
+      const b = ($('f-email').querySelector('button') as HTMLButtonElement); b.disabled = true;
+      try {
+        await startEmail(email);
+        $('sent-to').textContent = `We sent a 6-digit code to ${email}. Check spam if it does not arrive in a minute.`;
+        $('f-email').classList.add('hidden'); $('f-code').classList.remove('hidden'); $('code').focus();
+      } catch (e) { showErr(e); } finally { b.disabled = false; }
+    });
+    $('f-code').addEventListener('submit', async (ev) => {
+      ev.preventDefault(); hideErr();
+      try { await verifyEmail($<HTMLInputElement>('em').value.trim(), $<HTMLInputElement>('code').value.trim()); toast('Signed in'); }
+      catch (e) { showErr(e); }
+    });
+    $('code').addEventListener('input', (e) => { if ((e.target as HTMLInputElement).value.length === 6) $('f-code').requestSubmit(); });
+    $('back').addEventListener('click', () => { $('f-code').classList.add('hidden'); $('f-email').classList.remove('hidden'); hideErr(); });
+
+    // ---------- Signed in ----------
+    function showMe() {
+      const u = currentUser();
+      if (u) {
+        $('nm').textContent = u.name || u.email.split('@')[0];
+        $('mail').textContent = u.email;
+        $('av').innerHTML = u.avatarUrl ? `<img src="${esc(u.avatarUrl)}" alt="" referrerpolicy="no-referrer" />` : esc((u.name || u.email)[0].toUpperCase());
+      }
+      syncTools().then(loadSaved).catch(() => loadSaved());
+    }
+
+    const row = (i: string, c: string, title: string, sub: string, right = '', href = '') =>
+      `<${href ? `a href="${href}"` : 'div'} class="tcard" style="--c:${c}"><span class="ico">${icon(i, 22)}</span><span class="tx"><strong>${esc(title)}</strong><span class="hi">${sub}</span></span>${right}</${href ? 'a' : 'div'}>`;
+    const empty = (msg: string) => `<p class="muted pad">${msg}</p>`;
+
+    function loadSaved() {
+      let saved: string[] = [];
+      try { saved = JSON.parse(localStorage.getItem('kk-fav') || '[]'); } catch {}
+      saved = saved.filter((s) => names[s]);
+      $('saved-list').innerHTML = saved.length ? saved.map((s) => row('star', 'var(--amber)', names[s], 'Open tool', icon('chevron', 16, 'go'), `/tools/${s}/`)).join('') : empty('No saved tools yet. Tap the ☆ Save button on any tool.');
+      $('saved-list').classList.toggle('one', saved.length < 2);
+    }
+
+    async function loadLocker() {
+      try {
+        const b = await api('/locker');
+        $('quota').textContent = `${size(b.usedBytes)} of ${size(b.quotaBytes)} used`;
+        $('files').innerHTML = b.files.length
+          ? b.files.map((f: any) => row(f.mime === 'application/pdf' ? 'file' : 'image', f.mime === 'application/pdf' ? 'var(--red)' : 'var(--blue)', f.name, `${size(f.size)}${f.tag ? ' · ' + esc(f.tag) : ''} · ${dmy(f.createdAt)}`,
+              `<span class="acts"><button class="btn ghost sm" data-dl="${f.id}" data-name="${esc(f.name)}">Download</button><button class="btn ghost sm" data-rm="${f.id}" aria-label="Delete">${icon('trash', 16)}</button></span>`)).join('')
+          : empty('Your locker is empty. Add exam photos, signatures, marksheets or PDFs to have them ready on any device.');
+      } catch (e) { $('files').innerHTML = empty(e instanceof ApiError ? esc(e.message) : 'Could not load your locker.'); }
+    }
+    $('files').addEventListener('click', async (ev) => {
+      const t = (ev.target as HTMLElement).closest('button');
+      if (!t) return;
+      if (t.dataset.dl) {
+        try {
+          const blob: Blob = await api(`/locker/${t.dataset.dl}/download`);
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = t.dataset.name || 'file'; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        } catch (e) { fail(e); }
+      } else if (t.dataset.rm && confirm('Delete this file from your locker?')) {
+        try { await api(`/locker/${t.dataset.rm}`, { method: 'DELETE' }); toast('Deleted'); loadLocker(); } catch (e) { fail(e); }
+      }
+    });
+    $<HTMLInputElement>('up').addEventListener('change', async (ev) => {
+      const f = (ev.target as HTMLInputElement).files?.[0];
+      if (!f) return;
+      const fd = new FormData(); fd.append('file', f, f.name);
+      try { await api('/locker', { method: 'POST', body: fd }); toast('Saved to your locker'); loadLocker(); } catch (e) { fail(e); }
+      (ev.target as HTMLInputElement).value = '';
+    });
+
+    async function loadExams() {
+      try {
+        const b = await api('/exams');
+        $('exams').innerHTML = b.exams.length
+          ? b.exams.map((e: any) => {
+              const days = e.lastDate ? Math.ceil((Date.parse(e.lastDate) - Date.now()) / 864e5) : null;
+              const when = !e.lastDate ? 'Date not announced' : days! < 0 ? `Closed on ${dmy(e.lastDate)}` : `Last date ${dmy(e.lastDate)} · ${days} days left`;
+              return row('calendar', 'var(--green)', e.name, when, `<label class="sw"><input type="checkbox" data-ex="${esc(e.id)}" ${e.following ? 'checked' : ''} /><span>Remind me</span></label>`);
+            }).join('')
+          : empty('No exam dates yet. They are added when official notices come out.');
+      } catch (e) { $('exams').innerHTML = empty(e instanceof ApiError ? esc(e.message) : 'Could not load exams.'); }
+    }
+    $('exams').addEventListener('change', async (ev) => {
+      const c = ev.target as HTMLInputElement;
+      if (!c.dataset.ex) return;
+      try {
+        await api(`/exams/${c.dataset.ex}/remind`, { method: c.checked ? 'POST' : 'DELETE' });
+        toast(c.checked ? 'We will remind you 7, 3 and 1 days before.' : 'Reminder off', 'info');
+      } catch (e) { c.checked = !c.checked; fail(e); }
+    });
+
+    async function loadBills() {
+      try {
+        const b = await api('/business/invoices');
+        $('bills').innerHTML = b.invoices.length
+          ? b.invoices.map((i: any) => row('receipt', 'var(--amber)', i.customer.name, `${esc(i.number)} · ${dmy(i.date)} · ${i.status === 'paid' ? 'Paid' : 'Unpaid'}`, `<b class="amt">₹ ${Number(i.totals.total).toLocaleString('en-IN')}</b>`)).join('')
+          : empty('No bills yet. Make and save GST bills in the ZutPat app.');
+      } catch (e) { $('bills').innerHTML = empty(e instanceof ApiError ? esc(e.message) : 'Could not load bills.'); }
+    }
+
+    // AI studio form
+    const AI: Record<string, { a: string; ph: string; b?: string; bph?: string }> = {
+      letter: { a: 'Type of letter', ph: 'Leave application to school principal', b: 'Details', bph: 'Name, class, dates, reason…' },
+      youtube: { a: 'YouTube link', ph: 'https://youtu.be/…' },
+      caption: { a: 'What do you sell?', ph: 'Fresh Nagpur oranges, home delivery', b: 'Offer or details (optional)', bph: '10% off this week' },
+      free: { a: 'Your question', ph: 'Explain GST composition scheme in simple words' },
+    };
+    const kindSel = $<HTMLSelectElement>('ai-kind');
+    function aiForm() {
+      const k = AI[kindSel.value];
+      $('ai-a-l').textContent = k.a; $<HTMLInputElement>('ai-a').placeholder = k.ph;
+      $('ai-b-w').classList.toggle('hidden', !k.b);
+      if (k.b) { $('ai-b-l').textContent = k.b; $<HTMLTextAreaElement>('ai-b').placeholder = k.bph || ''; }
+      $('ai-mode-w').classList.toggle('hidden', kindSel.value !== 'youtube');
+    }
+    kindSel.addEventListener('change', aiForm); aiForm();
+    $('f-ai').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const kind = kindSel.value, lang = $<HTMLSelectElement>('ai-lang').value, a = $<HTMLInputElement>('ai-a').value.trim(), b = $<HTMLTextAreaElement>('ai-b').value.trim();
+      const body = kind === 'letter' ? { type: a, details: b, lang } : kind === 'youtube' ? { url: a, mode: $<HTMLSelectElement>('ai-mode').value, lang } : kind === 'caption' ? { product: a, details: b, lang } : { prompt: a, lang };
+      const go = $<HTMLButtonElement>('ai-go'); go.disabled = true; go.textContent = 'Writing…';
+      try {
+        const r = await api(`/ai/${kind}`, { method: 'POST', json: body });
+        $('ai-out').textContent = r.output; $('ai-out-w').classList.remove('hidden');
+        $('credits').textContent = `${r.creditsLeft} AI uses left today. Check names, dates and numbers before you use it.`;
+      } catch (e) { fail(e); } finally { go.disabled = false; go.textContent = 'Write it'; }
+    });
+    $('ai-copy').addEventListener('click', () => navigator.clipboard.writeText($('ai-out').textContent || '').then(() => toast('Copied')));
+
+    // Tabs
+    const loaders: Record<string, () => void> = { saved: loadSaved, locker: loadLocker, exams: loadExams, bills: loadBills, ai: () => {} };
+    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.tabp').forEach((p) => p.classList.toggle('hidden', p.dataset.p !== b.dataset.tab));
+      loaders[b.dataset.tab!]();
+    }));
+
+    $('out').addEventListener('click', () => { signOut(); toast('Signed out', 'info'); });
+    $('del').addEventListener('click', async () => {
+      if (!confirm('Delete your ZutPat account? Your bills, locker files, reminders and AI history will be deleted for good. The free tools keep working.')) return;
+      try { await deleteAccount(); toast('Your account was deleted', 'info'); } catch (e) { fail(e); }
+    });
+
+    render();
+  </script>
+</Base>
