@@ -5,6 +5,7 @@ import Trust from '../../components/Trust.astro';
 import Icon from '../../components/Icon.astro';
 import ImageTool from '../../components/tools/ImageTool.astro';
 import PdfCompress from '../../components/tools/PdfCompress.astro';
+import SolarCalc from '../../components/tools/SolarCalc.astro';
 import { TOOLS, CATS, toolIcon, bySlug } from '../../data/tools';
 import type { HiPage } from '../../data/hi';
 import { MR } from '../../data/mr';
@@ -38,6 +39,7 @@ const jsonld = [
   <div class="workspace">
     {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
     {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
+    {t.kind === 'solar' && <SolarCalc />}
     <div class="statusbar"><span class="st"><span class="dot"></span>तयार</span><span>याच ब्राउझरमध्ये चालतं. काहीही अपलोड होत नाही.</span><span class="r"><Icon name="offline" size={14} /> ऑफलाइन पण चालतं</span></div>
   </div>
 

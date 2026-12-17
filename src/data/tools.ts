@@ -8,14 +8,14 @@ export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: 
   pdf: { name: 'PDF Tools', short: 'PDF', hi: 'PDF टूल्स', icon: 'file', color: 'var(--red)', blurb: 'Compress to a KB limit, merge, split, photos to PDF and PDF to JPG.' },
   image: { name: 'Image Tools', short: 'Images', hi: 'फोटो टूल्स', icon: 'image', color: 'var(--violet)', blurb: 'Compress to an exact KB, resize in pixels, convert JPG, PNG and WebP.' },
   business: { name: 'Business Tools', short: 'Business', hi: 'बिज़नेस', icon: 'receipt', color: 'var(--amber)', blurb: 'GST invoices and UPI payment QR codes for shops and freelancers.' },
-  calc: { name: 'Calculators', short: 'Calculators', hi: 'कैलकुलेटर', icon: 'calc', color: 'var(--green)', blurb: 'EMI, GST and SIP calculators with lakh/crore formatting.' },
+  calc: { name: 'Calculators', short: 'Calculators', hi: 'कैलकुलेटर', icon: 'calc', color: 'var(--green)', blurb: 'Solar units and kW sizing, EMI, GST, SIP and income tax calculators.' },
   text: { name: 'Text & Developer', short: 'Text & Dev', hi: 'टेक्स्ट', icon: 'type', color: 'var(--teal)', blurb: 'Hindi/Marathi word counter, JSON formatter and QR code maker.' },
 };
 
 const KIND_ICON: Record<string, string> = {
   'pdf-merge': 'merge', 'pdf-split': 'scissors', 'pdf-compress': 'shrink', 'pdf-to-jpg': 'image', 'images-to-pdf': 'file-plus',
   'pdf-rotate': 'rotate', age: 'cake', cgpa: 'grad',
-  'rejection-checker': 'shield', 'form-kit': 'file-plus', 'print-sheet': 'printer', 'sign-clean': 'pen', 'rent-receipt': 'receipt', 'income-tax': 'rupee', biodata: 'clipboard',
+  'rejection-checker': 'shield', 'form-kit': 'file-plus', 'print-sheet': 'printer', 'sign-clean': 'pen', 'rent-receipt': 'receipt', 'income-tax': 'rupee', biodata: 'clipboard', solar: 'sun',
   'gst-invoice': 'receipt', 'upi-qr': 'qr', qr: 'qr', emi: 'calc', 'gst-calc': 'percent', sip: 'trend', 'word-count': 'type', json: 'braces',
 };
 export function toolIcon(t: Tool) {
@@ -42,7 +42,7 @@ export type Tool = {
   kind:
     | 'image' | 'pdf-merge' | 'pdf-split' | 'pdf-compress' | 'pdf-to-jpg' | 'images-to-pdf'
     | 'gst-invoice' | 'upi-qr' | 'qr' | 'emi' | 'gst-calc' | 'sip' | 'word-count' | 'json' | 'pdf-rotate' | 'age' | 'cgpa'
-    | 'rejection-checker' | 'form-kit' | 'print-sheet' | 'sign-clean' | 'rent-receipt' | 'income-tax' | 'biodata';
+    | 'rejection-checker' | 'form-kit' | 'print-sheet' | 'sign-clean' | 'rent-receipt' | 'income-tax' | 'biodata' | 'solar';
   cfg?: any;
   kw: string[];
   popular?: boolean;
@@ -339,6 +339,26 @@ export const TOOLS: Tool[] = [
   },
 
   // ---------- Calculators ----------
+  {
+    slug: 'solar-calculator', cat: 'calc', kind: 'solar', popular: true,
+    name: 'Solar Calculator (Nagpur & Wardha)', hi: 'सोलर कैलकुलेटर',
+    title: 'Solar Calculator: kW Size & Units Per Day, Month, Year',
+    desc: 'See how many units 1kW, 2kW, 3kW, 3.3kW, 3.5kW and 4kW solar makes per day, month and year in Nagpur and Wardha, and what size to put on a house from its light bill.',
+    kw: ['solar', 'solar calculator', 'solar panel', 'kw', 'units', '3kw', 'solar nagpur', 'solar wardha', 'pm surya ghar', 'subsidy', 'inverter', 'waaree', 'adani', 'polycab', 'dcr', 'सोलर'],
+    steps: ['Choose Nagpur or Wardha.', 'Type the average units per month from the light bill.', 'Pick the panel. You get the kW, number of panels, a matching inverter, units and subsidy.', 'Open "Units sheet" for the full 1 kW to 4 kW table, or send the estimate to the customer on WhatsApp.'],
+    faq: [
+      ['1 kW solar panel se kitne unit bante hai? (Nagpur, Wardha)', 'Lagbhag 3.8 unit roz, 115 unit mahine me aur 1,375 unit saal me, normal ghar pe. Saaf panel aur bina shadow ke 4.1 unit roz (lagbhag 1,495 saal me). March me sabse zyada aur July me sabse kam, lagbhag aadhe.'],
+      ['3 kW solar system kitne unit banata hai?', 'Nagpur ya Wardha me normal ghar pe lagbhag 11.3 unit roz, 344 unit mahine me aur 4,125 unit saal me.'],
+      ['Ghar pe kitne kW ka solar lagana chahiye?', 'Bill ke 12 mahine ke average units ko 115 se bhag do. 230 unit mahina ho to lagbhag 2 kW, 345 unit ho to lagbhag 3 kW. Phir sanctioned load aur roof ki jagah dekho.'],
+      ['kW aur unit me kya fark hai?', 'kW system ka size hai, yani ek waqt me kitni power. Unit (kWh) bani hui bijli hai, jo bill me aati hai. 1 kW poori power pe 1 ghanta chale to 1 unit.'],
+      ['3.3 kW aur 3.5 kW kyu bolte hai?', 'Ye panel ki ginti se aata hai. 6 panel × 555 W = 3.33 kW, aur 6 panel × 585 W = 3.51 kW.'],
+      ['3.6 kW inverter pe kitne kW ke panel laga sakte hai?', 'Polycab PSIS-3K6 ke datasheet me PV limit 150% hai, yani 5.4 kW tak. Iske saath string voltage bhi 550 V ke andar rehna chahiye. Inverter check tab dono dekh leta hai.'],
+      ['DCR aur Non-DCR me kya fark hai?', 'DCR panel me cell aur panel dono India me bane hote hai. PM Surya Ghar ki subsidy ke liye DCR panel chahiye. Non-DCR sasta hota hai par uspe ye subsidy nahi milti.'],
+      ['PM Surya Ghar me kitni subsidy milti hai?', 'Ghar ke connection pe 1 kW pe ₹30,000, 2 kW pe ₹60,000 aur 3 kW ya usse upar pe ₹78,000. Final amount approval pe depend karta hai, pmsuryaghar.gov.in pe confirm karo.'],
+      ['Light jaane pe solar chalega?', 'On-grid inverter light jaate hi band ho jata hai, taaki line pe kaam karne wale ko current na lage. Light jaane pe bhi chahiye to hybrid inverter aur battery lagti hai.'],
+      ['Where do the units come from?', 'From PVGIS, the European Commission solar model, using 2005 to 2023 weather for Nagpur and Wardha, south facing panels at 20 degrees. They are estimates: dust, shadow and the year\'s weather change the real number.'],
+    ],
+  },
   {
     slug: 'income-tax-calculator', cat: 'calc', kind: 'income-tax', popular: true,
     name: 'Income Tax Calculator 2026-27', hi: 'इनकम टैक्स कैलकुलेटर',

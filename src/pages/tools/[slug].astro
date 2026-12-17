@@ -22,6 +22,7 @@ import SignClean from '../../components/tools/SignClean.astro';
 import RentReceipt from '../../components/tools/RentReceipt.astro';
 import IncomeTax from '../../components/tools/IncomeTax.astro';
 import Biodata from '../../components/tools/Biodata.astro';
+import SolarCalc from '../../components/tools/SolarCalc.astro';
 import { alternatesFor } from '../../data/langs';
 import { HI_SLUGS } from '../../data/hi';
 import { MR_SLUGS } from '../../data/mr';
@@ -86,6 +87,7 @@ const jsonld = [
     {t.kind === 'rent-receipt' && <RentReceipt />}
     {t.kind === 'income-tax' && <IncomeTax />}
     {t.kind === 'biodata' && <Biodata />}
+    {t.kind === 'solar' && <SolarCalc />}
     {(['emi', 'gst-calc', 'sip', 'age', 'cgpa'] as string[]).includes(t.kind) && <Calc kind={t.kind} />}
     {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
     <div class="statusbar"><span class="st"><span class="dot"></span>Ready</span><span>Runs in this browser. Nothing is uploaded.</span><span class="r"><Icon name="offline" size={14} /> Works offline</span></div>

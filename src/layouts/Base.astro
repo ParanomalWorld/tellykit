@@ -57,6 +57,7 @@ const cats = Object.keys(CATS) as Cat[];
       <a class:list={['nav-a', { on: active === 'home' }]} href="/"><Icon name="home" size={18} /> Home</a>
       <a class:list={['nav-a', { on: active === 'all' }]} href="/tools/"><Icon name="grid" size={18} /> All tools <span class="n">{TOOLS.length}</span></a>
       <a class:list={['nav-a', { on: active === 'sizes' }]} href="/exam-photo-size/"><Icon name="table" size={18} /> Exam size chart</a>
+      <a class:list={['nav-a', { on: tool === 'solar-calculator' }]} href="/tools/solar-calculator/"><Icon name="sun" size={18} /> Solar calculator</a>
       <a class="nav-a" href="/#mine"><Icon name="star" size={18} /> Saved tools</a>
       <a class:list={['nav-a', { on: active === 'account' }]} href="/account/" id="nav-acct"><Icon name="user" size={18} /> <span>Account</span></a>
       <div class="nav-h">Tools</div>
@@ -110,6 +111,7 @@ const cats = Object.keys(CATS) as Cat[];
           {cats.map((c) => <a href={`/category/${c}/`}>{CATS[c].short}</a>)}
           <a href="/exam-photo-size/">Exam size chart</a>
           <a href="/mht-cet/">MHT CET photo size</a>
+          <a href="/tools/solar-calculator/">Solar calculator</a>
           <a href="/photo-upload-error/">Upload errors</a>
           <a href="/cyber-cafe/">For cyber cafés</a>
           <a href="/privacy/">Privacy</a>

@@ -1,0 +1,408 @@
+---
+import { CITIES, CONDITIONS, MONTHS, SHEET_KW, PANELS, INVERTERS, generation, subsidy } from '../../data/solar';
+const n0 = (x: number) => Math.round(x).toLocaleString('en-IN');
+const rows = SHEET_KW.map((k) => ({ k, g: generation(k, 'nagpur', 'normal'), s: subsidy(k) }));
+---
+<div class="panel" id="sol">
+  <div class="row">
+    <div class="field"><label for="so-city">City</label><select id="so-city">{Object.entries(CITIES).map(([k, c]) => <option value={k}>{c.en} ({c.mr})</option>)}</select></div>
+    <div class="field"><label for="so-cond">Roof kaisi hai</label><select id="so-cond">{Object.entries(CONDITIONS).map(([k, c]) => <option value={k}>{c.name}</option>)}</select></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="size">Kitna kW lagana hai</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="sheet">Units sheet</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="grid">Kitne panel = kitna kW</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="inv">Inverter check</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="mine">+ Apna panel / inverter</button>
+  </div>
+
+  <div class="tabp" data-p="size">
+    <div class="row">
+      <div class="field"><label for="so-units">Light bill me units / month</label><input id="so-units" type="number" min="1" inputmode="numeric" value="300" /></div>
+      <div class="field"><label for="so-panel">Panel</label><select id="so-panel">{PANELS.map((p) => <option value={p.id}>{p.name}</option>)}</select></div>
+      <div class="field"><label for="so-rate">₹ per unit (bill se)</label><input id="so-rate" type="number" min="0" step="0.5" inputmode="decimal" value="10" /></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label for="so-load">Sanctioned load kW (bill pe likha, optional)</label><input id="so-load" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 3" /></div>
+      <div class="field"><label for="so-price">Aapka total price ₹ (optional)</label><input id="so-price" type="number" min="0" step="1000" inputmode="numeric" placeholder="e.g. 190000" /></div>
+    </div>
+    <p class="muted so-hint">Units 12 mahine ka average daalo. Sirf garmi ka bill daaloge to system bada nikal jayega.</p>
+    <div id="so-out" aria-live="polite"></div>
+
+    <h3 class="so-h">Isi ghar ke liye, har panel se</h3>
+    <div class="so-scroll"><table class="t" id="so-compare"></table></div>
+
+    <h3 class="so-h">Customer ko bhejne wali sheet</h3>
+    <div class="row">
+      <div class="field"><label for="so-cust">Customer ka naam</label><input id="so-cust" placeholder="e.g. Rameshji" /></div>
+      <div class="field"><label for="so-biz">Aapka business naam</label><input id="so-biz" placeholder="Your solar company" /></div>
+      <div class="field"><label for="so-phone">Aapka mobile</label><input id="so-phone" inputmode="tel" placeholder="Mobile number" /></div>
+      <div class="field"><label for="so-lang">Sheet ki bhasha</label><select id="so-lang"><option value="mr">मराठी</option><option value="hi">हिंदी</option><option value="en">English</option></select></div>
+    </div>
+    <canvas id="so-view" width="1080" height="1500"></canvas>
+    <div class="row so-btns">
+      <button type="button" class="btn" id="so-wa">WhatsApp pe bhejo</button>
+      <button type="button" class="btn ghost" id="so-jpg">Download JPG</button>
+      <button type="button" class="btn ghost" id="so-pdf">Download PDF</button>
+    </div>
+  </div>
+
+  <div class="tabp hidden" data-p="sheet">
+    <p class="muted" id="so-sheet-cap">Nagpur, normal house. Units = bijli ke unit (kWh).</p>
+    <div class="so-scroll"><table class="t" id="so-sheet">
+      <thead><tr><th>System</th><th>1 din</th><th>1 mahina</th><th>1 saal</th><th>Best mahina</th><th>Barish (kam)</th><th>Subsidy</th></tr></thead>
+      <tbody>{rows.map((r) => <tr><td><b>{r.k} kW</b></td><td>{r.g.day.toFixed(1)}</td><td>{n0(r.g.month)}</td><td>{n0(r.g.year)}</td><td>{n0(r.g.best)}</td><td>{n0(r.g.worst)}</td><td>₹ {n0(r.s)}</td></tr>)}</tbody>
+    </table></div>
+    <h3 class="so-h">Month-wise units</h3>
+    <div class="so-scroll"><table class="t" id="so-months">
+      <thead><tr><th>Month</th>{SHEET_KW.map((k) => <th>{k} kW</th>)}</tr></thead>
+      <tbody>{MONTHS.map((m, i) => <tr><td>{m}</td>{rows.map((r) => <td>{n0(r.g.months[i])}</td>)}</tr>)}
+      <tr class="so-total"><td>Saal</td>{rows.map((r) => <td>{n0(r.g.year)}</td>)}</tr></tbody>
+    </table></div>
+    <div class="row so-btns">
+      <div class="field" style="max-width:220px"><label for="so-more">Aur koi kW jodo</label><input id="so-more" type="number" min="0.5" step="0.1" inputmode="decimal" placeholder="e.g. 5" /></div>
+      <button type="button" class="btn ghost" id="so-add-kw">Add</button>
+      <button type="button" class="btn" id="so-csv">Download Excel sheet</button>
+    </div>
+  </div>
+
+  <div class="tabp hidden" data-p="grid">
+    <p class="muted">kW = panel ka watt × panel ki ginti ÷ 1000. Jaise 6 × 555 W = 3.33 kW, isi ko log “3.3 kW” bolte hai.</p>
+    <div class="so-scroll"><table class="t" id="so-grid"></table></div>
+  </div>
+
+  <div class="tabp hidden" data-p="inv">
+    <div class="row">
+      <div class="field"><label for="so-ip">Panel</label><select id="so-ip">{PANELS.map((p) => <option value={p.id}>{p.name}</option>)}</select></div>
+      <div class="field"><label for="so-in">Kitne panel (ek string me)</label><input id="so-in" type="number" min="1" max="60" inputmode="numeric" value="6" /></div>
+      <div class="field"><label for="so-ii">Inverter</label><select id="so-ii">{INVERTERS.map((i) => <option value={i.id} selected={i.kw === 3.6}>{i.name}</option>)}</select></div>
+    </div>
+    <div id="so-iout" aria-live="polite"></div>
+    <p class="muted so-hint">Voltage har company aur har batch me thoda alag hota hai. Lagane se pehle panel ke peeche ka sticker (Voc) aur inverter ka datasheet ek baar dekh lo.</p>
+  </div>
+
+  <div class="tabp hidden" data-p="mine">
+    <p class="muted">Naya panel ya inverter aaya? Yahan add karo, wo upar ki har list me aa jayega. Ye isi phone / laptop me save hota hai.</p>
+    <h3 class="so-h">Naya panel</h3>
+    <div class="row">
+      <div class="field"><label for="np-name">Naam</label><input id="np-name" placeholder="e.g. Adani 590W DCR" /></div>
+      <div class="field"><label for="np-w">Watt</label><input id="np-w" type="number" inputmode="numeric" placeholder="590" /></div>
+      <div class="field"><label for="np-voc">Voc (V)</label><input id="np-voc" type="number" step="0.1" inputmode="decimal" placeholder="sticker se" /></div>
+      <div class="field"><label for="np-vmp">Vmp (V)</label><input id="np-vmp" type="number" step="0.1" inputmode="decimal" placeholder="sticker se" /></div>
+      <div class="field"><label for="np-imp">Imp (A)</label><input id="np-imp" type="number" step="0.01" inputmode="decimal" placeholder="sticker se" /></div>
+      <div class="field"><label for="np-dcr">DCR hai?</label><select id="np-dcr"><option value="1">Haan, DCR</option><option value="0">Nahi, Non-DCR</option></select></div>
+    </div>
+    <div class="row so-btns"><button type="button" class="btn" id="np-add">Panel add karo</button></div>
+    <h3 class="so-h">Naya inverter</h3>
+    <div class="row">
+      <div class="field"><label for="ni-name">Naam</label><input id="ni-name" placeholder="e.g. Polycab 5 kW" /></div>
+      <div class="field"><label for="ni-kw">kW</label><input id="ni-kw" type="number" step="0.1" inputmode="decimal" placeholder="5" /></div>
+      <div class="field"><label for="ni-maxv">Max DC voltage (V)</label><input id="ni-maxv" type="number" inputmode="numeric" placeholder="datasheet se" /></div>
+      <div class="field"><label for="ni-start">Start voltage (V)</label><input id="ni-start" type="number" inputmode="numeric" placeholder="datasheet se" /></div>
+      <div class="field"><label for="ni-maxa">Max input current (A)</label><input id="ni-maxa" type="number" step="0.1" inputmode="decimal" placeholder="datasheet se" /></div>
+      <div class="field"><label for="ni-pct">Max panel % (PV oversizing)</label><input id="ni-pct" type="number" inputmode="numeric" value="130" /></div>
+    </div>
+    <div class="row so-btns"><button type="button" class="btn" id="ni-add">Inverter add karo</button></div>
+    <div id="so-mine"></div>
+  </div>
+</div>
+
+<style is:global>
+  #sol .tabs { margin-top: 18px; }
+  #sol .so-h { font-size: 16px; margin: 26px 0 10px; }
+  #sol .so-hint { font-size: 13px; margin: 10px 0 0; }
+  #sol .so-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #sol .so-scroll table.t { min-width: 560px; }
+  #sol .so-scroll table.t th, #sol .so-scroll table.t td { white-space: nowrap; }
+  #sol .so-total td { font-weight: 700; }
+  #sol .so-btns { margin-top: 14px; }
+  #sol #so-view { display: block; width: 100%; max-width: 420px; height: auto; margin: 14px auto 0; background: #fff; border: 1px solid var(--rule); border-radius: var(--r-sm); }
+  #sol .so-ans { margin-top: 16px; border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 16px; background: var(--sheet-2); }
+  #sol .so-ans .big-num { margin-top: 2px; }
+  #sol .so-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+  #sol .so-stats div { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 10px 12px; }
+  #sol .so-stats b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  #sol .so-stats span { font-size: 12.5px; color: var(--muted); }
+  #sol .so-msg { display: flex; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 14px; }
+  #sol .so-msg.ok { background: var(--ok-bg); color: var(--ok); }
+  #sol .so-msg.warn { background: var(--info-bg); color: var(--ink); }
+  #sol .so-msg.bad { background: var(--bad-bg); color: var(--bad); }
+  #sol td.hit { background: var(--ok-bg); font-weight: 650; }
+  #sol .so-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+</style>
+
+<script>
+  import { CITIES, CONDITIONS, MONTHS, SHEET_KW, PANELS, INVERTERS, generation, subsidy, panelsFor, checkSystem, pickInverter, type Panel, type Inverter, type City, type Cond } from '../../data/solar';
+  import { download, inr } from '../../lib/common';
+  import { toBlob } from '../../lib/image';
+  import { toast } from '../../lib/toast';
+
+  const root = document.getElementById('sol')!;
+  const q = <T extends HTMLElement = HTMLInputElement>(id: string) => root.querySelector('#' + id) as T;
+  const sel = (id: string) => q<HTMLSelectElement>(id);
+  const num = (id: string) => Math.max(0, +q(id).value || 0);
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const n0 = (x: number) => Math.round(x).toLocaleString('en-IN');
+
+  const KEY = 'zutpat.solar.v1';
+  type Saved = { panels: Panel[]; inverters: Inverter[]; biz: string; phone: string };
+  let saved: Saved = { panels: [], inverters: [], biz: '', phone: '' };
+  try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+
+  const panels = () => [...PANELS, ...saved.panels];
+  const inverters = () => [...INVERTERS, ...saved.inverters];
+  const city = () => sel('so-city').value as City;
+  const cond = () => sel('so-cond').value as Cond;
+  const kws = [...SHEET_KW];
+
+  function fillLists() {
+    const keep = (s: HTMLSelectElement, items: { id: string; name: string }[], fallback: string) => {
+      const cur = s.value || fallback;
+      s.innerHTML = items.map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
+      s.value = items.some((i) => i.id === cur) ? cur : items[0].id;
+    };
+    keep(sel('so-panel'), panels(), 'waaree-540');
+    keep(sel('so-ip'), panels(), 'waaree-540');
+    keep(sel('so-ii'), inverters(), 'polycab-3k6');
+  }
+
+  function plan() {
+    const units = num('so-units'), rate = num('so-rate'), price = num('so-price');
+    const p = panels().find((x) => x.id === sel('so-panel').value) ?? PANELS[0];
+    const perKw = generation(1, city(), cond()).year;
+    const need = (units * 12) / perKw;
+    const n = panelsFor(need, p);
+    const kwp = (p.w * n) / 1000;
+    const g = generation(kwp, city(), cond());
+    const inv = pickInverter(p, n, inverters());
+    const sub = p.dcr ? subsidy(kwp) : 0;
+    const save = (Math.min(g.year, units * 12) * rate) / 12;
+    const net = price ? Math.max(0, price - sub) : 0;
+    const years = price && save > 0 ? net / (save * 12) : 0;
+    return { units, rate, price, p, need, n, kwp, g, inv, sub, save, net, years };
+  }
+
+  function renderSize() {
+    const out = q<HTMLElement>('so-out');
+    if (!num('so-units')) { out.innerHTML = '<p class="muted" style="margin-top:14px">Bill ke units daalo.</p>'; q<HTMLElement>('so-compare').innerHTML = ''; paint(); return; }
+    const s = plan();
+    const msgs: string[] = [];
+    const load = num('so-load');
+    if (load && s.kwp > load + 0.05) msgs.push(`<div class="so-msg bad">Customer ka sanctioned load ${load} kW hai aur system ${s.kwp.toFixed(2)} kW. Pehle load badhwana padega, ya system chota karo. DISCOM se confirm karo.</div>`);
+    if (s.need > 10) msgs.push('<div class="so-msg warn">Ye bada connection hai. Three phase inverter aur site survey lagega.</div>');
+    if (!s.inv) msgs.push(`<div class="so-msg bad">${s.n} panel ek string me list ke kisi inverter pe safe nahi hai. Bada inverter “Apna panel / inverter” me add karo, ya 2 string wala design karo.</div>`);
+    if (!s.p.dcr) msgs.push('<div class="so-msg warn">Ye Non-DCR panel hai. PM Surya Ghar ki subsidy nahi milegi.</div>');
+    out.innerHTML = `<div class="so-ans">
+      <div class="lbl">Is ghar pe lagao</div>
+      <div class="big-num">${s.kwp.toFixed(2)} kW</div>
+      <p style="margin:8px 0 0"><b>${s.n} panel</b> × ${esc(s.p.name)}<br>Inverter: <b>${s.inv ? esc(s.inv.name) : 'list me safe inverter nahi'}</b><br><span class="muted">Zaroorat ${s.need.toFixed(2)} kW ki thi. Roof pe lagbhag ${n0(s.kwp * 90)} sq ft bina shadow jagah chahiye.</span></p>
+      <div class="so-stats">
+        <div><span>1 din me</span><b>${s.g.day.toFixed(1)} units</b></div>
+        <div><span>1 mahine me</span><b>${n0(s.g.month)} units</b></div>
+        <div><span>1 saal me</span><b>${n0(s.g.year)} units</b></div>
+        <div><span>Barish ka sabse kam mahina</span><b>${n0(s.g.worst)} units</b></div>
+        <div><span>Bill me bachat approx</span><b>₹ ${inr(Math.round(s.save))}/month</b></div>
+        <div><span>Subsidy approx</span><b>₹ ${inr(s.sub)}</b></div>
+        ${s.price ? `<div><span>Subsidy ke baad</span><b>₹ ${inr(s.net)}</b></div><div><span>Paise vasool</span><b>${s.years ? s.years.toFixed(1) + ' saal' : '-'}</b></div>` : ''}
+      </div>${msgs.join('')}
+    </div>`;
+    q<HTMLElement>('so-compare').innerHTML = `<thead><tr><th>Panel</th><th>Ginti</th><th>kW</th><th>Units / month</th><th>Subsidy</th><th>Inverter</th></tr></thead><tbody>${panels().map((p) => {
+      const n = panelsFor(s.need, p), k = (p.w * n) / 1000, inv = pickInverter(p, n, inverters());
+      return `<tr><td>${esc(p.name)}</td><td>${n}</td><td>${k.toFixed(2)}</td><td>${n0(generation(k, city(), cond()).month)}</td><td>${p.dcr ? '₹ ' + inr(subsidy(k)) : 'nahi'}</td><td>${inv ? inv.kw + ' kW' : '-'}</td></tr>`;
+    }).join('')}</tbody>`;
+    paint();
+  }
+
+  function renderSheet() {
+    const rows = kws.map((k) => ({ k, g: generation(k, city(), cond()) }));
+    q<HTMLElement>('so-sheet-cap').textContent = `${CITIES[city()].en}, ${CONDITIONS[cond()].name}. Units = bijli ke unit (kWh).`;
+    q<HTMLElement>('so-sheet').querySelector('tbody')!.innerHTML = rows.map((r) => `<tr><td><b>${r.k} kW</b></td><td>${r.g.day.toFixed(1)}</td><td>${n0(r.g.month)}</td><td>${n0(r.g.year)}</td><td>${n0(r.g.best)}</td><td>${n0(r.g.worst)}</td><td>₹ ${n0(subsidy(r.k))}</td></tr>`).join('');
+    q<HTMLElement>('so-months').innerHTML = `<thead><tr><th>Month</th>${kws.map((k) => `<th>${k} kW</th>`).join('')}</tr></thead><tbody>${MONTHS.map((m, i) => `<tr><td>${m}</td>${rows.map((r) => `<td>${n0(r.g.months[i])}</td>`).join('')}</tr>`).join('')}<tr class="so-total"><td>Saal</td>${rows.map((r) => `<td>${n0(r.g.year)}</td>`).join('')}</tr></tbody>`;
+  }
+
+  function renderGrid() {
+    const counts = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+    q<HTMLElement>('so-grid').innerHTML = `<thead><tr><th>Panel</th>${counts.map((c) => `<th>${c} panel</th>`).join('')}</tr></thead><tbody>${panels().map((p) => `<tr><td>${esc(p.name)}</td>${counts.map((c) => {
+      const k = (p.w * c) / 1000;
+      return `<td class="${k >= 2.95 && k <= 3.75 ? 'hit' : ''}">${k.toFixed(2)}</td>`;
+    }).join('')}</tr>`).join('')}</tbody>`;
+  }
+
+  function renderInv() {
+    const p = panels().find((x) => x.id === sel('so-ip').value) ?? PANELS[0];
+    const inv = inverters().find((x) => x.id === sel('so-ii').value) ?? INVERTERS[0];
+    const n = Math.round(num('so-in'));
+    const out = q<HTMLElement>('so-iout');
+    if (!n) { out.innerHTML = '<p class="muted" style="margin-top:14px">Kitne panel hai, wo daalo.</p>'; return; }
+    const r = checkSystem(p, n, inv);
+    const icon = { ok: '✓', warn: '!', bad: '✕' };
+    out.innerHTML = `<div class="so-ans"><div class="lbl">${n} × ${esc(p.name)} + ${esc(inv.name)}</div><div class="big-num">${r.kwp.toFixed(2)} kW</div>${r.checks.map((c) => `<div class="so-msg ${c.level}"><b>${icon[c.level]}</b><span>${esc(c.text)}</span></div>`).join('')}</div>`;
+  }
+
+  function renderMine() {
+    const items = [
+      ...saved.panels.map((p) => ({ id: p.id, kind: 'panels' as const, text: `${p.name} · ${p.w} W · Voc ${p.voc} V · ${p.dcr ? 'DCR' : 'Non-DCR'}` })),
+      ...saved.inverters.map((i) => ({ id: i.id, kind: 'inverters' as const, text: `${i.name} · ${i.kw} kW · max ${i.maxV} V, ${i.maxA} A` })),
+    ];
+    q<HTMLElement>('so-mine').innerHTML = items.length ? `<h3 class="so-h">Aapke add kiye hue</h3>${items.map((i) => `<div class="so-item"><span>${esc(i.text)}</span><button type="button" class="btn ghost sm" data-del="${esc(i.id)}" data-kind="${i.kind}">Hatao</button></div>`).join('')}` : '';
+  }
+
+  // ---- customer sheet (drawn on a canvas, shared as JPG or PDF) ----
+  const L = {
+    mr: { title: 'सोलर रूफटॉप अंदाज', cust: 'ग्राहक', city: 'शहर', inv: 'इन्व्हर्टर', panel: 'पॅनल', day: 'रोज', month: 'महिन्याला', year: 'वर्षाला', units: 'युनिट', chart: 'कोणत्या महिन्यात किती युनिट', save: 'महिन्याला बिलात बचत (अंदाजे)', price: 'एकूण किंमत', sub: 'PM सूर्य घर सबसिडी (अंदाजे)', net: 'सबसिडी नंतर', pay: 'पैसे वसूल', yrs: 'वर्षांत', note: ['हा अंदाज आहे. ऊन, पाऊस, धूळ आणि सावलीमुळे युनिट कमी-जास्त होतात.', 'सबसिडी पात्रता आणि सरकारी मंजुरीवर अवलंबून आहे.'], m: ['जाने', 'फेब', 'मार्च', 'एप्रि', 'मे', 'जून', 'जुलै', 'ऑग', 'सप्टें', 'ऑक्टो', 'नोव्हे', 'डिसें'] },
+    hi: { title: 'सोलर रूफटॉप अंदाज़ा', cust: 'ग्राहक', city: 'शहर', inv: 'इन्वर्टर', panel: 'पैनल', day: 'रोज़', month: 'महीने में', year: 'साल में', units: 'यूनिट', chart: 'किस महीने में कितने यूनिट', save: 'हर महीने बिल में बचत (लगभग)', price: 'कुल कीमत', sub: 'PM सूर्य घर सब्सिडी (लगभग)', net: 'सब्सिडी के बाद', pay: 'पैसे वसूल', yrs: 'साल में', note: ['यह अंदाज़ा है। धूप, बारिश, धूल और छाँव से यूनिट कम-ज़्यादा होते हैं।', 'सब्सिडी पात्रता और सरकारी मंज़ूरी पर निर्भर है।'], m: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नवं', 'दिसं'] },
+    en: { title: 'Rooftop solar estimate', cust: 'Customer', city: 'City', inv: 'Inverter', panel: 'Panels', day: 'Per day', month: 'Per month', year: 'Per year', units: 'units', chart: 'Units in each month', save: 'Bill saving per month (approx.)', price: 'Total price', sub: 'PM Surya Ghar subsidy (approx.)', net: 'After subsidy', pay: 'Pays for itself in', yrs: 'years', note: ['This is an estimate. Sun, rain, dust and shadow change the units.', 'Subsidy depends on eligibility and government approval.'], m: MONTHS },
+  };
+
+  const view = q<HTMLCanvasElement>('so-view');
+  function paint() {
+    const x = view.getContext('2d')!, W = 1080, H = 1500;
+    const t = L[sel('so-lang').value as keyof typeof L];
+    const font = "system-ui, 'Noto Sans Devanagari', 'Nirmala UI', sans-serif";
+    const txt = (s: string, px: number, py: number, size: number, weight = 400, color = '#1b2420', align: CanvasTextAlign = 'left', max?: number) => {
+      let z = size;
+      x.font = `${weight} ${z}px ${font}`;
+      if (max) while (z > 16 && x.measureText(s).width > max) { z -= 2; x.font = `${weight} ${z}px ${font}`; }
+      x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py);
+    };
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    if (!num('so-units')) return;
+    const s = plan();
+    const green = '#14532d', sun = '#f59e0b', soft = '#f1f5f0', grey = '#5b665f';
+    x.fillStyle = green; x.fillRect(0, 0, W, 210);
+    x.fillStyle = sun; x.beginPath(); x.arc(W - 120, 105, 58, 0, Math.PI * 2); x.fill();
+    const biz = q('so-biz').value.trim();
+    txt(biz || t.title, 60, biz ? 108 : 130, 56, 750, '#ffffff', 'left', 820);
+    if (biz) txt(t.title, 60, 164, 34, 500, '#d9e8dc', 'left', 820);
+    const cust = q('so-cust').value.trim();
+    txt(cust ? `${t.cust}: ${cust}` : `${t.city}: ${CITIES[city()][sel('so-lang').value as 'mr' | 'hi' | 'en']}`, 60, 272, 32, 600, '#1b2420', 'left', 660);
+    txt(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), W - 60, 272, 30, 400, grey, 'right');
+    if (cust) txt(`${t.city}: ${CITIES[city()][sel('so-lang').value as 'mr' | 'hi' | 'en']}`, 60, 318, 28, 400, grey);
+
+    txt(`${s.kwp.toFixed(2)} kW`, 60, 450, 124, 800, green);
+    txt(`${t.panel}: ${s.n} × ${s.p.name}`, 60, 514, 32, 600, '#1b2420', 'left', W - 120);
+    if (s.inv) txt(`${t.inv}: ${s.inv.name}`, 60, 562, 32, 600, '#1b2420', 'left', W - 120);
+
+    const bw = (W - 120 - 40) / 3;
+    [[t.day, s.g.day.toFixed(1)], [t.month, n0(s.g.month)], [t.year, n0(s.g.year)]].forEach(([label, val], i) => {
+      const bx = 60 + i * (bw + 20);
+      x.fillStyle = soft; x.beginPath(); x.roundRect(bx, 600, bw, 200, 22); x.fill();
+      txt(label, bx + bw / 2, 654, 30, 500, grey, 'center', bw - 24);
+      txt(val, bx + bw / 2, 734, 68, 750, '#1b2420', 'center', bw - 24);
+      txt(t.units, bx + bw / 2, 778, 26, 500, grey, 'center');
+    });
+
+    txt(t.chart, 60, 872, 32, 650);
+    const cw = (W - 120) / 12, base = 1120, maxH = 170, top = s.g.best || 1;
+    s.g.months.forEach((v, i) => {
+      const h = Math.max(6, (v / top) * maxH), bx = 60 + i * cw + 9;
+      x.fillStyle = i >= 5 && i <= 8 ? '#93b7a0' : sun;
+      x.beginPath(); x.roundRect(bx, base - h, cw - 18, h, 8); x.fill();
+      txt(String(Math.round(v)), bx + (cw - 18) / 2, base - h - 12, 23, 600, '#1b2420', 'center');
+      txt(t.m[i], bx + (cw - 18) / 2, base + 34, 22, 500, grey, 'center', cw - 4);
+    });
+
+    const lines: [string, string, boolean][] = [[t.save, `₹ ${inr(Math.round(s.save))}`, true]];
+    if (s.price) lines.push([t.price, `₹ ${inr(s.price)}`, false]);
+    if (s.sub) lines.push([t.sub, `− ₹ ${inr(s.sub)}`, false]);
+    if (s.price) lines.push([t.net, `₹ ${inr(s.net)}`, true]);
+    if (s.price && s.years) lines.push([t.pay, `~ ${s.years.toFixed(1)} ${t.yrs}`, false]);
+    let y = 1212;
+    for (const [k, v, strong] of lines) {
+      txt(k, 60, y, 31, 500, grey, 'left', 610);
+      txt(v, W - 60, y, strong ? 38 : 33, strong ? 750 : 600, strong ? green : '#1b2420', 'right', 330);
+      y += 43;
+    }
+    txt(t.note[0], W / 2, 1434, 22, 400, grey, 'center', W - 100);
+    txt(t.note[1], W / 2, 1466, 22, 400, grey, 'center', W - 100);
+    const phone = q('so-phone').value.trim();
+    if (phone) txt(phone, W - 60, 318, 30, 650, green, 'right');
+  }
+
+  const ready = () => { if (!num('so-units')) { toast('Pehle bill ke units daalo.', 'err'); return false; } return true; };
+  const fname = () => `solar-${plan().kwp.toFixed(2)}kw-${(q('so-cust').value.trim() || city()).replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')}`;
+  q('so-jpg').addEventListener('click', async () => { if (ready()) download(await toBlob(view, 'image/jpeg', 0.92), fname() + '.jpg'); });
+  q('so-pdf').addEventListener('click', async () => {
+    if (!ready()) return;
+    const { PDFDocument } = await import('pdf-lib');
+    const doc = await PDFDocument.create();
+    const jpg = await doc.embedJpg(await (await toBlob(view, 'image/jpeg', 0.92)).arrayBuffer());
+    const h = 595.28 * (1500 / 1080);
+    doc.addPage([595.28, 841.89]).drawImage(jpg, { x: 0, y: (841.89 - h) / 2, width: 595.28, height: h });
+    download(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), fname() + '.pdf');
+  });
+  q('so-wa').addEventListener('click', async () => {
+    if (!ready()) return;
+    const blob = await toBlob(view, 'image/jpeg', 0.92);
+    const file = new File([blob], fname() + '.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e: any) { if (e?.name === 'AbortError') return; }
+    }
+    download(blob, fname() + '.jpg');
+    toast('Sheet download ho gayi. WhatsApp me is photo ko attach karo.', 'info');
+  });
+
+  function all() { fillLists(); renderSize(); renderSheet(); renderGrid(); renderInv(); renderMine(); }
+
+  root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
+    root.querySelectorAll<HTMLElement>('[data-p]').forEach((p) => p.classList.toggle('hidden', p.dataset.p !== b.dataset.tab));
+  }));
+  [sel('so-city'), sel('so-cond')].forEach((e) => e.addEventListener('change', () => { renderSize(); renderSheet(); }));
+  ['so-units', 'so-rate', 'so-load', 'so-price'].forEach((id) => q(id).addEventListener('input', renderSize));
+  sel('so-panel').addEventListener('change', renderSize);
+  sel('so-lang').addEventListener('change', paint);
+  q('so-cust').addEventListener('input', paint);
+  q('so-biz').value = saved.biz; q('so-phone').value = saved.phone;
+  q('so-biz').addEventListener('input', () => { saved.biz = q('so-biz').value; persist(); paint(); });
+  q('so-phone').addEventListener('input', () => { saved.phone = q('so-phone').value; persist(); paint(); });
+  ['so-ip', 'so-ii', 'so-in'].forEach((id) => q(id).addEventListener('input', renderInv));
+
+  q('so-add-kw').addEventListener('click', () => {
+    const k = Math.round(num('so-more') * 100) / 100;
+    if (!k) { toast('kW likho, jaise 5', 'err'); return; }
+    if (!kws.includes(k)) { kws.push(k); kws.sort((a, b) => a - b); }
+    q('so-more').value = '';
+    renderSheet();
+  });
+  q('so-csv').addEventListener('click', () => {
+    const rows = kws.map((k) => ({ k, g: generation(k, city(), cond()) }));
+    const lines = [
+      [`Solar units - ${CITIES[city()].en} - ${CONDITIONS[cond()].name}`],
+      [],
+      ['System kW', '1 din', '1 mahina (avg)', '1 saal', 'Subsidy Rs', ...MONTHS],
+      ...rows.map((r) => [r.k, r.g.day.toFixed(1), Math.round(r.g.month), Math.round(r.g.year), subsidy(r.k), ...r.g.months.map(Math.round)]),
+      [],
+      ['Estimate from PVGIS (2005-2023 weather). Actual units change with weather, dust and shadow. zutpat.com/tools/solar-calculator/'],
+    ];
+    const csv = lines.map((l) => l.map((c) => { const s = String(c); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(',')).join('\r\n');
+    download(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), `solar-units-${city()}.csv`);
+  });
+
+  q('np-add').addEventListener('click', () => {
+    const p: Panel = { id: 'p-' + Date.now(), name: q('np-name').value.trim(), w: num('np-w'), voc: num('np-voc'), vmp: num('np-vmp'), imp: num('np-imp'), dcr: sel('np-dcr').value === '1', own: true };
+    if (!p.name || !p.w || !p.voc || !p.vmp || !p.imp) { toast('Naam, watt, Voc, Vmp aur Imp sab bharo (panel ke sticker pe hai).', 'err'); return; }
+    if (p.w < 50 || p.w > 1000 || p.voc < 10 || p.voc > 100 || p.vmp >= p.voc) { toast('Ek baar check karo: watt 50-1000, Voc 10-100 V, aur Vmp hamesha Voc se kam hota hai.', 'err'); return; }
+    saved.panels.push(p); persist();
+    ['np-name', 'np-w', 'np-voc', 'np-vmp', 'np-imp'].forEach((id) => (q(id).value = ''));
+    all(); toast(`${p.name} add ho gaya`);
+  });
+  q('ni-add').addEventListener('click', () => {
+    const i: Inverter = { id: 'i-' + Date.now(), name: q('ni-name').value.trim(), kw: num('ni-kw'), maxV: num('ni-maxv'), startV: num('ni-start'), maxA: num('ni-maxa'), maxDcPct: num('ni-pct'), own: true };
+    if (!i.name || !i.kw || !i.maxV || !i.startV || !i.maxA || !i.maxDcPct) { toast('Saare box bharo (inverter ke datasheet me hai).', 'err'); return; }
+    saved.inverters.push(i); persist();
+    ['ni-name', 'ni-kw', 'ni-maxv', 'ni-start', 'ni-maxa'].forEach((id) => (q(id).value = ''));
+    all(); toast(`${i.name} add ho gaya`);
+  });
+  q('so-mine').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-del]');
+    if (!b) return;
+    if (b.dataset.kind === 'panels') saved.panels = saved.panels.filter((p) => p.id !== b.dataset.del);
+    else saved.inverters = saved.inverters.filter((i) => i.id !== b.dataset.del);
+    persist(); all();
+  });
+
+  all();
+</script>

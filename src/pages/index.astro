@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import { TOOLS, CATS, inCat, toolIcon, bySlug, type Cat } from '../data/tools';
 
 const exams = TOOLS.filter((t) => t.cat === 'exam' && /photo-resizer$/.test(t.slug) && t.slug !== 'form-photo-resizer');
-const quick = ['form-photo-resizer', 'image-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf', 'name-and-date-on-photo', 'gst-invoice-generator', 'upi-qr-generator', 'age-calculator', 'pdf-to-jpg', 'image-converter', 'word-counter'].map(bySlug);
+const quick = ['solar-calculator', 'form-photo-resizer', 'image-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf', 'name-and-date-on-photo', 'gst-invoice-generator', 'upi-qr-generator', 'age-calculator', 'pdf-to-jpg', 'image-converter', 'word-counter'].map(bySlug);
 const featured: [Cat, string, string, string[]][] = [
   ['exam', 'Exam form photos', 'Exact pixels and KB for every big exam, ready to upload.', ['ssc-photo-resizer', 'ibps-signature-resizer', 'name-and-date-on-photo']],
   ['pdf', 'PDF work', 'Shrink, join and fix PDFs for any upload portal.', ['compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf']],
