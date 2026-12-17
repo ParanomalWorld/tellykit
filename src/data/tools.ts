@@ -15,6 +15,7 @@ export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: 
 const KIND_ICON: Record<string, string> = {
   'pdf-merge': 'merge', 'pdf-split': 'scissors', 'pdf-compress': 'shrink', 'pdf-to-jpg': 'image', 'images-to-pdf': 'file-plus',
   'pdf-rotate': 'rotate', age: 'cake', cgpa: 'grad',
+  'rejection-checker': 'shield', 'form-kit': 'file-plus', 'print-sheet': 'printer', 'sign-clean': 'pen', 'rent-receipt': 'receipt', 'income-tax': 'rupee', biodata: 'clipboard',
   'gst-invoice': 'receipt', 'upi-qr': 'qr', qr: 'qr', emi: 'calc', 'gst-calc': 'percent', sip: 'trend', 'word-count': 'type', json: 'braces',
 };
 export function toolIcon(t: Tool) {
@@ -40,7 +41,8 @@ export type Tool = {
   cat: Cat;
   kind:
     | 'image' | 'pdf-merge' | 'pdf-split' | 'pdf-compress' | 'pdf-to-jpg' | 'images-to-pdf'
-    | 'gst-invoice' | 'upi-qr' | 'qr' | 'emi' | 'gst-calc' | 'sip' | 'word-count' | 'json' | 'pdf-rotate' | 'age' | 'cgpa';
+    | 'gst-invoice' | 'upi-qr' | 'qr' | 'emi' | 'gst-calc' | 'sip' | 'word-count' | 'json' | 'pdf-rotate' | 'age' | 'cgpa'
+    | 'rejection-checker' | 'form-kit' | 'print-sheet' | 'sign-clean' | 'rent-receipt' | 'income-tax' | 'biodata';
   cfg?: any;
   kw: string[];
   popular?: boolean;
@@ -174,6 +176,40 @@ export const TOOLS: Tool[] = [
   exam('pan-card-signature-resizer', 'PAN Card', 'Signature', 354, 157, 5, 50, ['nsdl', 'utiitsl', '200 dpi']),
   exam('mpsc-photo-resizer', 'MPSC', 'Photo', 276, 354, 5, 50, ['maharashtra', 'police bharti', 'talathi']),
   exam('mpsc-signature-resizer', 'MPSC', 'Signature', 315, 157, 5, 50, ['maharashtra', 'police bharti', 'talathi']),
+  { ...exam('mht-cet-photo-resizer', 'MHT-CET', 'Photo', 350, 450, 15, 50, ['mht cet', 'cet', 'mhcet', 'maharashtra', 'pcm', 'pcb'], true), note: 'These values fit the sizes published for the MHT-CET 2026 form. Check the 2027 brochure from the CET Cell when it is out. Every field is editable.' },
+  { ...exam('mht-cet-signature-resizer', 'MHT-CET', 'Signature', 280, 120, 5, 20, ['mht cet', 'cet', 'mhcet', 'maharashtra', 'pcm', 'pcb']), note: 'These values fit the sizes published for the MHT-CET 2026 form. Check the 2027 brochure from the CET Cell when it is out. Every field is editable.' },
+  {
+    slug: 'photo-rejection-checker', cat: 'exam', kind: 'rejection-checker', popular: true,
+    name: 'Photo Rejection Checker', hi: 'फोटो रिजेक्ट क्यों हो रही है',
+    title: 'Photo Rejected by Form? Check KB, Pixels & Fix Free',
+    desc: 'Find out if your exam form will reject your photo or signature. Checks format, KB and pixel size against the form, then fixes the file in one click.',
+    kw: ['photo rejected', 'check photo size', 'photo not uploading', 'invalid photo', 'signature rejected', 'upload error'],
+    steps: ['Choose your exam and whether it is the photo or the signature.', 'Choose the file you were going to upload.', 'See what passes and what fails: format, KB, pixels.', 'Press "Fix it for me", look at the preview and download.'],
+  },
+  {
+    slug: 'exam-form-kit', cat: 'exam', kind: 'form-kit', popular: true,
+    name: 'Exam Form Kit', hi: 'फोटो + साइन एक साथ',
+    title: 'Exam Photo + Signature Resize Together – Free ZIP',
+    desc: 'Resize your photo, signature and thumb impression for SSC, IBPS, NEET, MHT-CET and other forms in one go, and download them together as a ZIP.',
+    kw: ['photo and signature', 'form kit', 'all in one', 'zip', 'cyber cafe', 'thumb'],
+    steps: ['Choose your exam.', 'Add your photo, signature and, if asked, thumb impression.', 'Press "Make my form kit" and look at each preview.', 'Download the ZIP. Every file is already named.'],
+  },
+  {
+    slug: 'passport-photo-print', cat: 'exam', kind: 'print-sheet', popular: true,
+    name: 'Passport Photo Print Sheet', hi: 'पासपोर्ट फोटो प्रिंट शीट',
+    title: 'Passport Photo Print Sheet – 8 Photos on 4x6 or A4',
+    desc: 'Put 8 passport photos on a 4×6 inch print or fill an A4 sheet, with cut lines at the correct 3.5 × 4.5 cm size. PDF or JPG, free, nothing is uploaded.',
+    kw: ['passport photo print', '8 photos on 4x6', 'photo sheet', 'a4 photo sheet', 'print passport photo', 'stamp size'],
+    steps: ['Choose your photo.', 'Pick the paper and the photo size.', 'Use Zoom and Move so the face is centred.', 'Download the PDF and print it at "Actual size" (100%).'],
+  },
+  {
+    slug: 'signature-background-remover', cat: 'exam', kind: 'sign-clean',
+    name: 'Signature Background Remover', hi: 'साइन का बैकग्राउंड हटाएं',
+    title: 'Signature Background Remover Online – White or PNG',
+    desc: 'Take a phone photo of your signature and get clean ink on a white or transparent background, cropped and ready for a form. Free, nothing is uploaded.',
+    kw: ['signature background remove', 'signature cleaner', 'signature white background', 'transparent signature', 'signature png'],
+    steps: ['Sign on plain white paper and take a photo in good light.', 'Choose the photo here.', 'Move the slider until only the ink is left.', 'Download it, or continue to set the KB size.'],
+  },
   {
     slug: 'name-and-date-on-photo', cat: 'exam', kind: 'image', popular: true,
     name: 'Name & Date on Photo', hi: 'फोटो पर नाम और तारीख',
@@ -293,7 +329,24 @@ export const TOOLS: Tool[] = [
     kw: ['upi', 'qr', 'payment qr', 'gpay', 'phonepe', 'paytm', 'shop qr'],
   },
 
+  {
+    slug: 'rent-receipt-generator', cat: 'business', kind: 'rent-receipt', popular: true,
+    name: 'Rent Receipt Generator', hi: 'किराया रसीद',
+    title: 'Rent Receipt Generator for HRA – Free PDF, No Sign-up',
+    desc: 'Make monthly rent receipts for your HRA proof, up to a full year in one PDF, with amount in words and space for the landlord signature. Free, runs on your device.',
+    kw: ['rent receipt', 'hra', 'house rent receipt', 'kiraya raseed', 'rent slip', 'bhada pavti'],
+    steps: ['Enter your name, your landlord name and the address.', 'Enter the rent and choose the months.', 'Download the PDF. Each page has three receipts.', 'Print them and get them signed by your landlord.'],
+  },
+
   // ---------- Calculators ----------
+  {
+    slug: 'income-tax-calculator', cat: 'calc', kind: 'income-tax', popular: true,
+    name: 'Income Tax Calculator 2026-27', hi: 'इनकम टैक्स कैलकुलेटर',
+    title: 'Income Tax Calculator 2026-27 – New vs Old Regime',
+    desc: 'See your income tax for tax year 2026-27 in the new and the old regime side by side, and which one costs you less. For salaried people, free.',
+    kw: ['income tax', 'tax calculator', 'new regime', 'old regime', 'salary tax', '2026-27'],
+    steps: ['Enter your gross salary for the year.', 'Enter the deductions you can claim in the old regime.', 'Compare the two numbers. The result updates as you type.'],
+  },
   {
     slug: 'age-calculator', cat: 'calc', kind: 'age', popular: true,
     name: 'Age Calculator (as on date)', hi: 'आयु कैलकुलेटर',
@@ -326,6 +379,14 @@ export const TOOLS: Tool[] = [
   },
 
   // ---------- Text ----------
+  {
+    slug: 'marathi-biodata-maker', cat: 'text', kind: 'biodata', popular: true,
+    name: 'Marriage Biodata Maker', hi: 'लग्नाचा बायोडाटा',
+    title: 'Marathi Biodata Maker for Marriage – Free PDF & JPG',
+    desc: 'Make a marriage biodata in Marathi, Hindi or English with your photo, and download it as a PDF to print or a JPG for WhatsApp. Free, nothing is uploaded.',
+    kw: ['biodata maker', 'marathi biodata', 'marriage biodata', 'lagna biodata', 'shadi biodata', 'parichay patra'],
+    steps: ['Choose the language.', 'Fill in the details. Empty fields are left out.', 'Add a photo if you like and pick a colour.', 'Download the PDF to print or the JPG for WhatsApp.'],
+  },
   {
     slug: 'word-counter', cat: 'text', kind: 'word-count',
     name: 'Word Counter (Hindi, Marathi, English)', hi: 'शब्द गिनें',

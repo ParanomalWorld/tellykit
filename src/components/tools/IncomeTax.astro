@@ -1,0 +1,36 @@
+<div class="panel" id="it">
+  <div class="row">
+    <div class="field"><label for="it-s">Salary for the year ₹ (gross)</label><input id="it-s" type="number" min="0" inputmode="numeric" value="1350000" /></div>
+    <div class="field"><label for="it-d">Old regime deductions ₹ (80C + 80D + HRA exemption + home loan interest)</label><input id="it-d" type="number" min="0" inputmode="numeric" value="200000" /></div>
+  </div>
+  <div id="it-out" style="margin-top:18px" aria-live="polite"></div>
+  <p class="muted" style="font-size:13px;margin-top:14px">Estimate for a resident salaried person below 60, tax year 2026-27 (April 2026 to March 2027). Includes standard deduction (₹75,000 new, ₹50,000 old), rebate, marginal relief in the new regime and 4% cess. Does not include surcharge, capital gains or other income. Confirm on incometax.gov.in or with your CA before you file.</p>
+</div>
+<script>
+  import { inr } from '../../lib/common';
+  const root = document.getElementById('it')!;
+  const s = root.querySelector('#it-s') as HTMLInputElement, d = root.querySelector('#it-d') as HTMLInputElement;
+  const out = root.querySelector('#it-out')!;
+  const slab = (inc: number, bands: [number, number][]) => {
+    let tax = 0, prev = 0;
+    for (const [upto, rate] of bands) { if (inc > prev) tax += (Math.min(inc, upto) - prev) * rate; prev = upto; }
+    return tax;
+  };
+  const NEW: [number, number][] = [[4e5, 0], [8e5, .05], [12e5, .10], [16e5, .15], [20e5, .20], [24e5, .25], [Infinity, .30]];
+  const OLD: [number, number][] = [[2.5e5, 0], [5e5, .05], [10e5, .20], [Infinity, .30]];
+  function run() {
+    const gross = Math.max(0, +s.value || 0), ded = Math.max(0, +d.value || 0);
+    const tn = Math.max(0, gross - 75000), to = Math.max(0, gross - 50000 - ded);
+    if (tn > 50e5 || to > 50e5) { out.innerHTML = '<p>Above ₹50 lakh a surcharge applies, which this calculator does not work out. Please check with a CA.</p>'; return; }
+    let n = slab(tn, NEW);
+    n = tn <= 12e5 ? 0 : Math.min(n, tn - 12e5);
+    let o = slab(to, OLD);
+    if (to <= 5e5) o = Math.max(0, o - 12500);
+    n = Math.round(n * 1.04); o = Math.round(o * 1.04);
+    const card = (label: string, taxable: number, tax: number) => `<div style="flex:1;min-width:190px"><div class="lbl">${label}</div><div class="big-num">₹ ${inr(tax)}</div><small class="muted">Taxable income ₹ ${inr(taxable)} · about ₹ ${inr(tax / 12)} a month</small></div>`;
+    const verdict = n === o ? 'Both regimes come to the same tax.' : n < o ? `New regime saves you ₹ ${inr(o - n)}.` : `Old regime saves you ₹ ${inr(n - o)}.`;
+    out.innerHTML = `<div class="row">${card('New regime', tn, n)}${card('Old regime', to, o)}</div><p style="margin-top:12px"><b>${verdict}</b></p>`;
+  }
+  [s, d].forEach((e) => e.addEventListener('input', run));
+  run();
+</script>

@@ -1,0 +1,94 @@
+<div class="panel" id="rr">
+  <div class="row">
+    <div class="field"><label for="rr-t">Tenant name (you)</label><input id="rr-t" placeholder="Rahul Sharma" /></div>
+    <div class="field"><label for="rr-l">Landlord name</label><input id="rr-l" placeholder="Suresh Patil" /></div>
+  </div>
+  <div class="field" style="margin-top:12px"><label for="rr-a">Address of the rented house</label><input id="rr-a" placeholder="Flat 4, Sai Residency, Nagpur 440010" /></div>
+  <div class="row" style="margin-top:12px">
+    <div class="field"><label for="rr-r">Rent per month ₹</label><input id="rr-r" type="number" min="1" inputmode="numeric" placeholder="12000" /></div>
+    <div class="field"><label for="rr-from">From month</label><input id="rr-from" type="month" /></div>
+    <div class="field"><label for="rr-to">To month</label><input id="rr-to" type="month" /></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div class="field"><label for="rr-m">Paid by</label><select id="rr-m"><option>Bank transfer</option><option>UPI</option><option>Cheque</option><option>Cash</option></select></div>
+    <div class="field"><label for="rr-p">Landlord PAN (optional)</label><input id="rr-p" maxlength="10" style="text-transform:uppercase" autocomplete="off" /></div>
+  </div>
+  <div class="row" style="margin-top:16px"><button type="button" class="btn" id="rr-go">Download receipts (PDF)</button></div>
+  <p class="muted" id="rr-info" aria-live="polite"></p>
+  <p class="muted" style="font-size:13px">Make receipts only for rent you really paid, and get them signed by your landlord. Employers usually ask for the landlord's PAN when rent is above ₹1,00,000 a year.</p>
+</div>
+<script>
+  import { download, amountInWords, inr } from '../../lib/common';
+  import { toBlob } from '../../lib/image';
+  import { toast } from '../../lib/toast';
+  const root = document.getElementById('rr')!;
+  const v = (id: string) => (root.querySelector('#' + id) as HTMLInputElement).value.trim();
+  const set = (id: string, val: string) => { (root.querySelector('#' + id) as HTMLInputElement).value = val; };
+  const now = new Date();
+  const fyStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  set('rr-from', `${fyStart}-04`);
+  set('rr-to', `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+  const info = root.querySelector('#rr-info')!;
+
+  function months(a: string, b: string) {
+    const out: Date[] = [];
+    let [y, m] = a.split('-').map(Number);
+    const [ey, em] = b.split('-').map(Number);
+    while ((y < ey || (y === ey && m <= em)) && out.length < 36) { out.push(new Date(y, m - 1, 1)); if (++m > 12) { m = 1; y++; } }
+    return out;
+  }
+  function wrap(x: CanvasRenderingContext2D, text: string, max: number) {
+    const lines: string[] = []; let line = '';
+    for (const w of text.split(/\s+/)) {
+      const t = line ? line + ' ' + w : w;
+      if (line && x.measureText(t).width > max) { lines.push(line); line = w; } else line = t;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function draw(x: CanvasRenderingContext2D, top: number, d: Date, no: number) {
+    const W = 1140, L = 50, H = 540;
+    x.strokeStyle = '#333'; x.lineWidth = 2; x.strokeRect(L, top, W, H);
+    x.fillStyle = '#111'; x.textAlign = 'center';
+    x.font = 'bold 34px system-ui, sans-serif'; x.fillText('RENT RECEIPT', L + W / 2, top + 58);
+    x.textAlign = 'left'; x.font = '22px system-ui, sans-serif';
+    const month = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    x.fillText(`Receipt no. ${no}`, L + 30, top + 110);
+    x.textAlign = 'right'; x.fillText(`Date: ${last}`, L + W - 30, top + 110); x.textAlign = 'left';
+    const rent = +v('rr-r');
+    x.font = '25px system-ui, sans-serif';
+    const body = `Received with thanks from ${v('rr-t')} the sum of ₹ ${inr(rent)} (${amountInWords(rent)}) by ${v('rr-m')}, towards the rent for ${month} of the house at ${v('rr-a')}.`;
+    let y = top + 175;
+    for (const line of wrap(x, body, W - 60).slice(0, 6)) { x.fillText(line, L + 30, y); y += 38; }
+    x.font = '22px system-ui, sans-serif';
+    x.fillText(`Landlord: ${v('rr-l')}`, L + 30, top + H - 95);
+    if (v('rr-p')) x.fillText(`PAN: ${v('rr-p').toUpperCase()}`, L + 30, top + H - 55);
+    x.beginPath(); x.moveTo(L + W - 340, top + H - 90); x.lineTo(L + W - 30, top + H - 90); x.stroke();
+    x.textAlign = 'center'; x.fillText("Landlord's signature", L + W - 185, top + H - 55);
+    if (v('rr-m') === 'Cash' && rent > 5000) {
+      x.strokeRect(L + W - 500, top + H - 185, 130, 140);
+      x.font = '17px system-ui, sans-serif'; x.fillText('Revenue', L + W - 435, top + H - 122); x.fillText('stamp', L + W - 435, top + H - 100);
+    }
+    x.textAlign = 'left';
+  }
+  root.querySelector('#rr-go')!.addEventListener('click', async () => {
+    if (!v('rr-t') || !v('rr-l') || !v('rr-a') || !(+v('rr-r') > 0)) { toast('Fill in both names, the address and the rent.', 'err'); return; }
+    if (v('rr-p') && !/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(v('rr-p'))) { toast('That PAN does not look right. It is 5 letters, 4 digits, 1 letter.', 'err'); return; }
+    const list = months(v('rr-from'), v('rr-to'));
+    if (!list.length) { toast('"To month" must be the same as or after "From month".', 'err'); return; }
+    info.textContent = 'Making your receipts…';
+    const { PDFDocument } = await import('pdf-lib');
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < list.length; i += 3) {
+      const c = document.createElement('canvas'); c.width = 1240; c.height = 1754;
+      const x = c.getContext('2d')!;
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      list.slice(i, i + 3).forEach((d, k) => draw(x, 40 + k * 575, d, i + k + 1));
+      const jpg = await doc.embedJpg(await (await toBlob(c, 'image/jpeg', 0.9)).arrayBuffer());
+      doc.addPage([595.28, 841.89]).drawImage(jpg, { x: 0, y: 0, width: 595.28, height: 841.89 });
+    }
+    download(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), 'rent-receipts.pdf');
+    info.textContent = `${list.length} ${list.length === 1 ? 'receipt' : 'receipts'} on ${Math.ceil(list.length / 3)} ${list.length > 3 ? 'pages' : 'page'}.`;
+  });
+</script>

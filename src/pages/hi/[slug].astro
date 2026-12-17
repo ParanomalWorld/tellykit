@@ -7,6 +7,7 @@ import ImageTool from '../../components/tools/ImageTool.astro';
 import PdfCompress from '../../components/tools/PdfCompress.astro';
 import { TOOLS, CATS, toolIcon, bySlug } from '../../data/tools';
 import { HI, type HiPage } from '../../data/hi';
+import { alternatesFor } from '../../data/langs';
 
 export function getStaticPaths() {
   return Object.keys(HI).map((slug) => ({ params: { slug }, props: { slug } }));
@@ -22,7 +23,7 @@ const jsonld = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'hi-IN', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title={p.title} description={p.desc} jsonld={jsonld} crumbs={[['हिंदी'], [p.h1]]} active={t.cat} tool={t.slug} lang="hi" alternates={{ en: `/tools/${slug}/`, hi: `/hi/${slug}/` }}>
+<Base title={p.title} description={p.desc} jsonld={jsonld} crumbs={[['हिंदी'], [p.h1]]} active={t.cat} tool={t.slug} lang="hi" alternates={alternatesFor(slug)}>
   <div class="tool-head">
     <span class="tile lg" style={`--c:${cat.color}`}><Icon name={toolIcon(t)} size={26} /></span>
     <div class="tt">

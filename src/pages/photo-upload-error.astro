@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+const errs: { msg: string; why: string; fix: [string, string][] }[] = [
+  { msg: 'File size should be less than 50 KB', why: 'Phone photos are often 2–8 MB. The portal wants a much smaller file.', fix: [['/tools/resize-image-to-50kb/', 'Resize to under 50 KB'], ['/tools/resize-image-to-20kb/', 'Under 20 KB'], ['/tools/resize-image-to-100kb/', 'Under 100 KB']] },
+  { msg: 'File size should be greater than 20 KB', why: 'Many forms have a minimum size too. A heavily compressed photo falls below it.', fix: [['/tools/increase-image-size-to-20kb/', 'Increase to 20 KB'], ['/tools/increase-image-size-to-50kb/', 'Increase to 50 KB']] },
+  { msg: 'Invalid photo dimensions', why: 'The KB is fine but the width and height in pixels are not what the form asks for.', fix: [['/exam-photo-size/', 'Find the size for your exam'], ['/tools/form-photo-resizer/', 'Type a custom size']] },
+  { msg: 'Invalid file format / Only JPG or JPEG allowed', why: 'The file is a PNG, WebP or HEIC. Renaming it to .jpg does not convert it.', fix: [['/tools/image-converter/', 'Convert to JPG']] },
+  { msg: 'Signature is not clear', why: 'Shadows or grey paper in a phone photo make the ink hard to read.', fix: [['/tools/signature-background-remover/', 'Make the background white'], ['/tools/signature-resizer/', 'Resize the signature']] },
+  { msg: 'PDF size exceeds the limit', why: 'Scanned marksheets and certificates are stored as large images inside the PDF.', fix: [['/tools/compress-pdf-to-100kb/', 'PDF under 100 KB'], ['/tools/compress-pdf-to-200kb/', 'PDF under 200 KB'], ['/tools/compress-pdf-to-500kb/', 'PDF under 500 KB']] },
+  { msg: 'Upload a single PDF', why: 'The form has one slot but your document has several pages or photos.', fix: [['/tools/merge-pdf/', 'Merge PDFs'], ['/tools/jpg-to-pdf/', 'Photos to one PDF']] },
+  { msg: 'Name and date not printed on photo', why: 'Some notifications want your name and the date the photo was taken below the photo.', fix: [['/tools/name-and-date-on-photo/', 'Add name and date']] },
+];
+---
+<Base title="Photo Upload Error in Exam Form? Every Error and Its Fix" description="File size should be less than 50 KB, invalid photo dimensions, invalid format, PDF too large: what each form upload error means and how to fix it free in a minute." crumbs={[['Upload errors']]}
+  jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: errs.map((e) => ({ '@type': 'Question', name: e.msg, acceptedAnswer: { '@type': 'Answer', text: `${e.why} Fix: ${e.fix.map((f) => f[1]).join(', ')}.` } })) }]}>
+  <div class="page-h">
+    <h1>Form not accepting your photo? Find your error</h1>
+    <p>Match the message on your screen, then open the fix. Everything runs on your device.</p>
+  </div>
+  <div class="row"><a class="btn" href="/tools/photo-rejection-checker/"><Icon name="check" size={18} /> I don't know the error: check my file</a></div>
+  <div class="below" style="margin-top:24px">
+    {errs.map((e) => (
+      <section>
+        <h2>{e.msg}</h2>
+        <p>{e.why}</p>
+        <ul class="form-links">{e.fix.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </section>
+    ))}
+  </div>
+</Base>

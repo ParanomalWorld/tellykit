@@ -1,0 +1,46 @@
+---
+// Small frameable size chart that coaching and college websites can embed. Links back to ZutPat.
+import { TOOLS } from '../../data/tools';
+type Cell = { slug: string; w: number; h: number; minKB: number; maxKB: number };
+const rows = new Map<string, { photo?: Cell; sign?: Cell }>();
+for (const t of TOOLS) {
+  if (t.cat !== 'exam' || !t.cfg?.w || t.cfg.stamp || t.slug === 'form-photo-resizer') continue;
+  const m = t.name?.match(/^(.*) (Photo|Signature) Resizer$/);
+  if (!m) continue;
+  const r = rows.get(m[1]) || {};
+  r[m[2] === 'Photo' ? 'photo' : 'sign'] = { slug: t.slug, w: t.cfg.w, h: t.cfg.h, minKB: t.cfg.minKB, maxKB: t.cfg.maxKB };
+  rows.set(m[1], r);
+}
+const site = Astro.site!.toString().replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Exam photo and signature size chart | ZutPat</title>
+  <style is:inline>
+    body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: #1c1e21; background: #fff; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e6e3dc; }
+    th { background: #f7f6f3; }
+    a { color: #1d5fa8; }
+    p { margin: 10px; font-size: 12px; color: #5f6368; }
+  </style>
+</head>
+<body>
+  <table>
+    <thead><tr><th>Exam / form</th><th>Photo</th><th>Signature</th></tr></thead>
+    <tbody>
+      {[...rows.entries()].map(([exam, r]) => (
+        <tr>
+          <td><b>{exam}</b></td>
+          {[r.photo, r.sign].map((c) => <td>{c ? <a href={`${site}/tools/${c.slug}/`} target="_blank" rel="noopener">{c.w}×{c.h} px, {c.minKB}–{c.maxKB} KB</a> : '—'}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>Commonly published sizes. Confirm in your exam's official notification. Chart by <a href={`${site}/exam-photo-size/`} target="_blank" rel="noopener">ZutPat</a>.</p>
+</body>
+</html>

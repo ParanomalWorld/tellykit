@@ -5,7 +5,7 @@ import fontUrl from '@fontsource-variable/figtree/files/figtree-latin-wght-norma
 import Icon from '../components/Icon.astro';
 import { searchIndex, CATS, inCat, TOOLS, type Cat } from '../data/tools';
 
-interface Props { title: string; description: string; jsonld?: object[]; crumbs?: [string, string?][]; active?: string; tool?: string; lang?: 'en' | 'hi'; alternates?: { en: string; hi: string } }
+interface Props { title: string; description: string; jsonld?: object[]; crumbs?: [string, string?][]; active?: string; tool?: string; lang?: 'en' | 'hi' | 'mr'; alternates?: { en: string; hi?: string; mr?: string } }
 const { title, description, jsonld = [], crumbs = [], active = '', tool = '', lang = 'en', alternates } = Astro.props;
 const logoW30 = 149, logoW26 = 129;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -24,7 +24,8 @@ const cats = Object.keys(CATS) as Cat[];
   <link rel="canonical" href={canonical} />
   {alternates && <>
     <link rel="alternate" hreflang="en-IN" href={new URL(alternates.en, Astro.site)} />
-    <link rel="alternate" hreflang="hi-IN" href={new URL(alternates.hi, Astro.site)} />
+    {alternates.hi && <link rel="alternate" hreflang="hi-IN" href={new URL(alternates.hi, Astro.site)} />}
+    {alternates.mr && <link rel="alternate" hreflang="mr-IN" href={new URL(alternates.mr, Astro.site)} />}
     <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, Astro.site)} />
   </>}
   <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
@@ -42,7 +43,7 @@ const cats = Object.keys(CATS) as Cat[];
   <meta property="og:image" content={og} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:locale" content={lang === "hi" ? "hi_IN" : "en_IN"} />
+  <meta property="og:locale" content={{ en: 'en_IN', hi: 'hi_IN', mr: 'mr_IN' }[lang]} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={og} />
   {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
@@ -108,6 +109,9 @@ const cats = Object.keys(CATS) as Cat[];
           <span>© {new Date().getFullYear()} ZutPat. Free tools for forms, PDFs and bills.</span>
           {cats.map((c) => <a href={`/category/${c}/`}>{CATS[c].short}</a>)}
           <a href="/exam-photo-size/">Exam size chart</a>
+          <a href="/mht-cet/">MHT CET photo size</a>
+          <a href="/photo-upload-error/">Upload errors</a>
+          <a href="/cyber-cafe/">For cyber cafés</a>
           <a href="/privacy/">Privacy</a>
           <a href="/about/">About</a>
           <a href={SUPPORT_URL} target="_blank" rel="noopener">Support ZutPat</a>
@@ -122,6 +126,12 @@ const cats = Object.keys(CATS) as Cat[];
     <span class="tx"><b>Saved you a trip to the cyber cafe?</b><small>ZutPat is free and has no ads. A chai keeps it running.</small></span>
     <a class="btn-s" href={SUPPORT_URL} target="_blank" rel="noopener" data-nudge-go>Buy a chai</a>
     <button class="x" type="button" aria-label="Close" data-nudge-x><Icon name="x" size={16} /></button>
+  </div>
+
+  <div class="nudge" id="share" hidden role="status">
+    <span class="tx"><b>Done. Know someone filling the same form?</b><small data-share-next hidden>Next: <a></a></small></span>
+    <a class="btn-s" data-share-wa target="_blank" rel="noopener">Share on WhatsApp</a>
+    <button class="x" type="button" aria-label="Close" data-share-x><Icon name="x" size={16} /></button>
   </div>
 
   <div class="cmd" id="cmd" hidden role="dialog" aria-modal="true" aria-label="Search tools">

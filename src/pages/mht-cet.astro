@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+const faq: [string, string][] = [
+  ['What is the MHT CET photo size?', 'For the 2026 form, most published guides list a JPG photo of 15–50 KB. ZutPat\'s MHT-CET photo resizer makes a 350×450 px JPG in that range. Check the 2027 brochure when the CET Cell releases it.'],
+  ['What is the MHT CET signature size?', 'For the 2026 form, most published guides list a JPG signature of 5–20 KB. ZutPat\'s MHT-CET signature resizer makes a 280×120 px JPG in that range.'],
+  ['When will the MHT CET 2027 form open?', 'As of 17 December 2026 the CET Cell has not announced the date. The 2026 form opened on 10 January 2026. Watch cetcell.mahacet.org for the official notice.'],
+  ['My photo is rejected even though the KB is right. Why?', 'Usually the file is not really a JPG (for example a PNG or HEIC renamed to .jpg), or the pixel size is outside what the form allows. Run it through the Photo Rejection Checker to see which one it is.'],
+];
+---
+<Base title="MHT CET 2027 Photo & Signature Size (KB, px) + Documents List" description="MHT CET form photo size, signature size, documents to keep ready and fixes for common upload errors, with free resizers already set to the right size." crumbs={[['MHT CET']]}
+  jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
+  <div class="page-h">
+    <h1>MHT CET photo and signature size</h1>
+    <p>Everything you need to get the upload step right, with a resizer for each file. <a href="/mr/mht-cet-photo-resizer/" hreflang="mr" lang="mr">मराठीत पाहा</a></p>
+  </div>
+  <p class="note"><Icon name="info" size={18} /><span><b>Status on 17 December 2026:</b> the 2027 form is not open yet. Sizes below are from the 2026 cycle, and sources differ on the upper KB limit, so we use the stricter one. Confirm in the official brochure at <a href="https://cetcell.mahacet.org" target="_blank" rel="noopener">cetcell.mahacet.org</a>.</span></p>
+  <div class="size-table">
+    <table class="t">
+      <thead><tr><th>File</th><th>Format</th><th>File size</th><th>ZutPat makes</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>Photo</b></td><td>JPG</td><td>15–50 KB</td><td>350 × 450 px</td><td><a href="/tools/mht-cet-photo-resizer/">Resize photo</a></td></tr>
+        <tr><td><b>Signature</b></td><td>JPG</td><td>5–20 KB</td><td>280 × 120 px</td><td><a href="/tools/mht-cet-signature-resizer/">Resize signature</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <a class="btn" href="/tools/exam-form-kit/"><Icon name="file-plus" size={18} /> Make both at once</a>
+    <a class="btn ghost" href="/tools/photo-rejection-checker/"><Icon name="check" size={18} /> Check my file</a>
+  </div>
+  <div class="below" style="margin-top:28px">
+    <section><h2>Keep these ready</h2><ol>
+      <li>Recent colour passport photo on a light background.</li>
+      <li>Signature on white paper (<a href="/tools/signature-background-remover/">clean up a phone photo of it</a>).</li>
+      <li>Class 10 marksheet, and Class 12 marksheet if you have it.</li>
+      <li>Domicile certificate, and caste or category certificate if it applies to you.</li>
+      <li>Aadhaar card and APAAR ID.</li>
+      <li>A working mobile number and email ID.</li>
+    </ol></section>
+    <section><h2>Common upload errors</h2><ol>
+      <li><b>File too large:</b> <a href="/tools/resize-image-to-50kb/">bring the photo under 50 KB</a>.</li>
+      <li><b>File too small:</b> <a href="/tools/increase-image-size-to-20kb/">increase it to 20 KB</a>.</li>
+      <li><b>Invalid format:</b> <a href="/tools/image-converter/">convert it to JPG</a>.</li>
+      <li><b>Certificate PDF too big:</b> <a href="/tools/compress-pdf-to-200kb/">compress the PDF</a>.</li>
+      <li><b>Not sure what is wrong:</b> <a href="/photo-upload-error/">see every upload error and its fix</a>.</li>
+    </ol></section>
+    <section><h2>Questions</h2>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
+  </div>
+</Base>

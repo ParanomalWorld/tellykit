@@ -5,6 +5,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Frame-Options: SAMEORIGIN
 
+/embed/*
+  ! X-Frame-Options
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

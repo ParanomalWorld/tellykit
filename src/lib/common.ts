@@ -89,21 +89,44 @@ export function download(blob: Blob, name: string) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   toast(`Saved ${name}`);
-  supportNudge();
+  if (!supportNudge()) shareBar();
 }
 
-function supportNudge() {
+/** After a download: offer a WhatsApp share and, where it makes sense, the next tool. Once per page. */
+let shared = false;
+function shareBar() {
+  if (shared) return;
+  const el = document.getElementById('share');
+  const nudge = document.getElementById('nudge');
+  if (!el || (nudge && !nudge.hidden)) return;
+  shared = true;
+  const url = location.origin + location.pathname;
+  const title = document.querySelector('h1')?.textContent?.trim() || 'ZutPat';
+  (el.querySelector('[data-share-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(`${title} - free, phone pe chal jata hai, photo kahin upload nahi hoti: ${url}`)}`;
+  const m = location.pathname.match(/^\/tools\/(ssc|ibps|sbi|upsc|neet|rrb|pan-card|mpsc|mht-cet)-photo-resizer\/?$/);
+  if (m) {
+    const box = el.querySelector('[data-share-next]') as HTMLElement;
+    const a = box.querySelector('a')!;
+    a.href = `/tools/${m[1]}-signature-resizer/`; a.textContent = 'resize your signature too';
+    box.hidden = false;
+  }
+  setTimeout(() => { el.hidden = false; }, 900);
+  el.querySelectorAll('[data-share-x],[data-share-wa]').forEach((b) => b.addEventListener('click', () => { el.hidden = true; }, { once: true }));
+}
+
+function supportNudge(): boolean {
   try {
     const n = +(localStorage.getItem('zp-dl') || 0) + 1;
     localStorage.setItem('zp-dl', String(n));
     const last = +(localStorage.getItem('zp-nudge') || 0);
-    if (n < 2 || Date.now() - last < 14 * 864e5) return;
+    if (n < 2 || Date.now() - last < 14 * 864e5) return false;
     const el = document.getElementById('nudge');
-    if (!el) return;
+    if (!el) return false;
     localStorage.setItem('zp-nudge', String(Date.now()));
     setTimeout(() => { el.hidden = false; }, 1200);
     el.querySelectorAll('[data-nudge-x],[data-nudge-go]').forEach((b) => b.addEventListener('click', () => { el.hidden = true; }, { once: true }));
-  } catch {}
+    return true;
+  } catch { return false; }
 }
 
 export const kb = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(2)} MB`;

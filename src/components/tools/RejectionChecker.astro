@@ -1,0 +1,98 @@
+---
+// Checks a photo or signature against a form's pixel and KB rules, and offers a fixed copy.
+import { TOOLS } from '../../data/tools';
+const presets = TOOLS
+  .filter((t) => t.cat === 'exam' && t.kind === 'image' && t.cfg?.w && t.slug !== 'form-photo-resizer' && / (Photo|Signature|Thumb Impression) Resizer$/.test(t.name))
+  .map((t) => ({ label: t.name.replace(' Resizer', ''), slug: t.slug, w: t.cfg.w, h: t.cfg.h, min: t.cfg.minKB, max: t.cfg.maxKB, contain: !/ Photo Resizer$/.test(t.name) }));
+---
+<div class="panel" id="rc" data-presets={JSON.stringify(presets)}>
+  <div class="row">
+    <div class="field"><label for="rc-p">Which form and file?</label>
+      <select id="rc-p">{presets.map((p, i) => <option value={i}>{p.label}</option>)}<option value="-1">Other: I will type the rules</option></select>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div class="field"><label for="rc-w">Width (px)</label><input id="rc-w" type="number" min="1" inputmode="numeric" /></div>
+    <div class="field"><label for="rc-h">Height (px)</label><input id="rc-h" type="number" min="1" inputmode="numeric" /></div>
+    <div class="field"><label for="rc-mn">Min KB</label><input id="rc-mn" type="number" min="0" inputmode="decimal" /></div>
+    <div class="field"><label for="rc-mx">Max KB</label><input id="rc-mx" type="number" min="1" inputmode="decimal" /></div>
+  </div>
+  <div class="field" style="margin-top:12px"><label for="rc-f">Your photo or signature file</label><input id="rc-f" type="file" accept="image/*" /></div>
+  <div id="rc-out" style="margin-top:16px" aria-live="polite"></div>
+</div>
+<script>
+  import { download, handoff } from '../../lib/common';
+  import { decode, dims, frame, encodeToRange } from '../../lib/image';
+  import { toast } from '../../lib/toast';
+  const root = document.getElementById('rc')!;
+  const presets = JSON.parse(root.dataset.presets!);
+  const q = (id: string) => root.querySelector('#' + id) as HTMLInputElement;
+  const out = root.querySelector('#rc-out') as HTMLElement;
+  const sel = q('rc-p') as unknown as HTMLSelectElement;
+  let file: File | null = null, run = 0, previewUrl = '';
+
+  const applyPreset = () => {
+    const p = presets[+sel.value];
+    if (!p) return;
+    q('rc-w').value = p.w; q('rc-h').value = p.h; q('rc-mn').value = p.min; q('rc-mx').value = p.max;
+  };
+  const rules = () => ({ w: +q('rc-w').value, h: +q('rc-h').value, min: +q('rc-mn').value, max: +q('rc-mx').value });
+  const isJpeg = async (b: Blob) => { const u = new Uint8Array(await b.slice(0, 3).arrayBuffer()); return u[0] === 0xff && u[1] === 0xd8 && u[2] === 0xff; };
+  const row = (ok: boolean, what: string, detail: string) =>
+    `<tr><td style="font-size:18px">${ok ? '✅' : '❌'}</td><td><b>${what}</b></td><td>${detail}</td></tr>`;
+
+  async function check() {
+    if (!file) return;
+    const me = ++run;
+    const r = rules();
+    out.innerHTML = '<p class="muted">Checking…</p>';
+    let img;
+    try { img = await decode(file); } catch (e: any) { out.textContent = e.message; return; }
+    const { w, h } = dims(img);
+    const size = file.size / 1024;
+    const jpg = await isJpeg(file);
+    if (me !== run) return;
+    const fmtOk = jpg;
+    const kbOk = size >= (r.min || 0) && (!r.max || size <= r.max);
+    const pxOk = (!r.w || w === r.w) && (!r.h || h === r.h);
+    const kbMsg = r.max && size > r.max ? `${size.toFixed(1)} KB. Too big, limit is ${r.max} KB.` : size < (r.min || 0) ? `${size.toFixed(1)} KB. Too small, minimum is ${r.min} KB.` : `${size.toFixed(1)} KB. Fine.`;
+    const all = fmtOk && kbOk && pxOk;
+    out.innerHTML = `<table class="t"><tbody>
+      ${row(fmtOk, 'Format', fmtOk ? 'JPG. Fine.' : 'This is not a real JPG file.')}
+      ${row(kbOk, 'File size', kbMsg)}
+      ${row(pxOk, 'Pixel size', pxOk ? `${w} × ${h} px. Fine.` : `${w} × ${h} px. The form wants ${r.w || 'any'} × ${r.h || 'any'} px.`)}
+      </tbody></table>
+      ${all ? '<p><b>This file matches these rules. You can upload it.</b></p>' : '<div class="row" style="margin-top:12px;align-items:center"><button type="button" class="btn" id="rc-fix">Fix it for me</button></div>'}
+      <div id="rc-fixed" style="margin-top:14px"></div>`;
+    out.querySelector('#rc-fix')?.addEventListener('click', () => fix(img));
+  }
+
+  async function fix(img: any) {
+    const r = rules();
+    const p = presets[+sel.value];
+    const d = dims(img);
+    const tw = r.w || d.w, th = r.h || Math.round(tw * d.h / d.w);
+    const box = out.querySelector('#rc-fixed') as HTMLElement;
+    box.innerHTML = '<p class="muted">Fixing…</p>';
+    const res = await encodeToRange(() => frame(img, tw, th, { fit: p?.contain ? 'contain' : 'cover', py: 0.3 }), 'image/jpeg', r.min || undefined, r.max || undefined, true);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(res.blob);
+    const kb = res.blob.size / 1024;
+    const ok = kb >= (r.min || 0) && (!r.max || kb <= r.max);
+    box.innerHTML = `<div class="row" style="align-items:center;gap:16px">
+      <img src="${previewUrl}" alt="Fixed file preview" style="max-width:220px;max-height:220px;border:1px solid var(--rule);border-radius:8px;background:#fff" />
+      <div><p><b>${ok ? 'Ready' : 'Still outside the limits'}: ${res.w} × ${res.h} px, ${kb.toFixed(1)} KB, JPG</b></p>
+      <p class="muted">Check that your face or full signature is visible before you upload.</p>
+      <div class="row"><button type="button" class="btn" id="rc-dl">Download</button>${p ? '<button type="button" class="btn ghost" id="rc-crop">Adjust the crop myself</button>' : ''}</div></div></div>`;
+    box.querySelector('#rc-dl')!.addEventListener('click', () => download(res.blob, `${p ? p.slug.replace(/-resizer$/, '') : 'fixed'}-fixed.jpg`));
+    box.querySelector('#rc-crop')?.addEventListener('click', async () => {
+      if (file && (await handoff(file))) location.href = `/tools/${p.slug}/`;
+      else toast('Could not pass the file along. Open the resizer and choose it again.', 'err');
+    });
+  }
+
+  sel.addEventListener('change', () => { applyPreset(); check(); });
+  ['rc-w', 'rc-h', 'rc-mn', 'rc-mx'].forEach((id) => q(id).addEventListener('change', () => { check(); }));
+  q('rc-f').addEventListener('change', () => { file = q('rc-f').files?.[0] ?? null; check(); });
+  applyPreset();
+</script>

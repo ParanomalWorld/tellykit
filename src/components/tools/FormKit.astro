@@ -1,0 +1,70 @@
+---
+// Photo + signature + thumb for one exam, resized together and downloaded as a ZIP.
+import { TOOLS } from '../../data/tools';
+type Item = { kind: string; w: number; h: number; min: number; max: number };
+const map = new Map<string, Item[]>();
+for (const t of TOOLS) {
+  if (t.cat !== 'exam' || t.kind !== 'image' || !t.cfg?.w || t.slug === 'form-photo-resizer') continue;
+  const m = t.name.match(/^(.*) (Photo|Signature|Thumb Impression) Resizer$/);
+  if (!m) continue;
+  const list = map.get(m[1]) || [];
+  list.push({ kind: m[2], w: t.cfg.w, h: t.cfg.h, min: t.cfg.minKB, max: t.cfg.maxKB });
+  map.set(m[1], list);
+}
+const exams = [...map.entries()].map(([name, items]) => ({ name, items }));
+---
+<div class="panel" id="kit" data-exams={JSON.stringify(exams)}>
+  <div class="field"><label for="kit-e">Which exam?</label>
+    <select id="kit-e">{exams.map((e, i) => <option value={i}>{e.name}</option>)}</select>
+  </div>
+  <div id="kit-in" style="display:grid;gap:12px;margin-top:14px"></div>
+  <div class="row" style="margin-top:16px"><button type="button" class="btn" id="kit-go">Make my form kit</button></div>
+  <div id="kit-out" style="margin-top:16px" aria-live="polite"></div>
+</div>
+<script>
+  import { download } from '../../lib/common';
+  import { decode, frame, encodeToRange } from '../../lib/image';
+  import { toast } from '../../lib/toast';
+  import { zipSync } from 'fflate';
+  const root = document.getElementById('kit')!;
+  const exams = JSON.parse(root.dataset.exams!);
+  const sel = root.querySelector('#kit-e') as HTMLSelectElement;
+  const ins = root.querySelector('#kit-in') as HTMLElement;
+  const out = root.querySelector('#kit-out') as HTMLElement;
+  let urls: string[] = [];
+  const clear = () => { urls.forEach(URL.revokeObjectURL); urls = []; out.innerHTML = ''; };
+  const draw = () => {
+    clear();
+    ins.innerHTML = exams[+sel.value].items.map((it: any, i: number) =>
+      `<div class="field"><label for="kit-f${i}">${it.kind} <span class="muted">(${it.w} × ${it.h} px, ${it.min}–${it.max} KB)</span></label><input id="kit-f${i}" type="file" accept="image/*" data-i="${i}" /></div>`).join('');
+  };
+  sel.addEventListener('change', draw);
+  ins.addEventListener('change', clear);
+  root.querySelector('#kit-go')!.addEventListener('click', async () => {
+    const ex = exams[+sel.value];
+    const picked = [...ins.querySelectorAll('input')].map((inp) => ({ it: ex.items[+(inp as HTMLInputElement).dataset.i!], f: (inp as HTMLInputElement).files?.[0] })).filter((x) => x.f);
+    if (!picked.length) { toast('Choose at least your photo first.', 'err'); return; }
+    clear();
+    out.innerHTML = '<p class="muted">Making your files…</p>';
+    const files: Record<string, Uint8Array> = {};
+    let cards = '';
+    const slug = ex.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    for (const { it, f } of picked) {
+      try {
+        const img = await decode(f!);
+        const res = await encodeToRange(() => frame(img, it.w, it.h, { fit: it.kind === 'Photo' ? 'cover' : 'contain', py: 0.3 }), 'image/jpeg', it.min, it.max, true);
+        const name = `${slug}-${it.kind.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+        files[name] = new Uint8Array(await res.blob.arrayBuffer());
+        const u = URL.createObjectURL(res.blob); urls.push(u);
+        const kb = res.blob.size / 1024, ok = kb >= it.min && kb <= it.max;
+        cards += `<figure style="margin:0;text-align:center"><img src="${u}" alt="${it.kind} preview" style="max-width:170px;max-height:190px;border:1px solid var(--rule);border-radius:8px;background:#fff" /><figcaption>${ok ? '✅' : '⚠️'} <b>${it.kind}</b><br><small class="muted">${res.w} × ${res.h} px, ${kb.toFixed(1)} KB</small></figcaption></figure>`;
+      } catch (e: any) {
+        cards += `<p>❌ <b>${it.kind}:</b> could not read this file. Use a JPG or PNG.</p>`;
+      }
+    }
+    const n = Object.keys(files).length;
+    out.innerHTML = `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${cards}</div>${n ? `<div class="row" style="margin-top:16px"><button type="button" class="btn" id="kit-dl">Download ${n} ${n === 1 ? 'file' : 'files'} (ZIP)</button></div><p class="muted">Look at each preview before you upload it.</p>` : ''}`;
+    out.querySelector('#kit-dl')?.addEventListener('click', () => download(new Blob([zipSync(files) as BlobPart], { type: 'application/zip' }), `${slug}-form-kit.zip`));
+  });
+  draw();
+</script>
