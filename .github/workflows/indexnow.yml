@@ -1,0 +1,17 @@
+# After each push to main, wait for Cloudflare to deploy, then ping IndexNow
+# (Bing, Yandex, Seznam...) with every URL in the sitemap.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sleep 240
+      - run: node scripts/indexnow.mjs

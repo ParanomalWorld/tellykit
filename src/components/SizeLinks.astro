@@ -1,0 +1,24 @@
+---
+// Other sizes in the same family, and which forms use this size. Gives each
+// size page its own useful content and links the pages together.
+import { TOOLS, type Tool } from '../data/tools';
+const { t } = Astro.props as { t: Tool };
+const fam = TOOLS.filter((x) => x.group === t.group).sort((a, b) => a.kbVal! - b.kbVal!);
+const label = (kb: number) => (kb >= 1024 ? `${kb / 1024} MB` : `${kb} KB`);
+const kb = t.kbVal!;
+const forms = t.group === 'pdf-kb' ? [] : TOOLS.filter((x) => x.cat === 'exam' && x.cfg?.maxKB && x.cfg.minKB <= kb && kb <= x.cfg.maxKB && x.cfg.w);
+const head = t.group === 'kb-up' ? 'Make a photo bigger' : t.group === 'pdf-kb' ? 'Other PDF sizes' : 'Other photo sizes';
+const other = t.group === 'kb' ? TOOLS.filter((x) => x.group === 'kb-up') : t.group === 'kb-up' ? TOOLS.filter((x) => x.group === 'kb') : [];
+---
+<section class="sizes">
+  <h2>{head}</h2>
+  <nav class="size-chips" aria-label={head}>
+    {fam.map((x) => x.slug === t.slug ? <span class="sz on" aria-current="page">{label(x.kbVal!)}</span> : <a class="sz" href={`/tools/${x.slug}/`}>{label(x.kbVal!)}</a>)}
+  </nav>
+  {other.length > 0 && <p class="muted">{t.group === 'kb' ? 'Photo too small for the portal?' : 'Need it smaller instead?'} {other.map((x, i) => <>{i > 0 && ', '}<a href={`/tools/${x.slug}/`}>{x.group === 'kb-up' ? `increase to ${label(x.kbVal!)}` : `under ${label(x.kbVal!)}`}</a></>)}</p>}
+  {forms.length > 0 && <>
+    <h3>Forms that accept a {label(kb)} file</h3>
+    <p class="muted">These forms allow {label(kb)}. Their pages also set the exact pixel size.</p>
+    <ul class="form-links">{forms.map((x) => <li><a href={`/tools/${x.slug}/`}>{x.name.replace(' Resizer', '')}</a> <span class="muted">{x.cfg.w}×{x.cfg.h} px, {x.cfg.minKB}–{x.cfg.maxKB} KB</span></li>)}</ul>
+  </>}
+</section>

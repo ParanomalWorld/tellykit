@@ -14,7 +14,9 @@ import Qr from '../../components/tools/Qr.astro';
 import Calc from '../../components/tools/Calc.astro';
 import TextTools from '../../components/tools/TextTools.astro';
 import PdfRotate from '../../components/tools/PdfRotate.astro';
-import { TOOLS, CATS, toolIcon, type Tool } from '../../data/tools';
+import SizeLinks from '../../components/SizeLinks.astro';
+import { HI_SLUGS } from '../../data/hi';
+import { TOOLS, CATS, toolIcon, seoTitle, type Tool } from '../../data/tools';
 
 export function getStaticPaths() {
   return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } }));
@@ -43,7 +45,7 @@ const jsonld = [
     { '@type': 'ListItem', position: 3, name: t.name } ] },
 ];
 ---
-<Base title={`${t.name}: free, online, nothing uploaded | ZutPat`} description={t.desc} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat} tool={t.slug}>
+<Base title={seoTitle(t)} description={t.desc} alternates={HI_SLUGS.has(t.slug) ? { en: `/tools/${t.slug}/`, hi: `/hi/${t.slug}/` } : undefined} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat} tool={t.slug}>
   <div class="tool-head">
     <span class="tile lg" style={`--c:${cat.color}`}><Icon name={toolIcon(t)} size={26} /></span>
     <div class="tt">
@@ -53,6 +55,7 @@ const jsonld = [
     <div class="acts"><button class="star" id="star" data-slug={t.slug} aria-pressed="false"><Icon name="star" size={16} /><span>Save</span></button></div>
   </div>
   <p class="tool-lede">{t.desc} <span class="hi">{t.hi}</span></p>
+  {HI_SLUGS.has(t.slug) && <p class="lang-alt"><a href={`/hi/${t.slug}/`} hreflang="hi" lang="hi">यह पेज हिंदी में पढ़ें</a></p>}
   {t.note && <p class="note"><Icon name="info" size={18} /><span>{t.note}</span></p>}
 
   <div class="workspace">
@@ -70,6 +73,8 @@ const jsonld = [
     {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
     <div class="statusbar"><span class="st"><span class="dot"></span>Ready</span><span>Runs in this browser. Nothing is uploaded.</span><span class="r"><Icon name="offline" size={14} /> Works offline</span></div>
   </div>
+
+  {t.group && <SizeLinks t={t} />}
 
   <Trust />
 

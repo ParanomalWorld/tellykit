@@ -47,7 +47,18 @@ export type Tool = {
   note?: string; // shown above tool (e.g. "verify with latest notification")
   steps?: string[];
   faq?: [string, string][];
+  /** Title shown in Google. Written the way people search. */
+  title?: string;
+  /** Size family, for the "other sizes" switcher. */
+  group?: 'kb' | 'kb-up' | 'pdf-kb';
+  kbVal?: number;
 };
+
+/** Google title: short, starts with the words people type, ends with the brand if it fits. */
+export function seoTitle(t: Tool) {
+  const base = t.title ?? `${t.name} Online Free – No Upload`;
+  return base.length <= 52 ? `${base} | ZutPat` : base;
+}
 
 const VERIFY = 'Sizes below match the commonly published requirements. Always cross-check with the latest official notification — every field is editable.';
 
@@ -60,6 +71,7 @@ function exam(
     slug, cat: 'exam', kind: 'image', popular,
     name: `${exam} ${what} Resizer`,
     hi: `${exam} ${hiWhat} साइज`,
+    title: `${exam} ${what} Size – Resize to ${w}×${h} px, ${minKB}–${maxKB} KB`,
     desc: `Resize your ${what.toLowerCase()} for the ${exam} form to ${w}×${h} px and ${minKB}–${maxKB} KB JPG in one click. Works offline, nothing is uploaded.`,
     cfg: { w, h, minKB, maxKB, format: 'image/jpeg', lockDims: true, showDims: true, showKB: true, outName: `${slug}` } as ImageCfg,
     kw: [exam.toLowerCase(), what.toLowerCase(), `${exam} ${what} size`.toLowerCase(), 'form', 'resize', 'kb', ...extraKw],
@@ -78,27 +90,68 @@ function exam(
   };
 }
 
+const kbLabel = (kb: number) => (kb >= 1024 ? `${kb / 1024} MB` : `${kb} KB`);
+
 function kbPage(kb: number, popular = false): Tool {
   return {
-    slug: `resize-image-to-${kb}kb`, cat: 'image', kind: 'image', popular,
-    name: `Resize Image to ${kb} KB`, hi: `फोटो ${kb} KB में`,
-    desc: `Compress any JPG, PNG or photo to under ${kb} KB without losing visible quality. Free, instant, no upload.`,
+    slug: `resize-image-to-${kb}kb`, cat: 'image', kind: 'image', popular, group: 'kb', kbVal: kb,
+    name: `Resize Image to ${kb} KB`, hi: `फोटो का साइज ${kb} KB करें`,
+    title: `Resize Image to ${kb}KB Online Free – Photo Under ${kb} KB (JPG)`,
+    desc: `Reduce any photo to under ${kb} KB in one click: JPG, PNG or phone photo, best quality that fits. Free, works on mobile, nothing is uploaded.`,
     cfg: { maxKB: kb, minKB: Math.max(1, Math.round(kb * 0.6)), format: 'image/jpeg', showDims: true, showKB: true, outName: `image-${kb}kb` } as ImageCfg,
-    kw: [`${kb}kb`, `${kb} kb`, 'compress', 'reduce size', 'photo', 'image'],
+    kw: [`${kb}kb`, `${kb} kb`, `photo ${kb}kb`, `image ${kb} kb`, `jpg ${kb}kb`, 'compress', 'reduce size', 'photo', 'image'],
+    steps: [
+      'Choose your photo above, or tap to pick it from your phone gallery.',
+      `ZutPat picks the best JPG quality that keeps the file under ${kb} KB. It shrinks the width and height only if it has to.`,
+      'Change the KB limit or the pixel size if your form asks for something different.',
+      `Download the JPG. It is under ${kb} KB and ready to upload.`,
+    ],
     faq: [
-      [`How do I reduce photo size to ${kb} KB?`, `Drop your photo above. ZutPat finds the best JPG quality that keeps it under ${kb} KB, and shrinks the dimensions only if needed.`],
-      ['Will the quality drop?', 'It keeps the highest quality that fits. For very large photos, reducing width/height first often looks better than heavy compression.'],
+      [`How do I reduce a photo to ${kb} KB?`, `Open this page, choose your photo and download the result. ZutPat tries every JPG quality level and keeps the best one that is under ${kb} KB. It works the same on a phone and a computer.`],
+      [`How do I make a photo between ${Math.max(1, Math.round(kb * 0.6))} and ${kb} KB?`, `This page already aims for that range. If your form needs a different minimum, type it in Min KB. If the photo is too small, ZutPat adds invisible padding so it reaches the minimum.`],
+      ['Will the photo look worse?', 'It keeps the highest quality that fits. For very big phone photos, a smaller pixel size often looks sharper than heavy compression, so ZutPat lowers the pixels first when needed.'],
+      ['Is my photo uploaded anywhere?', 'No. It is processed inside your browser and never leaves your device.'],
+    ],
+  };
+}
+
+function upPage(kb: number): Tool {
+  return {
+    slug: `increase-image-size-to-${kb}kb`, cat: 'image', kind: 'image', group: 'kb-up', kbVal: kb,
+    name: `Increase Image Size to ${kb} KB`, hi: `फोटो का साइज ${kb} KB तक बढ़ाएं`,
+    title: `Increase Image Size to ${kb}KB Online – Make Photo ${kb} KB`,
+    desc: `Portal says "file too small"? Make any photo at least ${kb} KB without changing how it looks. JPG, free, nothing is uploaded.`,
+    cfg: { minKB: kb, maxKB: Math.round(kb * 1.2), format: 'image/jpeg', showDims: true, showKB: true, outName: `image-${kb}kb` } as ImageCfg,
+    kw: [`increase ${kb}kb`, `increase image size to ${kb}kb`, `jpg size increase ${kb}kb`, `photo ${kb} kb`, 'increase size', 'too small', 'minimum kb'],
+    steps: [
+      'Choose the photo the portal rejected as too small.',
+      `ZutPat saves it at the best quality and, if it is still under ${kb} KB, adds invisible padding inside the JPG file.`,
+      'Set a different minimum or maximum KB if your form asks for it.',
+      `Download the JPG. It is at least ${kb} KB and looks exactly the same.`,
+    ],
+    faq: [
+      [`How do I increase a photo's size to ${kb} KB?`, `Choose the photo above. ZutPat first saves it at the highest quality. If the file is still smaller than ${kb} KB, it adds blank data inside the JPG so the file reaches ${kb} KB. The picture does not change.`],
+      ['Will the portal accept a padded file?', 'Yes. It is a normal JPG that opens everywhere. Portals check the file size and pixel size, and both will match.'],
+      ['Can I also change the pixel size?', 'Yes. Type the width and height your form asks for. The KB range is kept after resizing.'],
+      ['Is my photo uploaded anywhere?', 'No. It is processed inside your browser and never leaves your device.'],
     ],
   };
 }
 
 function pdfKb(label: string, kb: number, popular = false): Tool {
+  const nice = kbLabel(kb);
   return {
-    slug: `compress-pdf-to-${label.toLowerCase()}`, cat: 'pdf', kind: 'pdf-compress', popular,
-    name: `Compress PDF to ${label}`, hi: `PDF ${label} में`,
-    desc: `Reduce a scanned PDF to under ${label} for government portals and email. Runs in your browser — no upload.`,
+    slug: `compress-pdf-to-${label.toLowerCase()}`, cat: 'pdf', kind: 'pdf-compress', popular, group: 'pdf-kb', kbVal: kb,
+    name: `Compress PDF to ${nice}`, hi: `PDF का साइज ${nice} करें`,
+    title: `Compress PDF to ${label} Online Free – Under ${nice}, No Upload`,
+    desc: `Reduce a scanned PDF, marksheet or certificate to under ${nice} for government portals and email. Free, runs in your browser, nothing is uploaded.`,
     cfg: { targetKB: kb },
-    kw: [label.toLowerCase(), 'compress pdf', 'reduce pdf size', 'pdf kb'],
+    kw: [label.toLowerCase(), `pdf ${label.toLowerCase()}`, `pdf under ${label.toLowerCase()}`, 'compress pdf', 'reduce pdf size', 'pdf kb'],
+    faq: [
+      [`How do I compress a PDF to ${nice}?`, `Choose your PDF above. ZutPat lowers the image quality inside the PDF step by step until it is under ${nice}, and shows you the result before you download.`],
+      ['Will the text stay readable?', 'For scanned pages, yes in most cases. If a page looks blurry, try a slightly bigger limit or split the PDF and compress the parts.'],
+      ['Is my PDF uploaded anywhere?', 'No. It is processed inside your browser and never leaves your device.'],
+    ],
   };
 }
 
@@ -137,6 +190,30 @@ export const TOOLS: Tool[] = [
     cfg: { w: 300, h: 400, minKB: 20, maxKB: 50, format: 'image/jpeg', showDims: true, showKB: true, outName: 'form-photo' },
     kw: ['custom', 'any form', 'scholarship', 'job', 'pixel', 'kb', 'passport size'],
   },
+  {
+    slug: 'passport-size-photo', cat: 'exam', kind: 'image', popular: true,
+    name: 'Passport Size Photo (3.5 × 4.5 cm)', hi: 'पासपोर्ट साइज फोटो',
+    title: 'Passport Size Photo Online – 3.5×4.5 cm (413×531 px), Free',
+    desc: 'Make a 3.5 × 4.5 cm passport size photo (413 × 531 px at 300 DPI) from any phone photo, as JPG for online forms. Free, nothing is uploaded.',
+    cfg: { w: 413, h: 531, minKB: 20, maxKB: 100, format: 'image/jpeg', showDims: true, showKB: true, outName: 'passport-size-photo' } as ImageCfg,
+    kw: ['passport size photo', 'passport photo', '3.5x4.5', '35x45 mm', '3.5 x 4.5 cm', 'photo in cm', '413x531'],
+    note: 'Many forms use 3.5 × 4.5 cm. Some ask for other sizes or KB limits — check your notification and change the values.',
+    steps: ['Take a photo facing the camera, on a plain light wall, in good light.', 'Choose it above and use Zoom and Move so your face fills about three-quarters of the box.', 'Change the KB limit if your form asks for one.', 'Download the JPG and upload it, or print it at 3.5 × 4.5 cm.'],
+    faq: [
+      ['What is passport size photo in pixels?', '3.5 × 4.5 cm at 300 DPI is 413 × 531 pixels. At 200 DPI it is 276 × 354 pixels, which many exam forms use.'],
+      ['What is passport size in inches?', 'About 1.38 × 1.77 inches (35 × 45 mm).'],
+      ['Can I print it?', 'Yes. Print the JPG at 3.5 × 4.5 cm, or put several on one A4 page with the JPG to PDF tool.'],
+    ],
+  },
+  {
+    slug: 'signature-resizer', cat: 'exam', kind: 'image', popular: true,
+    name: 'Signature Resizer (10–20 KB)', hi: 'सिग्नेचर 10-20 KB',
+    title: 'Signature Resize 10–20 KB Online – JPG for Any Form',
+    desc: 'Resize a photo of your signature to 10–20 KB JPG for any online form. Set the pixel size your form asks for. Free, nothing is uploaded.',
+    cfg: { w: 300, h: 120, minKB: 10, maxKB: 20, format: 'image/jpeg', showDims: true, showKB: true, outName: 'signature' } as ImageCfg,
+    kw: ['signature resize', 'signature 10 kb', 'signature 20kb', 'signature size', 'sign resize', 'signature jpg'],
+    steps: ['Sign in black or blue ink on plain white paper.', 'Take a photo from straight above in good light, and choose it here.', 'Zoom and move so the signature fills the box. Change pixels or KB if your form asks.', 'Download the JPG and upload it.'],
+  },
 
   // ---------- Image ----------
   {
@@ -146,7 +223,8 @@ export const TOOLS: Tool[] = [
     cfg: { maxKB: 100, format: 'image/jpeg', showDims: true, showKB: true, showFormat: true, outName: 'compressed' },
     kw: ['compress', 'reduce', 'kb', 'optimize', 'jpg', 'png'],
   },
-  kbPage(20, true), kbPage(50, true), kbPage(100), kbPage(200),
+  kbPage(10), kbPage(20, true), kbPage(30), kbPage(40), kbPage(50, true), kbPage(100), kbPage(150), kbPage(200), kbPage(300), kbPage(500),
+  upPage(20), upPage(50), upPage(100), upPage(200),
   {
     slug: 'image-resizer', cat: 'image', kind: 'image',
     name: 'Image Resizer (pixels)', hi: 'फोटो रिसाइज़',
@@ -169,7 +247,7 @@ export const TOOLS: Tool[] = [
     desc: 'Shrink scanned PDFs to a target size in KB — ideal for marksheets, certificates and portal uploads.',
     cfg: { targetKB: 500 }, kw: ['compress pdf', 'reduce pdf', 'pdf size', 'kb', 'mb'],
   },
-  pdfKb('100KB', 100, true), pdfKb('200KB', 200), pdfKb('500KB', 500), pdfKb('1MB', 1024),
+  pdfKb('50KB', 50), pdfKb('100KB', 100, true), pdfKb('200KB', 200), pdfKb('300KB', 300), pdfKb('500KB', 500), pdfKb('1MB', 1024),
   {
     slug: 'merge-pdf', cat: 'pdf', kind: 'pdf-merge', popular: true,
     name: 'Merge PDF', hi: 'PDF जोड़ें',

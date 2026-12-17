@@ -518,3 +518,20 @@ footer.foot .bars i { width: 5px; height: 16px; border-radius: 1.5px; }
 .ai-out { white-space: pre-wrap; font: inherit; font-size: 15.5px; line-height: 1.6; margin: 0 0 12px; }
 #f-ai + .panel { margin-top: 14px; }
 @media (max-width: 640px) { .acts .btn.sm:first-child { padding: 0 10px; } .tcard .acts, .tcard .sw { margin-left: 4px; } }
+
+/* Size family links */
+.sizes { margin: 28px 0 8px; }
+.sizes h2 { font-size: 20px; margin: 0 0 12px; }
+.sizes h3 { font-size: 17px; margin: 22px 0 4px; }
+.size-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sz { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--sheet); font-weight: 650; font-size: 14.5px; text-decoration: none; color: var(--ink); font-variant-numeric: tabular-nums; }
+a.sz:hover { border-color: var(--ink); }
+.sz.on { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.sizes > .muted { margin: 12px 0 0; }
+.form-links { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+.form-links a { font-weight: 650; }
+.form-links .muted { font-size: 13.5px; }
+.lang-alt { font-size: 14px; margin: -4px 0 14px; }
+
+/* Devanagari needs normal letter spacing */
+:lang(hi) h1, :lang(hi) h2, :lang(hi) h3 { letter-spacing: 0; }

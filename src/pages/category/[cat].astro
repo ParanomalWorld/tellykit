@@ -1,4 +1,12 @@
 ---
+const CAT_TITLES: Record<string, string> = {
+  exam: 'Exam Form Photo & Signature Resizer – SSC, IBPS, NEET, PAN',
+  image: 'Image to KB Online – Compress, Resize & Convert Photos Free',
+  pdf: 'PDF to KB Online – Compress, Merge, Split PDF Free | ZutPat',
+  business: 'Free GST Invoice Generator & UPI QR Code for Shops | ZutPat',
+  calc: 'EMI, GST, SIP, Age & CGPA Calculator Online Free | ZutPat',
+  text: 'Hindi Word Counter, JSON Formatter & QR Code Maker | ZutPat',
+};
 import Base from '../../layouts/Base.astro';
 import ToolList from '../../components/ToolList.astro';
 import ExamGroups from '../../components/ExamGroups.astro';
@@ -12,7 +20,7 @@ const all = inCat(cat);
 const featured = [...all.filter((t) => t.popular), ...all.filter((t) => !t.popular)].slice(0, 3);
 const rest = all.filter((t) => !featured.includes(t));
 ---
-<Base title={`${c.name}: free, online, nothing uploaded | ZutPat`} description={c.blurb} crumbs={[[c.name]]} active={cat}>
+<Base title={CAT_TITLES[cat] ?? `${c.name} Online Free | ZutPat`} description={c.blurb} crumbs={[[c.name]]} active={cat}>
   <section class="cat-hero" style={`--c:${c.color}`}>
     <div class="label">
       <h1>{c.name}</h1>
