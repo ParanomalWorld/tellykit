@@ -274,6 +274,9 @@ export function summarise(segs: Seg[], size: 'short' | 'medium' | 'long' = 'medi
 
 // ---------- Questions ----------
 
+/** Words that make a dull question even when they are said often. */
+const DULL = new Set('always never often sometimes usually maybe anything everything nothing something someone everyone anyone another other others different example examples trying using doing being having talking talk talked thinking looking saying called call calls works work working want wanted need needs used uses getting giving taking around without within between through together already almost enough today tomorrow yesterday simple small large good better best next last whole kind sort lots number people person basically literally obviously definitely certainly particular certain important similar able else also only very much many less least away back down सबसे पहले हमेशा कभी'.split(' '));
+
 export type Question = { t: number; before: string; after: string; options: string[]; right: number };
 
 /**
@@ -282,11 +285,12 @@ export type Question = { t: number; before: string; after: string; options: stri
  */
 export function questions(segs: Seg[], max = 10): Question[] {
   const units = toUnits(segs);
-  const lists = units.map((u) => content(u.s).filter((w) => !/['’]/.test(w) && [...w].length > (/[^\u0000-\u024f]/.test(w) ? 2 : 3)));
+  const lists = units.map((u) => content(u.s).filter((w) => !DULL.has(w) && !/['’]/.test(w) && [...w].length > (/[^\u0000-\u024f]/.test(w) ? 2 : 3)));
   const freq = count(lists.flat());
   const alike = (a: string, b: string) => { const n = Math.max(3, Math.min(a.length, b.length) - 2); return a.slice(0, n) === b.slice(0, n); };
   const worth = (w: string) => (freq.get(w)! > 1 ? Math.sqrt(freq.get(w)!) : 0.5) * Math.min([...w].length, 9);
-  const pool = [...freq.keys()].sort((a, b) => worth(b) - worth(a)).slice(0, 60);
+  const least = lists.flat().length > 400 ? 3 : 1; // in a long talk, a main word is said several times
+  const pool = [...freq.keys()].filter((w) => freq.get(w)! >= least).sort((a, b) => worth(b) - worth(a)).slice(0, 60);
   if (pool.length < 4) return [];
 
   const out: Question[] = [];
@@ -295,13 +299,13 @@ export function questions(segs: Seg[], max = 10): Question[] {
     const s = units[i].s, n = words(s).length;
     if (n < 6 || n > 34 || /--|…|\?$/.test(s)) return null;
     for (const w of [...new Set(lists[i])].sort((a, b) => worth(b) - worth(a))) {
-      if (used.has(w)) continue;
+      if (used.has(w) || freq.get(w)! < least) continue;
       const hit = [...s.matchAll(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'giu'))];
       if (hit.length !== 1) continue; // said twice in the sentence: the answer would show
       const wrong: string[] = [];
       for (let k = 0; k < pool.length && wrong.length < 3; k++) {
         const o = pool[(k + i) % pool.length];
-        if (!alike(o, w) && !lists[i].includes(o) && !wrong.some((x) => alike(x, o))) wrong.push(o);
+        if (!alike(o, w) && !lists[i].some((x) => alike(x, o)) && !wrong.some((x) => alike(x, o))) wrong.push(o);
       }
       if (wrong.length < 3) continue;
       used.add(w);
