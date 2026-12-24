@@ -9,7 +9,7 @@ const faq: [string, string][] = [
 ];
 ---
 <Base title="MHT CET 2027 Photo & Signature Size (KB, px) + Documents List" description="MHT CET form photo size, signature size, documents to keep ready and fixes for common upload errors, with free resizers already set to the right size."
-  jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
+  jsonld={[{ '@context': 'https://schema.org', '@type': 'Article', headline: 'MHT CET photo and signature size', dateModified: '2026-12-24', mainEntityOfPage: `${Astro.site!.toString().replace(/\/$/, '')}/mht-cet/`, author: { '@type': 'Organization', name: 'ZutPat' }, publisher: { '@type': 'Organization', name: 'ZutPat' } }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
   <div class="page-h">
     <h1>MHT CET photo and signature size</h1>
     <p>Everything you need to get the upload step right, with a resizer for each file. <a href="/mr/mht-cet-photo-resizer/" hreflang="mr" lang="mr">मराठीत पाहा</a></p>

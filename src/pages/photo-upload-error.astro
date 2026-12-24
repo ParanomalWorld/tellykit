@@ -13,7 +13,7 @@ const errs: { msg: string; why: string; fix: [string, string][] }[] = [
 ];
 ---
 <Base title="Photo Upload Error in Exam Form? Every Error and Its Fix" description="File size should be less than 50 KB, invalid photo dimensions, invalid format, PDF too large: what each form upload error means and how to fix it free in a minute."
-  jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: errs.map((e) => ({ '@type': 'Question', name: e.msg, acceptedAnswer: { '@type': 'Answer', text: `${e.why} Fix: ${e.fix.map((f) => f[1]).join(', ')}.` } })) }]}>
+  jsonld={[{ '@context': 'https://schema.org', '@type': 'Article', headline: 'Photo upload errors in exam forms and how to fix them', dateModified: '2026-12-24', mainEntityOfPage: `${Astro.site!.toString().replace(/\/$/, '')}/photo-upload-error/`, author: { '@type': 'Organization', name: 'ZutPat' }, publisher: { '@type': 'Organization', name: 'ZutPat' } }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: errs.map((e) => ({ '@type': 'Question', name: e.msg, acceptedAnswer: { '@type': 'Answer', text: `${e.why} Fix: ${e.fix.map((f) => f[1]).join(', ')}.` } })) }]}>
   <div class="page-h">
     <h1>Form not accepting your photo? Find your error</h1>
     <p>Match the message on your screen, then open the fix. Everything runs on your device.</p>
