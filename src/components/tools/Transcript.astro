@@ -3,26 +3,17 @@
 import Icon from '../Icon.astro';
 import Dropzone from '../Dropzone.astro';
 import type { TranscriptCfg } from '../../data/video';
-interface Props { cfg: TranscriptCfg; lang?: 'en' | 'hi' }
+import { TX, type TxLang } from '../../data/transcript-i18n';
+interface Props { cfg: TranscriptCfg; lang?: TxLang }
 const { cfg, lang = 'en' } = Astro.props;
 const { source, tab } = cfg;
 const media = source === 'audio' || source === 'video';
-const L = lang === 'hi' ? {
-  link: 'YouTube वीडियो का लिंक', open: 'वीडियो खोलें', another: 'दूसरा वीडियो',
-  s1: 'YouTube पर वीडियो खोलें', s1b: 'YouTube खोलें', s2: 'वीडियो के नीचे <b>...more</b> दबाएँ, फिर <b>Show transcript</b>', s3: 'पूरी ट्रांसक्रिप्ट चुनकर कॉपी करें और यहाँ पेस्ट करें',
-  paste: 'कॉपी की हुई ट्रांसक्रिप्ट यहाँ पेस्ट करें', pasteBtn: 'पेस्ट करें', file: '.srt, .vtt या .txt फाइल खोलें', sample: 'सैंपल देखें',
-  phone: 'फोन पर वीडियो को YouTube ऐप में नहीं, ब्राउज़र में खोलें और मेन्यू से Desktop site चुनें।',
-} : {
-  link: 'YouTube video link', open: 'Open video', another: 'Another video',
-  s1: 'Open the video on YouTube', s1b: 'Open YouTube', s2: 'Under the video press <b>...more</b>, then <b>Show transcript</b>', s3: 'Select the whole transcript, copy it and paste it here',
-  paste: 'Paste the copied transcript here', pasteBtn: 'Paste', file: 'Open a .srt, .vtt or .txt file', sample: 'Try a sample',
-  phone: 'On a phone, open the video in your browser instead of the YouTube app, and choose Desktop site from the browser menu.',
-};
+const L = TX[lang];
 const langs = [['english', 'English'], ['hindi', 'Hindi'], ['marathi', 'Marathi'], ['urdu', 'Urdu'], ['bengali', 'Bengali'], ['tamil', 'Tamil'], ['telugu', 'Telugu'], ['gujarati', 'Gujarati'], ['kannada', 'Kannada'], ['malayalam', 'Malayalam'], ['punjabi', 'Punjabi'], ['spanish', 'Spanish'], ['portuguese', 'Portuguese'], ['french', 'French'], ['german', 'German'], ['italian', 'Italian'], ['dutch', 'Dutch'], ['russian', 'Russian'], ['arabic', 'Arabic'], ['turkish', 'Turkish'], ['indonesian', 'Indonesian'], ['vietnamese', 'Vietnamese'], ['chinese', 'Chinese'], ['japanese', 'Japanese'], ['korean', 'Korean']];
 const to = [['hi', 'Hindi'], ['mr', 'Marathi'], ['en', 'English'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['gu', 'Gujarati'], ['kn', 'Kannada'], ['ur', 'Urdu'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['fr', 'French'], ['de', 'German'], ['ar', 'Arabic'], ['ru', 'Russian'], ['id', 'Indonesian'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
-const tabs = [['transcript', 'Transcript', 'captions'], ['summary', 'Summary', 'list'], ['article', 'Notes', 'article'], ['translate', 'Translate', 'translate']];
+const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, 'list'], ['article', L.article, 'article'], ['translate', L.translate, 'translate']];
 ---
-<div class="panel tx" id="tx" data-source={source} data-tab={tab} data-times={cfg.times === false ? '0' : '1'}>
+<div class="panel tx" id="tx" data-source={source} data-tab={tab} data-times={cfg.times === false ? '0' : '1'} data-lang={lang} data-text={JSON.stringify(L)}>
   <div id="in">
     {source === 'youtube' && <>
       <form class="tx-link" id="link-form">
@@ -64,7 +55,7 @@ const tabs = [['transcript', 'Transcript', 'captions'], ['summary', 'Summary', '
   <div class="hidden" id="out">
     <div class="tx-top">
       <div><b id="ttl"></b><span class="muted" id="meta"></span></div>
-      <button class="btn ghost sm" id="reset"><Icon name="refresh" size={16} /> Start again</button>
+      <button class="btn ghost sm" id="reset"><Icon name="refresh" size={16} /> {L.again}</button>
     </div>
     <div class="tx-player hidden" id="player"></div>
     <div class="tabs" role="tablist" aria-label="Results">
@@ -73,43 +64,43 @@ const tabs = [['transcript', 'Transcript', 'captions'], ['summary', 'Summary', '
 
     <section class="tabp" role="tabpanel" id="p-transcript" aria-labelledby="t-transcript">
       <div class="row tx-tools">
-        <input id="find" type="search" placeholder="Find a word" aria-label="Find a word in the transcript" />
-        <label class="tx-check" id="times-l"><input type="checkbox" id="times" /> Show times</label>
-        <label class="tx-check"><input type="checkbox" id="paras" /> Paragraphs</label>
-        <button class="btn ghost sm" data-copy="transcript"><Icon name="copy" size={16} /> Copy</button>
+        <input id="find" type="search" placeholder={L.find} aria-label={L.find} />
+        <label class="tx-check" id="times-l"><input type="checkbox" id="times" /> {L.times}</label>
+        <label class="tx-check"><input type="checkbox" id="paras" /> {L.paras}</label>
+        <button class="btn ghost sm" data-copy="transcript"><Icon name="copy" size={16} /> {L.copy}</button>
       </div>
       <div class="tx-body" id="lines" tabindex="0"></div>
-      <div class="row tx-dl"><span class="lbl">Download</span><button class="btn sm" data-dl="txt">TXT</button><button class="btn sm" data-dl="srt">SRT</button><button class="btn sm" data-dl="vtt">VTT</button><button class="btn sm" data-dl="csv">CSV for Excel</button></div>
+      <div class="row tx-dl"><span class="lbl">{L.download}</span><button class="btn sm" data-dl="txt">TXT</button><button class="btn sm" data-dl="srt">SRT</button><button class="btn sm" data-dl="vtt">VTT</button><button class="btn sm" data-dl="csv">{L.csv}</button></div>
     </section>
 
     <section class="tabp hidden" role="tabpanel" id="p-summary" aria-labelledby="t-summary">
       <div class="row tx-tools">
-        <select id="size" aria-label="Summary length" class="btn ghost sm"><option value="short">Short</option><option value="medium" selected>Medium</option><option value="long">Long</option></select>
-        <button class="btn ghost sm" data-copy="summary"><Icon name="copy" size={16} /> Copy</button>
-        <button class="btn ghost sm" data-dl="summary"><Icon name="download" size={16} /> Download</button>
+        <select id="size" aria-label="Summary length" class="btn ghost sm"><option value="short">{L.short}</option><option value="medium" selected>{L.medium}</option><option value="long">{L.long}</option></select>
+        <button class="btn ghost sm" data-copy="summary"><Icon name="copy" size={16} /> {L.copy}</button>
+        <button class="btn ghost sm" data-dl="summary"><Icon name="download" size={16} /> {L.download}</button>
       </div>
       <div id="sum"></div>
-      <div class="tx-ai hidden" id="ai"><p class="muted">Your browser has its own AI and can write this summary in new words. It runs on your computer. The first time, the browser downloads its AI model.</p><button class="btn sm" id="ai-go"><Icon name="ai" size={17} /> Write it with browser AI</button><div class="ai-out" id="ai-out" aria-live="polite"></div></div>
-      <div class="tx-app"><span class="lbl">Use your own AI app</span><p class="muted">Copies the transcript with a ready question. Open the app and paste.</p><div class="row"><button class="btn ghost sm" data-ask="summary">Copy for a summary</button><button class="btn ghost sm" data-ask="quiz">Copy for a quiz</button><button class="btn ghost sm" data-ask="cards">Copy for flashcards</button></div></div>
+      <div class="tx-ai hidden" id="ai"><p class="muted">{L.aiNote}</p><button class="btn sm" id="ai-go"><Icon name="ai" size={17} /> {L.aiGo}</button><div class="ai-out" id="ai-out" aria-live="polite"></div></div>
+      <div class="tx-app"><span class="lbl">{L.app}</span><p class="muted">{L.appNote}</p><div class="row"><button class="btn ghost sm" data-ask="summary">{L.askSummary}</button><button class="btn ghost sm" data-ask="quiz">{L.askQuiz}</button><button class="btn ghost sm" data-ask="cards">{L.askCards}</button></div></div>
     </section>
 
     <section class="tabp hidden" role="tabpanel" id="p-article" aria-labelledby="t-article">
-      <div class="row tx-tools"><button class="btn ghost sm" data-copy="article"><Icon name="copy" size={16} /> Copy</button><button class="btn ghost sm" data-dl="article"><Icon name="download" size={16} /> Download</button><button class="btn ghost sm" id="print"><Icon name="printer" size={16} /> Print or save as PDF</button></div>
-      <p class="muted">A draft in the speaker's own words, cut into headed parts. Edit it here before you copy.</p>
+      <div class="row tx-tools"><button class="btn ghost sm" data-copy="article"><Icon name="copy" size={16} /> {L.copy}</button><button class="btn ghost sm" data-dl="article"><Icon name="download" size={16} /> {L.download}</button><button class="btn ghost sm" id="print"><Icon name="printer" size={16} /> {L.print}</button></div>
+      <p class="muted">{L.draft}</p>
       <div class="tx-body tx-doc" id="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes"></div>
-      <div class="tx-app"><span class="lbl">Use your own AI app</span><div class="row"><button class="btn ghost sm" data-ask="article">Copy for a blog post</button><button class="btn ghost sm" data-ask="notes">Copy for study notes</button></div></div>
+      <div class="tx-app"><span class="lbl">{L.app}</span><div class="row"><button class="btn ghost sm" data-ask="article">{L.askBlog}</button><button class="btn ghost sm" data-ask="notes">{L.askNotes}</button></div></div>
     </section>
 
     <section class="tabp hidden" role="tabpanel" id="p-translate" aria-labelledby="t-translate">
       <div class="row tx-tools">
-        <label class="lbl" for="to">Translate to</label>
+        <label class="lbl" for="to">{L.to}</label>
         <select id="to" class="btn ghost sm">{to.map(([v, n]) => <option value={v}>{n}</option>)}</select>
-        <button class="btn sm hidden" id="tr-go"><Icon name="translate" size={17} /> Translate</button>
-        <button class="btn sm" data-ask="translate">Copy for your AI app</button>
+        <button class="btn sm hidden" id="tr-go"><Icon name="translate" size={17} /> {L.translate}</button>
+        <button class="btn sm" data-ask="translate">{L.askTranslate}</button>
       </div>
       <p class="muted" id="tr-msg" aria-live="polite"></p>
       <div class="tx-body hidden" id="tr-out" tabindex="0"></div>
-      <div class="row tx-dl hidden" id="tr-dl"><button class="btn ghost sm" data-copy="translation"><Icon name="copy" size={16} /> Copy</button><button class="btn sm" data-dl="tr-txt">TXT</button><button class="btn sm" data-dl="tr-srt">SRT</button></div>
+      <div class="row tx-dl hidden" id="tr-dl"><button class="btn ghost sm" data-copy="translation"><Icon name="copy" size={16} /> {L.copy}</button><button class="btn sm" data-dl="tr-txt">TXT</button><button class="btn sm" data-dl="tr-srt">SRT</button></div>
     </section>
   </div>
 </div>

@@ -1,0 +1,40 @@
+---
+// Spanish, Portuguese and Indonesian versions of the YouTube tools. The tool itself is the same.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Transcript from '../../components/tools/Transcript.astro';
+import { CATS, toolIcon, bySlug } from '../../data/tools';
+import { WORLD, WORLD_LANGS, worldPaths, type WorldLang } from '../../data/world';
+import { alternatesFor } from '../../data/langs';
+
+export function getStaticPaths() {
+  return worldPaths().map((p) => ({ params: p, props: p }));
+}
+const { lang, slug } = Astro.props as { lang: WorldLang; slug: string };
+const t = bySlug(slug);
+const p = WORLD[lang][slug];
+const w = WORLD_LANGS[lang];
+const others = Object.keys(WORLD[lang]).filter((s) => s !== slug);
+const site = Astro.site!.toString().replace(/\/$/, '');
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h1, description: p.desc, inLanguage: lang, url: `${site}/${lang}/${slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title={p.title} description={p.desc} jsonld={jsonld} crumbs={[[w.name], [p.h1]]} active={t.cat} tool={t.slug} lang={lang} alternates={alternatesFor(slug)}>
+  <div class="tool-head">
+    <span class="tile lg" style={`--c:${CATS[t.cat].color}`}><Icon name={toolIcon(t)} size={26} /></span>
+    <div class="tt"><h1>{p.h1}</h1></div>
+  </div>
+  <p class="tool-lede">{p.lede}</p>
+  <p class="lang-alt"><a href={`/tools/${slug}/`} hreflang="en" lang="en">{w.english}</a></p>
+  <div class="workspace">
+    <Transcript cfg={t.cfg} lang={lang} />
+    <div class="statusbar"><span class="st"><span class="dot"></span>{w.status[0]}</span><span>{w.status[1]}</span></div>
+  </div>
+  <div class="below">
+    <section><h2>{w.how}</h2><ol>{p.steps.map((s) => <li>{s}</li>)}</ol></section>
+    <section><h2>{w.faq}</h2>{p.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
+  </div>
+  <section class="sizes"><h2>{w.more}</h2><ul class="form-links">{others.map((s) => <li><a href={`/${lang}/${s}/`}>{WORLD[lang][s].h1}</a></li>)}</ul></section>
+</Base>

@@ -24,7 +24,7 @@ import IncomeTax from '../../components/tools/IncomeTax.astro';
 import Biodata from '../../components/tools/Biodata.astro';
 import SolarCalc from '../../components/tools/SolarCalc.astro';
 import Transcript from '../../components/tools/Transcript.astro';
-import { alternatesFor } from '../../data/langs';
+import { alternatesFor, isGlobal } from '../../data/langs';
 import { HI_SLUGS } from '../../data/hi';
 import { MR_SLUGS } from '../../data/mr';
 import { TOOLS, CATS, toolIcon, seoTitle, type Tool } from '../../data/tools';
@@ -48,7 +48,7 @@ const faq: [string, string][] = [
 ];
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonld = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, description: t.desc, url: `${site}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, description: t.desc, url: `${site}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: isGlobal(t.slug) ? 'USD' : 'INR' } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
@@ -68,6 +68,7 @@ const jsonld = [
   <p class="tool-lede">{t.desc} <span class="hi">{t.hi}</span></p>
   {HI_SLUGS.has(t.slug) && <p class="lang-alt"><a href={`/hi/${t.slug}/`} hreflang="hi" lang="hi">यह पेज हिंदी में पढ़ें</a></p>}
   {MR_SLUGS.has(t.slug) && <p class="lang-alt"><a href={`/mr/${t.slug}/`} hreflang="mr" lang="mr">हे पान मराठीत वाचा</a></p>}
+  {alternatesFor(t.slug)?.world && <p class="lang-alt">{alternatesFor(t.slug)!.world!.map((w, i) => <>{i > 0 && ' · '}<a href={w.href} hreflang={w.lang} lang={w.lang}>{w.name}</a></>)}</p>}
   {t.note && <p class="note"><Icon name="info" size={18} /><span>{t.note}</span></p>}
 
   <div class="workspace">

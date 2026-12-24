@@ -6,10 +6,12 @@ import {
   videoId, parseTranscript, hasTimes, clock, toText, toSrt, toVtt, toCsv, toUnits, toParagraphs, wordCount, summarise, chunk,
   type Seg, type Summary, type Unit,
 } from './transcript';
+import type { TxText } from '../data/transcript-i18n';
 import type { Job, Msg } from './whisper.worker';
 
 const root = document.getElementById('tx')!;
 const q = (s: string) => $(s, root);
+const L: TxText = JSON.parse(root.dataset.text!);
 const { source, tab: firstTab } = root.dataset as { source: string; tab: string };
 
 let segs: Seg[] = [], translated: Seg[] = [];
@@ -20,7 +22,7 @@ let run = 0; // goes up with each new transcript, so late AI answers for an old 
 
 const show = (el: HTMLElement, on: boolean) => el.classList.toggle('hidden', !on);
 const fail = (m: string) => { const el = q('#msg'); el.textContent = m; show(el, !!m); };
-const heading = () => name || 'Transcript';
+const heading = () => name || L.transcript;
 const fileName = (ext: string) => `${(name || 'transcript').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'transcript'}.${ext}`;
 
 // ---------- YouTube player: plays beside the transcript and jumps to a line ----------
@@ -65,7 +67,7 @@ function present(next: Seg[]) {
   const timed = hasTimes(segs), n = wordCount(segs);
   show(q('#in'), false); show(q('#out'), true);
   q('#ttl').textContent = heading();
-  q('#meta').textContent = `${n.toLocaleString('en-IN')} words${timed ? `, ${clock(segs[segs.length - 1].end)} long` : ''}, about ${Math.max(1, Math.round(n / 220))} min to read`;
+  q('#meta').textContent = `${L.meta.replace('{n}', n.toLocaleString()).replace('{m}', String(Math.max(1, Math.round(n / 220))))}${timed ? ` (${clock(segs[segs.length - 1].end)})` : ''}`;
   if (frame) { q('#player').append(frame); show(q('#player'), true); }
   const times = $in('#times', root);
   times.checked = timed && root.dataset.times !== '0'; show(q('#times-l'), timed);
@@ -97,24 +99,24 @@ function drawSummary() {
   sum = summarise(segs, $in<HTMLSelectElement>('#size', root).value as 'short');
   const point = (u: Unit) => `<li>${stamp(u.t)}<span>${esc(u.s)}</span></li>`;
   q('#sum').innerHTML = !sum.points.length ? '<p class="muted">This transcript is too short to summarise.</p>'
-    : `<h3>Key points</h3><ul class="tx-points">${sum.points.map(point).join('')}</ul>`
-      + (sum.topics.length ? `<h3>Main topics</h3><div class="tx-topics">${sum.topics.map((w) => `<button type="button" class="sz" data-word="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '')
-      + (sum.sections.length ? `<h3>Part by part</h3>${sum.sections.map((s) => `<div class="tx-part"><h4>${stamp(s.t)}<span>${esc(s.title)}</span></h4><ul class="tx-points">${s.points.map(point).join('')}</ul></div>`).join('')}` : '');
+    : `<h3>${L.key}</h3><ul class="tx-points">${sum.points.map(point).join('')}</ul>`
+      + (sum.topics.length ? `<h3>${L.topics}</h3><div class="tx-topics">${sum.topics.map((w) => `<button type="button" class="sz" data-word="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '')
+      + (sum.sections.length ? `<h3>${L.parts}</h3>${sum.sections.map((s) => `<div class="tx-part"><h4>${stamp(s.t)}<span>${esc(s.title)}</span></h4><ul class="tx-points">${s.points.map(point).join('')}</ul></div>`).join('')}` : '');
 }
 
 const at = (t: number) => (t < 0 ? '' : vid ? ` ([${clock(t)}](https://youtu.be/${vid}?t=${Math.floor(t)}))` : ` (${clock(t)})`);
 const sourceLine = () => (vid ? `\nVideo: https://youtu.be/${vid}\n` : '');
 const summaryText = () => [
-  `# ${heading()}`, sourceLine(), '## Key points\n', ...sum.points.map((u) => `- ${u.s}${at(u.t)}`),
-  sum.topics.length ? `\n## Main topics\n\n${sum.topics.join(', ')}` : '',
-  sum.sections.length ? '\n## Part by part' : '', ...sum.sections.map((s) => `\n### ${s.title}${at(s.t)}\n\n${s.points.map((u) => `- ${u.s}`).join('\n')}`),
+  `# ${heading()}`, sourceLine(), `## ${L.key}\n`, ...sum.points.map((u) => `- ${u.s}${at(u.t)}`),
+  sum.topics.length ? `\n## ${L.topics}\n\n${sum.topics.join(', ')}` : '',
+  sum.sections.length ? `\n## ${L.parts}` : '', ...sum.sections.map((s) => `\n### ${s.title}${at(s.t)}\n\n${s.points.map((u) => `- ${u.s}`).join('\n')}`),
 ].filter(Boolean).join('\n');
 
 function drawDoc() {
   const { points, sections } = summarise(segs, 'short');
   const paras = (text: string) => toParagraphs([{ t: -1, end: -1, s: text }]).map((p) => `<p>${esc(p.s)}</p>`).join('');
   q('#doc').innerHTML = `<h2>${esc(heading())}</h2>`
-    + (sections.length && points.length ? `<h3>In short</h3><ul>${points.map((u) => `<li>${esc(u.s)}</li>`).join('')}</ul>` : '')
+    + (sections.length && points.length ? `<h3>${L.inShort}</h3><ul>${points.map((u) => `<li>${esc(u.s)}</li>`).join('')}</ul>` : '')
     + (sections.length ? sections.map((s) => `<h3>${esc(s.title)}</h3>${paras(s.text)}`).join('') : paras(toUnits(segs).map((u) => u.s).join(' ')))
     + (vid ? `<p>Video: https://youtu.be/${vid}</p>` : '');
 }
@@ -133,7 +135,7 @@ function openTab(k: string) {
 }
 
 // ---------- Copy, download and other clicks ----------
-async function copy(text: string, done = 'Copied') {
+async function copy(text: string, done = L.copied) {
   try { await navigator.clipboard.writeText(text); toast(done); } catch { toast('Your browser blocked copying. Select the text and copy it.', 'err'); }
 }
 const lineText = () => ($in('#paras', root).checked
@@ -159,6 +161,11 @@ const ASK: Record<string, () => string> = {
   translate: () => `Translate the transcript below into ${langName()}. Keep the times at the start of each line and make it sound natural.`,
 };
 const lang = () => $in<HTMLSelectElement>('#to', root).value;
+// Offer the visitor's own language first.
+for (const l of [root.dataset.lang!, ...navigator.languages.map((x) => x.split('-')[0])]) {
+  const opt = [...$in<HTMLSelectElement>('#to', root).options].find((o) => o.value === l && l !== 'en');
+  if (opt) { opt.selected = true; break; }
+}
 const langName = () => $in<HTMLSelectElement>('#to', root).selectedOptions[0].text;
 
 root.addEventListener('click', (e) => {
@@ -168,7 +175,7 @@ root.addEventListener('click', (e) => {
   if (d.t) openTab(d.t);
   else if (d.copy) copy(COPY[d.copy]());
   else if (d.dl) { const [text, file, type] = FILES[d.dl](); download(new Blob([text], { type: `${type};charset=utf-8` }), file); }
-  else if (d.ask) copy(`${ASK[d.ask]()}\n\nTitle: ${heading()}\n\nTranscript:\n${toText(segs, true)}`, 'Copied. Open your AI app and paste.');
+  else if (d.ask) copy(`${ASK[d.ask]()}${d.ask === 'translate' ? '' : ' Answer in the language of the transcript.'}\n\nTitle: ${heading()}\n\nTranscript:\n${toText(segs, true)}`, L.copiedAi);
   else if (d.seek) seek?.(+d.seek);
   else if (d.word) { $in('#find', root).value = d.word; drawLines(); openTab('transcript'); }
 });
@@ -209,7 +216,7 @@ const monitor = (el: HTMLElement) => (m: any) => m.addEventListener('downloadpro
 
 async function offerAi() {
   show(q('#ai'), false); show(q('#tr-go'), 'Translator' in self);
-  q('#tr-msg').textContent = 'Translator' in self ? 'Translate uses the AI built into your browser, so the text stays on this device.' : 'This browser has no built-in translator. Chrome on a computer has one. Here, copy the text for your AI app instead.';
+  q('#tr-msg').textContent = 'Translator' in self ? L.onDevice : L.noTranslator;
   if (!('Summarizer' in self) || guessLang() || !sum.points.length) return;
   const mine = run;
   try { if ((await api('Summarizer').availability()) !== 'unavailable' && mine === run) show(q('#ai'), true); } catch { /* keep it hidden */ }
@@ -269,7 +276,7 @@ function read(text: string, quiet = false) {
   if (!text.trim()) return;
   if (source === 'youtube' && videoId(text) && text.trim().split(/\s+/).length < 4) { openLink(text); $in('#raw', root).value = ''; return; }
   const found = parseTranscript(text);
-  if (wordCount(found) < 3) { if (!quiet) fail('That does not look like a transcript yet. Copy all of it and paste again.'); return; }
+  if (wordCount(found) < 3) { if (!quiet) fail(L.badText); return; }
   fail(''); present(found);
 }
 
@@ -296,7 +303,7 @@ if (raw) {
 }
 
 if (source === 'youtube') {
-  q('#link-form').addEventListener('submit', (e) => { e.preventDefault(); if (!openLink($in('#link', root).value)) fail('That is not a YouTube video link. It should look like https://youtu.be/...'); });
+  q('#link-form').addEventListener('submit', (e) => { e.preventDefault(); if (!openLink($in('#link', root).value)) fail(L.badLink); });
   $in('#link', root).addEventListener('paste', () => setTimeout(() => openLink($in('#link', root).value), 0));
   // Links from the home page (?url=) and from the phone's Share menu (?text=).
   const p = new URLSearchParams(location.search);
