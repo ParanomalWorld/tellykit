@@ -13,16 +13,30 @@
   if (!/(^|\.)youtube\.com$/.test(location.hostname) || !id) { location.href = tool; return; }
   if (/^\/shorts/.test(location.pathname) || location.hostname === 'm.youtube.com') { location.href = 'https://www.youtube.com/watch?v=' + id + '&app=desktop'; return; }
   say('ZutPat: opening the transcript...');
-  const rows = () => [...document.querySelectorAll('transcript-segment-view-model,ytd-transcript-segment-renderer')];
+  const all = () => [...document.querySelectorAll('transcript-segment-view-model,ytd-transcript-segment-renderer')];
+  const rows = () => all().filter((r) => r.offsetParent);
+  const sig = (l) => l.length + (l[1]?.textContent ?? '') + (l[l.length - 1]?.textContent ?? '');
   if (!rows().length) {
-    const info = await until(() => $('ytd-watch-metadata #description-inline-expander #expand') || $('ytd-watch-metadata #expand'), 8000);
-    info?.click();
-    const show = await until(() => $('ytd-watch-metadata ytd-video-description-transcript-section-renderer button'), 5000);
-    if (!show) { say('ZutPat: YouTube shows no transcript for this video.'); setTimeout(() => note.remove(), 6000); return; }
-    show.click();
+    /* YouTube can keep the previous video's transcript hidden in the page. Remember it, so it is not taken for this one. */
+    const stale = sig(all());
+    const button = () => $('ytd-watch-metadata ytd-video-description-transcript-section-renderer button');
+    /* The page may still be loading, so keep trying to open the description. */
+    let open = 0;
+    const show = await until(() => {
+      if (button()) return button();
+      const more = $('ytd-watch-metadata #description-inline-expander #expand') || $('ytd-watch-metadata #expand');
+      if (more?.offsetParent) more.click(); else if (more) open++;
+      return open > 30 && 'none';
+    }, 20000);
+    if (!show || show === 'none') { say('ZutPat: YouTube shows no transcript for this video.'); setTimeout(() => note.remove(), 6000); return; }
+    let n = 0;
+    const list = await until(() => {
+      if (n++ % 30 === 0 && !rows().length) button()?.click();
+      const r = rows();
+      return r.length && (sig(r) !== stale || n > 40) && r;
+    }, 20000);
+    if (!list) { say('ZutPat: the transcript did not open. Reload the page and try again.'); setTimeout(() => note.remove(), 6000); return; }
   }
-  const list = await until(() => { const r = rows(); return r.length && r; }, 15000);
-  if (!list) { say('ZutPat: the transcript did not open. Reload the page and try again.'); setTimeout(() => note.remove(), 6000); return; }
   await wait(400);
   const text = rows().map((r) => r.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
   const url = tool + '#yt=' + id + '&t=' + encodeURIComponent(text);
