@@ -11,7 +11,7 @@ const media = source === 'audio' || source === 'video';
 const L = TX[lang];
 const langs = [['english', 'English'], ['hindi', 'Hindi'], ['marathi', 'Marathi'], ['urdu', 'Urdu'], ['bengali', 'Bengali'], ['tamil', 'Tamil'], ['telugu', 'Telugu'], ['gujarati', 'Gujarati'], ['kannada', 'Kannada'], ['malayalam', 'Malayalam'], ['punjabi', 'Punjabi'], ['spanish', 'Spanish'], ['portuguese', 'Portuguese'], ['french', 'French'], ['german', 'German'], ['italian', 'Italian'], ['dutch', 'Dutch'], ['russian', 'Russian'], ['arabic', 'Arabic'], ['turkish', 'Turkish'], ['indonesian', 'Indonesian'], ['vietnamese', 'Vietnamese'], ['chinese', 'Chinese'], ['japanese', 'Japanese'], ['korean', 'Korean']];
 const to = [['hi', 'Hindi'], ['mr', 'Marathi'], ['en', 'English'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['gu', 'Gujarati'], ['kn', 'Kannada'], ['ur', 'Urdu'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['fr', 'French'], ['de', 'German'], ['ar', 'Arabic'], ['ru', 'Russian'], ['id', 'Indonesian'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
-const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, 'list'], ['article', L.article, 'article'], ['translate', L.translate, 'translate']];
+const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, 'list'], ['article', L.article, 'article'], ['map', L.map, 'mindmap'], ['quiz', L.quiz, 'question'], ['translate', L.translate, 'translate']];
 ---
 <div class="panel tx" id="tx" data-source={source} data-tab={tab} data-times={cfg.times === false ? '0' : '1'} data-lang={lang} data-text={JSON.stringify(L)}>
   <div id="in">
@@ -29,11 +29,7 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
         <li data-manual><span>{L.s3}</span></li>
         <li data-button class="hidden"><span set:html={L.btnReady} /></li>
       </ol>
-      <div class="tx-btn" id="btn-card">
-        <div><b>{L.btnTitle}</b><p>{L.btnText}</p></div>
-        <a class="btn" id="bm" draggable="true" title={L.btnDrag}>{L.btnName}</a>
-        <details><summary>{L.btnPhone}</summary><ol>{L.btnPhoneSteps.split('|').map((x) => <li>{x}</li>)}</ol><button type="button" class="btn ghost sm" id="bm-copy"><Icon name="copy" size={16} /> {L.btnCopy}</button></details>
-      </div>
+      <div class="row tx-alt" id="alt"><button type="button" class="tx-lnk" id="have">{L.have}</button><button type="button" class="tx-lnk" data-sample>{L.sample}</button></div>
     </>}
     {media ? <>
       <Dropzone accept={source === 'audio' ? 'audio/*,video/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.flac,.amr' : 'video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v'} title={source === 'audio' ? 'Drop an audio file' : 'Drop a video file'} sub={source === 'audio' ? 'MP3, M4A, WAV, OGG or a WhatsApp voice note' : 'MP4, MOV or WebM. Only its sound is read'} kind="an audio or video file" />
@@ -45,17 +41,22 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
       <p class="muted tx-phone hidden" id="sp-hint">Hindi and Marathi need the Best setting. The smaller ones write them in the wrong letters.</p>
       <label class="tx-check"><input type="checkbox" id="sp-en" /> Translate the speech into English</label>
       <div class="tx-prog hidden" id="prog"><div class="tx-bar"><i></i></div><p class="muted" id="prog-t" aria-live="polite"></p><button class="btn ghost sm" id="sp-stop">Stop</button></div>
-    </> : <div class="tx-paste">
+    </> : <div class:list={['tx-paste', { hidden: source === 'youtube' }]} id="paste-box">
       <label class="lbl" for="raw">{L.paste}</label>
       <textarea class="big" id="raw" spellcheck="false" placeholder={source === 'file' ? '1\n00:00:01,000 --> 00:00:04,000\nHello and welcome.' : '0:00 Hello and welcome\n0:04 Today we will talk about...'}></textarea>
       <div class="row tx-in-acts">
         <button class="btn sm" id="paste">{L.pasteBtn}</button>
         <button class="btn ghost sm" id="pick">{L.file}</button>
-        <button class="btn ghost sm" id="sample">{L.sample}</button>
+        <button class="btn ghost sm" data-sample>{L.sample}</button>
         <input type="file" id="file" accept=".srt,.vtt,.txt,.sbv,text/plain,text/vtt" hidden />
       </div>
       {source === 'youtube' && <p class="muted tx-phone">{L.phone}</p>}
     </div>}
+    {source === 'youtube' && <div class="tx-btn hidden" id="btn-card">
+        <div><b>{L.btnTitle}</b><p>{L.btnText}</p></div>
+        <a class="btn" id="bm" draggable="true" title={L.btnDrag}>{L.btnName}</a>
+        <details><summary>{L.btnPhone}</summary><ol>{L.btnPhoneSteps.split('|').map((x) => <li>{x}</li>)}</ol><button type="button" class="btn ghost sm" id="bm-copy"><Icon name="copy" size={16} /> {L.btnCopy}</button></details>
+      </div>}
     <p id="msg" class="err hidden" role="alert"></p>
   </div>
 
@@ -65,7 +66,7 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
       <button class="btn ghost sm" id="reset"><Icon name="refresh" size={16} /> {L.again}</button>
     </div>
     <div class="tx-player hidden" id="player"></div>
-    <div class="tabs" role="tablist" aria-label="Results">
+    <div class="tabs hidden" role="tablist" aria-label="Results">
       {tabs.map(([k, n, i]) => <button type="button" role="tab" id={`t-${k}`} aria-controls={`p-${k}`} aria-selected="false" data-t={k}><Icon name={i} size={17} /> {n}</button>)}
     </div>
 
@@ -88,14 +89,27 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
       </div>
       <div id="sum"></div>
       <div class="tx-ai hidden" id="ai"><p class="muted">{L.aiNote}</p><button class="btn sm" id="ai-go"><Icon name="ai" size={17} /> {L.aiGo}</button><div class="ai-out" id="ai-out" aria-live="polite"></div></div>
-      <div class="tx-app"><span class="lbl">{L.app}</span><p class="muted">{L.appNote}</p><div class="row"><button class="btn ghost sm" data-ask="summary">{L.askSummary}</button><button class="btn ghost sm" data-ask="quiz">{L.askQuiz}</button><button class="btn ghost sm" data-ask="cards">{L.askCards}</button></div></div>
+      <details class="tx-app"><summary>{L.app}</summary><p class="muted">{L.appNote}</p><div class="row"><button class="btn ghost sm" data-ask="summary">{L.askSummary}</button></div></details>
     </section>
 
     <section class="tabp hidden" role="tabpanel" id="p-article" aria-labelledby="t-article">
       <div class="row tx-tools"><button class="btn ghost sm" data-copy="article"><Icon name="copy" size={16} /> {L.copy}</button><button class="btn ghost sm" data-dl="article"><Icon name="download" size={16} /> {L.download}</button><button class="btn ghost sm" id="print"><Icon name="printer" size={16} /> {L.print}</button></div>
       <p class="muted">{L.draft}</p>
       <div class="tx-body tx-doc" id="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes"></div>
-      <div class="tx-app"><span class="lbl">{L.app}</span><div class="row"><button class="btn ghost sm" data-ask="article">{L.askBlog}</button><button class="btn ghost sm" data-ask="notes">{L.askNotes}</button></div></div>
+      <details class="tx-app"><summary>{L.app}</summary><div class="row"><button class="btn ghost sm" data-ask="article">{L.askBlog}</button><button class="btn ghost sm" data-ask="notes">{L.askNotes}</button></div></details>
+    </section>
+
+    <section class="tabp hidden" role="tabpanel" id="p-map" aria-labelledby="t-map">
+      <div class="row tx-tools"><button class="btn ghost sm" id="map-png"><Icon name="download" size={16} /> PNG</button><button class="btn ghost sm" data-dl="map-svg"><Icon name="download" size={16} /> SVG</button><button class="btn ghost sm" data-copy="map"><Icon name="copy" size={16} /> {L.copy}</button></div>
+      <p class="muted">{L.mapNote}</p>
+      <div class="tx-map" id="map" tabindex="0" role="region" aria-label={L.map}></div>
+    </section>
+
+    <section class="tabp hidden" role="tabpanel" id="p-quiz" aria-labelledby="t-quiz">
+      <div class="row tx-tools"><button class="btn ghost sm" data-copy="quiz"><Icon name="copy" size={16} /> {L.copy}</button><button class="btn ghost sm" data-dl="quiz"><Icon name="download" size={16} /> {L.download}</button><b id="score" aria-live="polite"></b></div>
+      <p class="muted">{L.quizNote}</p>
+      <ol class="tx-quiz" id="quiz"></ol>
+      <details class="tx-app"><summary>{L.app}</summary><p class="muted">{L.appNote}</p><div class="row"><button class="btn ghost sm" data-ask="quiz">{L.askQuiz}</button><button class="btn ghost sm" data-ask="cards">{L.askCards}</button></div></details>
     </section>
 
     <section class="tabp hidden" role="tabpanel" id="p-translate" aria-labelledby="t-translate">
@@ -109,6 +123,10 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
       <div class="tx-body hidden" id="tr-out" tabindex="0"></div>
       <div class="row tx-dl hidden" id="tr-dl"><button class="btn ghost sm" data-copy="translation"><Icon name="copy" size={16} /> {L.copy}</button><button class="btn sm" data-dl="tr-txt">TXT</button><button class="btn sm" data-dl="tr-srt">SRT</button></div>
     </section>
+    <details class="tx-more" id="more">
+      <summary>{L.more}</summary>
+      <div class="tx-topics">{tabs.filter(([k]) => k !== tab).map(([k, n, i]) => <button type="button" class="sz" data-t={k}><Icon name={i} size={17} /> {n}</button>)}</div>
+    </details>
   </div>
 </div>
 <script>

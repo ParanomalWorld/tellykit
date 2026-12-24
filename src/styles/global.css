@@ -555,6 +555,15 @@ a.sz:hover { border-color: var(--ink); }
 .tx-steps li span { flex: 0 1 auto; min-width: 0; }
 .tx-steps a.btn { text-decoration: none; }
 @media (max-width: 480px) { .tx-steps li span { flex: 1; } }
+.tx-alt { margin-top: 14px; gap: 6px 20px; }
+.tx-lnk { padding: 6px 0; border: 0; background: none; color: var(--blue); font: inherit; font-weight: 620; font-size: 15px; cursor: pointer; }
+.tx-lnk:hover { text-decoration: underline; }
+.tx-app summary, .tx-more summary { cursor: pointer; font-weight: 620; }
+.tx-app[open] summary { margin-bottom: 8px; }
+.tx-more { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.tx-more .tx-topics { margin-top: 12px; }
+.tx-more .sz { display: inline-flex; align-items: center; gap: 7px; }
+#out > .tabs.hidden ~ .tabp { margin-top: 18px; }
 .tx-btn { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 20px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--rose) 28%, var(--rule)); border-radius: var(--r); background: color-mix(in srgb, var(--rose) 8%, var(--sheet)); }
 .tx-btn > div { flex: 1 1 280px; }
 .tx-btn p { margin: 3px 0 0; font-size: 14.5px; color: var(--ink-2); }
@@ -603,6 +612,17 @@ a.sz:hover { border-color: var(--ink); }
 .tx-ai .muted, .tx-app .muted { margin: 4px 0 12px; font-size: 14px; }
 .tx-app .row { margin-top: 10px; }
 .tx-ai .ai-out:not(:empty) { margin: 14px 0 0; }
+.tx-map { overflow: auto; max-height: 640px; border: 1px solid var(--rule); border-radius: var(--r); background: #f7f8fb; }
+.tx-map svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.tx-map [data-seek] { cursor: pointer; }
+.tx-map > .muted { margin: 0; padding: 16px; color: #56607a; }
+.tx-quiz { margin: 0; padding: 0; list-style-position: inside; display: grid; gap: 12px; }
+.tx-quiz li { padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); }
+.tx-quiz li > p { display: inline; line-height: 1.55; overflow-wrap: anywhere; }
+.tx-quiz .tx-topics, .tx-where { margin-top: 12px; }
+.tx-quiz .sz:disabled { cursor: default; }
+.tx-quiz .sz.ok { background: var(--green); border-color: var(--green); color: #fff; }
+.tx-quiz .sz.no { background: var(--red); border-color: var(--red); color: #fff; }
 .tx-doc { background: var(--sheet); padding: 20px 24px; max-height: 620px; }
 .tx-doc p, .tx-doc ul { display: block; line-height: 1.65; margin: 0 0 12px; }
 .tx-doc h2 { margin: 0 0 12px; }
