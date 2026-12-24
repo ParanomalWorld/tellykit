@@ -10,7 +10,7 @@ export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: 
   travel: { name: 'Passport & Visa Photos', short: 'Passport & Visa', hi: 'पासपोर्ट और वीज़ा फोटो', icon: 'globe', color: 'var(--navy)', blurb: 'Digital photos for US, Indian, Singapore and New Zealand visa and passport applications, sized to each government\'s published rule.' },
   pdf: { name: 'PDF Tools', short: 'PDF', hi: 'PDF टूल्स', icon: 'file', color: 'var(--red)', blurb: 'Compress to a KB limit, merge, split, photos to PDF and PDF to JPG.' },
   image: { name: 'Image Tools', short: 'Images', hi: 'फोटो टूल्स', icon: 'image', color: 'var(--violet)', blurb: 'Compress to an exact KB, resize in pixels, convert JPG, PNG and WebP.' },
-  video: { name: 'Video & Transcript Tools', short: 'Video to Text', hi: 'वीडियो से टेक्स्ट', icon: 'captions', color: 'var(--rose)', blurb: 'YouTube transcripts, summaries and notes, plus audio and video to text on your own device.' },
+  video: { name: 'Video & Transcript Tools', short: 'Video to Text', hi: 'वीडियो से टेक्स्ट', icon: 'captions', color: 'var(--rose)', blurb: 'YouTube transcripts, summaries, notes, mind maps and quizzes, plus audio and video to text on your own device.' },
   business: { name: 'Business Tools', short: 'Business', hi: 'बिज़नेस', icon: 'receipt', color: 'var(--amber)', blurb: 'GST invoices and UPI payment QR codes for shops and freelancers.' },
   calc: { name: 'Calculators', short: 'Calculators', hi: 'कैलकुलेटर', icon: 'calc', color: 'var(--green)', blurb: 'Solar units and kW sizing, EMI, GST, SIP and income tax calculators.' },
   text: { name: 'Text & Developer', short: 'Text & Dev', hi: 'टेक्स्ट', icon: 'type', color: 'var(--teal)', blurb: 'Hindi/Marathi word counter, JSON formatter and QR code maker.' },
@@ -24,6 +24,7 @@ const KIND_ICON: Record<string, string> = {
 };
 const VIDEO_ICON: Record<string, string> = {
   'youtube-video-summarizer': 'list', 'youtube-video-to-notes': 'article', 'youtube-transcript-translator': 'translate', 'youtube-transcript-to-srt': 'subs',
+  'youtube-video-to-mind-map': 'mindmap', 'youtube-video-to-quiz': 'question',
   'audio-to-text': 'mic', 'video-to-text': 'video', 'transcript-summarizer': 'list', 'srt-to-text': 'type',
 };
 export function toolIcon(t: Tool) {

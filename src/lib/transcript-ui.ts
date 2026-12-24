@@ -3,9 +3,10 @@ import { esc } from './search';
 import { toast } from './toast';
 import { SAMPLE } from '../data/transcript-sample';
 import {
-  videoId, parseTranscript, hasTimes, clock, toText, toSrt, toVtt, toCsv, toUnits, toParagraphs, wordCount, summarise, chunk,
-  type Seg, type Summary, type Unit,
+  videoId, parseTranscript, hasTimes, clock, toText, toSrt, toVtt, toCsv, toUnits, toParagraphs, wordCount, summarise, questions, chunk,
+  type Question, type Seg, type Summary, type Unit,
 } from './transcript';
+import { mindMap, toPng } from './mindmap';
 import ytButton from './yt-button.js?raw';
 import type { TxText } from '../data/transcript-i18n';
 import type { Job, Msg } from './whisper.worker';
@@ -17,6 +18,7 @@ const { source, tab: firstTab } = root.dataset as { source: string; tab: string 
 
 let segs: Seg[] = [], translated: Seg[] = [];
 let sum: Summary = { points: [], topics: [], sections: [] };
+let map: Summary = sum, quiz: Question[] = [], score = { done: 0, right: 0 };
 let vid: string | null = null, name = '';
 let seek: ((t: number) => void) | null = null;
 let run = 0; // goes up with each new transcript, so late AI answers for an old one are dropped
@@ -40,16 +42,23 @@ function loadVideo(id: string) {
   frame = f;
   q('#guide').before(f);
   ($in<HTMLAnchorElement>('#yt-open', root)).href = `https://www.youtube.com/watch?v=${id}&app=desktop`; // phones: the mobile page has no transcript
-  show(q('#guide'), true);
+  show(q('#guide'), true); askPaste(!hasButton);
   seek = (t) => { tell({ event: 'command', func: 'seekTo', args: [t, true] }); tell({ event: 'command', func: 'playVideo', args: [] }); };
 }
 window.addEventListener('message', (e) => {
   if (!frame || e.source !== frame.contentWindow || typeof e.data !== 'string') return;
   try {
     const t = JSON.parse(e.data)?.info?.videoData?.title;
-    if (typeof t === 'string' && t && t !== name) { name = t; q('#ttl').textContent = heading(); }
+    if (typeof t === 'string' && t && t !== name) { name = t; q('#ttl').textContent = heading(); if (segs.length) drawMap(); }
   } catch { /* not a player message */ }
 });
+
+/** YouTube pages start with the link alone. The steps, paste box and button card follow once there is a video. */
+let hasButton = false;
+function askPaste(on: boolean) {
+  if (source !== 'youtube') return;
+  show(q('#paste-box'), on); show(q('#alt'), !on); show(q('#btn-card'), on && !!vid && !hasButton);
+}
 
 function openLink(text: string): boolean {
   const id = videoId(text);
@@ -75,7 +84,9 @@ function present(next: Seg[]) {
   root.querySelectorAll<HTMLButtonElement>('[data-dl]').forEach((b) => { if (TIMED.includes(b.dataset.dl!)) { b.disabled = !timed; b.title = timed ? '' : 'Subtitles need a transcript with times'; } });
   $in('#find', root).value = '';
   q('#ai-out').textContent = ''; q('#tr-out').textContent = ''; show(q('#tr-out'), false); show(q('#tr-dl'), false);
-  drawLines(); drawSummary(); drawDoc(); offerAi();
+  drawLines(); drawSummary(); drawDoc(); drawQuiz(); offerAi();
+  map = summarise(segs, 'medium', 45); drawMap();
+  show(q('[role=tablist]'), false); show(q('#more'), true); ($in<HTMLDetailsElement>('#more', root)).open = false;
   openTab(firstTab);
   root.scrollIntoView({ block: 'start' });
 }
@@ -113,6 +124,33 @@ const summaryText = () => [
   sum.sections.length ? `\n## ${L.parts}` : '', ...sum.sections.map((s) => `\n### ${s.title}${at(s.t)}\n\n${s.points.map((u) => `- ${u.s}`).join('\n')}`),
 ].filter(Boolean).join('\n');
 
+// ---------- Mind map and questions ----------
+const picture = () => mindMap(heading(), map.sections);
+function drawMap() {
+  const ok = map.sections.length > 1;
+  q('#map').innerHTML = ok ? picture().svg : `<p class="muted">${L.tooShort}</p>`;
+  root.querySelectorAll<HTMLButtonElement>('#p-map .tx-tools button').forEach((b) => { b.disabled = !ok; });
+}
+const mapText = () => [`# ${heading()}`, sourceLine(), ...map.sections.map((s) => `- ${s.title}${at(s.t)}\n${s.points.map((u) => `  - ${u.s}${at(u.t)}`).join('\n')}`)].filter(Boolean).join('\n');
+
+function drawQuiz() {
+  quiz = questions(segs); score = { done: 0, right: 0 };
+  q('#score').textContent = '';
+  root.querySelectorAll<HTMLButtonElement>('#p-quiz .tx-tools button').forEach((b) => { b.disabled = !quiz.length; });
+  q('#quiz').innerHTML = !quiz.length ? `<li class="muted">${L.tooShort}</li>` : quiz.map((x, i) => `<li><p>${esc(x.before)}<b class="tx-gap">_____</b>${esc(x.after)}</p>`
+    + `<div class="tx-topics">${x.options.map((o, k) => `<button type="button" class="sz" data-q="${i}" data-o="${k}">${esc(o)}</button>`).join('')}</div><div class="tx-where hidden">${stamp(x.t)}</div></li>`).join('');
+}
+function answer(btn: HTMLElement) {
+  const x = quiz[+btn.dataset.q!], card = btn.closest('li')!, picked = +btn.dataset.o!;
+  card.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b, k) => { b.disabled = true; if (k === x.right) b.classList.add('ok'); else if (k === picked) b.classList.add('no'); });
+  card.querySelector('.tx-gap')!.textContent = x.options[x.right];
+  show(card.querySelector<HTMLElement>('.tx-where')!, x.t >= 0);
+  score.done++; if (picked === x.right) score.right++;
+  q('#score').textContent = L.score.replace('{n}', String(score.right)).replace('{m}', String(score.done));
+}
+const quizText = () => [heading(), '', ...quiz.map((x, i) => `${i + 1}. ${x.before}_____${x.after}\n${x.options.map((o, k) => `   ${'ABCD'[k]}. ${o}`).join('\n')}\n`),
+  L.answers, ...quiz.map((x, i) => `${i + 1}. ${'ABCD'[x.right]}. ${x.options[x.right]}${x.t >= 0 ? ` (${clock(x.t)})` : ''}`)].join('\n');
+
 function drawDoc() {
   const { points, sections } = summarise(segs, 'short');
   const paras = (text: string) => toParagraphs([{ t: -1, end: -1, s: text }]).map((p) => `<p>${esc(p.s)}</p>`).join('');
@@ -127,7 +165,9 @@ const docText = () => [...q('#doc').children].map((el) => {
   return el.tagName === 'H2' ? `# ${t}` : el.tagName === 'H3' ? `## ${t}` : el.tagName === 'UL' ? [...el.children].map((li) => `- ${li.textContent!.trim()}`).join('\n') : t;
 }).filter(Boolean).join('\n\n') || q('#doc').innerText;
 
+/** Visitors see only the result they came for. The tabs appear once they ask for another one. */
 function openTab(k: string) {
+  if (k !== firstTab) { show(q('[role=tablist]'), true); show(q('#more'), false); }
   root.querySelectorAll<HTMLElement>('[role=tab]').forEach((b) => {
     const on = b.dataset.t === k;
     b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
@@ -142,7 +182,7 @@ async function copy(text: string, done = L.copied) {
 const lineText = () => ($in('#paras', root).checked
   ? toParagraphs(segs).map((p) => ($in('#times', root).checked && p.t >= 0 ? `[${clock(p.t)}] ${p.s}` : p.s)).join('\n\n')
   : toText(segs, $in('#times', root).checked));
-const COPY: Record<string, () => string> = { transcript: lineText, summary: summaryText, article: docText, translation: () => toText(translated, false) };
+const COPY: Record<string, () => string> = { transcript: lineText, summary: summaryText, article: docText, map: mapText, quiz: quizText, translation: () => toText(translated, false) };
 const FILES: Record<string, () => [string, string, string]> = {
   txt: () => [lineText(), fileName('txt'), 'text/plain'],
   srt: () => [toSrt(segs), fileName('srt'), 'application/x-subrip'],
@@ -150,6 +190,8 @@ const FILES: Record<string, () => [string, string, string]> = {
   csv: () => [toCsv(segs), fileName('csv'), 'text/csv'],
   summary: () => [summaryText(), fileName('summary.txt'), 'text/plain'],
   article: () => [docText(), fileName('notes.txt'), 'text/plain'],
+  'map-svg': () => [picture().svg, fileName('mind-map.svg'), 'image/svg+xml'],
+  quiz: () => [quizText(), fileName('questions.txt'), 'text/plain'],
   'tr-txt': () => [toText(translated, false), fileName(`${lang()}.txt`), 'text/plain'],
   'tr-srt': () => [toSrt(translated), fileName(`${lang()}.srt`), 'application/x-subrip'],
 };
@@ -170,13 +212,14 @@ for (const l of [root.dataset.lang!, ...navigator.languages.map((x) => x.split('
 const langName = () => $in<HTMLSelectElement>('#to', root).selectedOptions[0].text;
 
 root.addEventListener('click', (e) => {
-  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-t],[data-copy],[data-dl],[data-ask],[data-seek],[data-word]');
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-t],[data-copy],[data-dl],[data-ask],[data-seek],[data-word],[data-q]');
   if (!el) return;
   const d = el.dataset;
-  if (d.t) openTab(d.t);
+  if (d.t) { openTab(d.t); if (el.closest('#more')) q('.tx-top').scrollIntoView({ block: 'start' }); }
   else if (d.copy) copy(COPY[d.copy]());
   else if (d.dl) { const [text, file, type] = FILES[d.dl](); download(new Blob([text], { type: `${type};charset=utf-8` }), file); }
   else if (d.ask) copy(`${ASK[d.ask]()}${d.ask === 'translate' ? '' : ' Answer in the language of the transcript.'}\n\nTitle: ${heading()}\n\nTranscript:\n${toText(segs, true)}`, L.copiedAi);
+  else if (d.q) answer(el);
   else if (d.seek) seek?.(+d.seek);
   else if (d.word) { $in('#find', root).value = d.word; drawLines(); openTab('transcript'); }
 });
@@ -191,6 +234,9 @@ q('#times').addEventListener('change', drawLines);
 q('#paras').addEventListener('change', drawLines);
 q('#find').addEventListener('input', debounce(drawLines, 150));
 q('#size').addEventListener('change', drawSummary);
+q('#map-png').addEventListener('click', async () => {
+  try { download(await toPng(picture()), fileName('mind-map.png')); } catch { toast('This browser could not make the picture. Use SVG instead.', 'err'); }
+});
 q('#print').addEventListener('click', () => { document.body.classList.add('tx-print'); window.print(); });
 window.addEventListener('afterprint', () => document.body.classList.remove('tx-print'));
 q('#reset').addEventListener('click', () => {
@@ -200,6 +246,7 @@ q('#reset').addEventListener('click', () => {
   show(q('#out'), false); show(q('#in'), true); fail('');
   root.querySelectorAll<HTMLInputElement>('#raw, #link').forEach((i) => { i.value = ''; });
   const guide = root.querySelector<HTMLElement>('#guide'); if (guide) show(guide, false);
+  askPaste(false);
 });
 
 // ---------- AI that is built into the browser (Chrome on computers, some phones for translation) ----------
@@ -289,7 +336,7 @@ if (raw) {
     try { raw.value = await navigator.clipboard.readText(); } catch { raw.focus(); toast('Press and hold in the box, then choose Paste.', 'info'); return; }
     if (raw.value.trim()) read(raw.value); else fail('Nothing is copied yet.');
   });
-  q('#sample').addEventListener('click', () => { if (!vid) name = 'Sample: how to start saving money'; read(SAMPLE); });
+  root.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', () => { if (!vid) name = 'Sample: how to start saving money'; read(SAMPLE); }));
   const file = $in('#file', root);
   const openFile = async (f?: File) => {
     if (!f) return;
@@ -314,17 +361,17 @@ if (source === 'youtube') {
   bm.addEventListener('click', (e) => { e.preventDefault(); toast(L.btnDrag, 'info'); });
   q('#bm-copy').addEventListener('click', () => copy(code));
 
-  let has = false;
-  try { has = !!localStorage.getItem('zp-yt-btn'); } catch { /* storage is off */ }
+  try { hasButton = !!localStorage.getItem('zp-yt-btn'); } catch { /* storage is off */ }
   const back = new URLSearchParams(location.hash.slice(1));
   const id = videoId(back.get('yt') ?? ''), text = back.get('t');
   if (id && text) {
     history.replaceState(null, '', location.pathname);
-    has = true;
+    hasButton = true;
     try { localStorage.setItem('zp-yt-btn', '1'); } catch { /* storage is off */ }
   }
-  root.querySelectorAll<HTMLElement>('[data-manual]').forEach((el) => show(el, !has));
-  show(q('[data-button]'), has); show(q('#btn-card'), !has);
+  root.querySelectorAll<HTMLElement>('[data-manual]').forEach((el) => show(el, !hasButton));
+  show(q('[data-button]'), hasButton);
+  q('#have').addEventListener('click', () => { askPaste(true); raw!.focus(); });
 
   // Links from the home page (?url=) and from the phone's Share menu (?text=).
   const p = new URLSearchParams(location.search);

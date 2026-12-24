@@ -2,3 +2,5 @@
 /youtube-summary /tools/youtube-video-summarizer/ 301
 /youtube-notes /tools/youtube-video-to-notes/ 301
 /transcribe /tools/audio-to-text/ 301
+/youtube-mind-map /tools/youtube-video-to-mind-map/ 301
+/youtube-quiz /tools/youtube-video-to-quiz/ 301
