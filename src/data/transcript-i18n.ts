@@ -2,6 +2,7 @@
 export type TxLang = 'en' | 'hi' | 'es' | 'pt' | 'id';
 
 const en = {
+  have: "I already have the transcript", more: "More from this transcript",
   map: "Mind map", mapNote: "Each branch is one part of the video, in order. Press a box to play that part.", quiz: "Questions", quizNote: "Pick the missing word. The sentences and options come from the transcript.", score: "{n} of {m} correct", answers: "Answers", tooShort: "This transcript is too short for this.",
   link: 'YouTube video link', open: 'Open video',
   s1: 'Open the video on YouTube', s1b: 'Open YouTube', s2: 'Under the video press <b>...more</b>, then <b>Show transcript</b>', s3: 'Select the whole transcript, copy it and paste it here',
@@ -25,6 +26,7 @@ export const TX: Record<TxLang, TxText> = {
   en,
   hi: {
     ...en,
+    have: "ट्रांसक्रिप्ट मेरे पास पहले से है", more: "इस ट्रांसक्रिप्ट से और बनाएँ",
     map: "माइंड मैप", mapNote: "हर शाखा वीडियो का एक हिस्सा है, उसी क्रम में। उस हिस्से को चलाने के लिए बॉक्स दबाएँ।", quiz: "सवाल", quizNote: "छूटा हुआ शब्द चुनें। वाक्य और विकल्प ट्रांसक्रिप्ट से ही लिए गए हैं।", score: "{m} में से {n} सही", answers: "जवाब", tooShort: "इसके लिए यह ट्रांसक्रिप्ट बहुत छोटी है।",
     link: 'YouTube वीडियो का लिंक', open: 'वीडियो खोलें',
     s1: 'YouTube पर वीडियो खोलें', s1b: 'YouTube खोलें', s2: 'वीडियो के नीचे <b>...more</b> दबाएँ, फिर <b>Show transcript</b>', s3: 'पूरी ट्रांसक्रिप्ट चुनकर कॉपी करें और यहाँ पेस्ट करें',
@@ -34,6 +36,7 @@ export const TX: Record<TxLang, TxText> = {
     key: 'मुख्य बातें', topics: 'मुख्य विषय', parts: 'हर हिस्से का सार', inShort: 'संक्षेप में',
   },
   es: {
+    have: "Ya tengo la transcripción", more: "Más con esta transcripción",
     map: "Mapa mental", mapNote: "Cada rama es una parte del video, en orden. Pulsa un cuadro para reproducir esa parte.", quiz: "Preguntas", quizNote: "Elige la palabra que falta. Las frases y las opciones salen de la transcripción.", score: "{n} de {m} correctas", answers: "Respuestas", tooShort: "Esta transcripción es demasiado corta para esto.",
     link: 'Enlace del video de YouTube', open: 'Abrir video',
     s1: 'Abre el video en YouTube', s1b: 'Abrir YouTube', s2: 'Debajo del video pulsa <b>...más</b> y luego <b>Mostrar transcripción</b>', s3: 'Selecciona toda la transcripción, cópiala y pégala aquí',
@@ -52,6 +55,7 @@ export const TX: Record<TxLang, TxText> = {
     onDevice: 'La traducción usa la IA de tu navegador, así que el texto no sale de este dispositivo.', noTranslator: 'Este navegador no tiene traductor propio. Chrome en un ordenador sí. Aquí puedes copiar el texto para tu app de IA.',
   },
   pt: {
+    have: "Já tenho a transcrição", more: "Mais com esta transcrição",
     map: "Mapa mental", mapNote: "Cada ramo é uma parte do vídeo, em ordem. Toque em uma caixa para reproduzir essa parte.", quiz: "Perguntas", quizNote: "Escolha a palavra que falta. As frases e as opções vêm da transcrição.", score: "{n} de {m} corretas", answers: "Respostas", tooShort: "Esta transcrição é curta demais para isso.",
     link: 'Link do vídeo do YouTube', open: 'Abrir vídeo',
     s1: 'Abra o vídeo no YouTube', s1b: 'Abrir YouTube', s2: 'Abaixo do vídeo, toque em <b>...mais</b> e depois em <b>Mostrar transcrição</b>', s3: 'Selecione toda a transcrição, copie e cole aqui',
@@ -70,6 +74,7 @@ export const TX: Record<TxLang, TxText> = {
     onDevice: 'A tradução usa a IA do seu navegador, então o texto não sai deste aparelho.', noTranslator: 'Este navegador não tem tradutor próprio. O Chrome no computador tem. Aqui você pode copiar o texto para o seu app de IA.',
   },
   id: {
+    have: "Saya sudah punya transkripnya", more: "Lainnya dari transkrip ini",
     map: "Peta pikiran", mapNote: "Setiap cabang adalah satu bagian video, sesuai urutan. Tekan kotak untuk memutar bagian itu.", quiz: "Pertanyaan", quizNote: "Pilih kata yang hilang. Kalimat dan pilihannya diambil dari transkrip.", score: "{n} dari {m} benar", answers: "Jawaban", tooShort: "Transkrip ini terlalu pendek untuk ini.",
     link: 'Tautan video YouTube', open: 'Buka video',
     s1: 'Buka video di YouTube', s1b: 'Buka YouTube', s2: 'Di bawah video tekan <b>...selengkapnya</b>, lalu <b>Tampilkan transkrip</b>', s3: 'Pilih seluruh transkrip, salin, lalu tempel di sini',

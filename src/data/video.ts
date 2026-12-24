@@ -34,7 +34,7 @@ export const VIDEO_TOOLS: Tool[] = [
     steps: [...YT_STEPS, 'Show or hide the times, search for a word, then copy the text or download it as TXT, SRT, VTT or CSV.'],
     faq: [
       ['How do I get the transcript of a YouTube video?', 'Paste the link above and press Open video. ZutPat takes you to the video, where you press Show transcript and copy it. Paste it back here and ZutPat turns it into clean text with working times.'],
-      ['Can I get the script without copying it?', 'Yes. Drag the ZutPat script button from this page to your bookmarks bar once. After that, click it on any YouTube video that has a transcript and the text opens here by itself.'],
+      ['Can I get the script without copying it?', 'Yes. Open any video here, then drag the ZutPat script button to your bookmarks bar. You only do it once. After that, click it on any YouTube video that has a transcript and the text opens here by itself.'],
       ['Why can ZutPat not fetch it from the link alone?', 'YouTube does not let other websites fetch transcripts automatically. The button works because it reads the transcript on the page you have open, only when you click it.'],
       ['Can I get it without the times?', 'Yes. Untick Show times, and tick Paragraphs if you want it to read like an article. Copy and TXT follow what you see.'],
       ['Can I jump to a line in the video?', 'Yes. Press the time beside any line and the video plays from there.'],
@@ -67,7 +67,7 @@ export const VIDEO_TOOLS: Tool[] = [
     steps: [...YT_STEPS, 'Edit the headed draft on the page, then copy it, download it or print it as a PDF.'],
     faq: [
       ['What do the notes look like?', "A short list of main points, then the talk in headed parts with clean paragraphs. It is a draft in the speaker's own words, so read it once and trim it."],
-      ['Can I make a quiz or flashcards?', 'Yes. The Questions tab makes a fill-in-the-blank quiz from the video. For flashcards, press Copy for flashcards there and paste it into the AI app you use.'],
+      ['Can I make a quiz or flashcards?', 'Yes. Open More from this transcript and choose Questions for a fill-in-the-blank quiz. For flashcards, press Copy for flashcards there and paste it into the AI app you use.'],
       ['How do I save the notes as a PDF?', 'Press Print or save as PDF and choose Save as PDF as the printer. Only the notes are printed, not the rest of the page.'],
       RIGHTS, NO_BUTTON, WHERE,
     ],
@@ -98,7 +98,7 @@ export const VIDEO_TOOLS: Tool[] = [
     faq: [
       ['How are the questions made?', 'ZutPat takes sentences from across the video and removes one main word from each. The other options are words from the same video. Check them once before you give them to a class.'],
       ['How many questions do I get?', 'Up to 10, spread over the whole video. A short video gives fewer.'],
-      ['Can I get why and how questions?', 'Press Copy for a quiz and paste it into the AI app you already use. It will write fuller questions from the transcript.'],
+      ['Can I get why and how questions?', 'Open Use your own AI app, press Copy for a quiz and paste it into the AI app you already use. It will write fuller questions from the transcript.'],
       NO_BUTTON, PHONE, WHERE,
     ],
   },
