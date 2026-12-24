@@ -1,7 +1,7 @@
 // ZutPat offline support.
 // Pages: network-first (always fresh), fall back to cache offline.
 // Hashed assets (/_astro/*): cache-first forever. Other static files: stale-while-revalidate.
-const V = 'zutpat-v8';
+const V = 'zutpat-v9';
 const SHELL = ['/', '/tools/', '/logo.svg', '/favicon.svg', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
@@ -13,7 +13,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((r) => put(req, r)).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('/'))));
+    e.respondWith(fetch(req).then((r) => (url.search ? r : put(req, r))).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('/'))));
   } else if (url.pathname.startsWith('/_astro/')) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => put(req, r))));
   } else {

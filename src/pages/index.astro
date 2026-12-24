@@ -5,10 +5,11 @@ import Icon from '../components/Icon.astro';
 import { TOOLS, CATS, inCat, toolIcon, bySlug, type Cat } from '../data/tools';
 
 const exams = TOOLS.filter((t) => t.cat === 'exam' && /photo-resizer$/.test(t.slug) && t.slug !== 'form-photo-resizer');
-const quick = ['solar-calculator', 'form-photo-resizer', 'image-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf', 'name-and-date-on-photo', 'gst-invoice-generator', 'upi-qr-generator', 'age-calculator', 'pdf-to-jpg', 'image-converter', 'word-counter'].map(bySlug);
+const quick = ['youtube-transcript-generator', 'audio-to-text', 'solar-calculator', 'form-photo-resizer', 'image-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf', 'name-and-date-on-photo', 'gst-invoice-generator', 'upi-qr-generator', 'age-calculator', 'pdf-to-jpg', 'image-converter', 'word-counter'].map(bySlug);
 const featured: [Cat, string, string, string[]][] = [
   ['exam', 'Exam form photos', 'Exact pixels and KB for every big exam, ready to upload.', ['ibps-photo-resizer', 'ibps-signature-resizer', 'name-and-date-on-photo']],
   ['pdf', 'PDF work', 'Shrink, join and fix PDFs for any upload portal.', ['compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf']],
+  ['video', 'Videos and recordings', 'Transcripts, summaries and notes, free and without an account.', ['youtube-transcript-generator', 'youtube-video-summarizer', 'audio-to-text']],
   ['business', 'For shops and freelancers', 'Proper GST bills and a printable UPI QR for your counter.', ['gst-invoice-generator', 'upi-qr-generator', 'emi-calculator']],
 ];
 const mini = Object.fromEntries(TOOLS.map((t) => [t.slug, { n: t.name, h: t.hi, c: CATS[t.cat].color, i: toolIcon(t) }]));
@@ -85,6 +86,11 @@ const eg = bySlug('ibps-photo-resizer').cfg;
     {exams.map((t) => <a class="exam-chip" href={`/tools/${t.slug}/`}><b>{t.name.replace(' Photo Resizer', '')}</b><span>{t.cfg.w} × {t.cfg.h} px</span><span>{t.cfg.minKB}–{t.cfg.maxKB} KB</span></a>)}
     <a class="exam-chip any" href="/tools/form-photo-resizer/"><b>Other form</b><span>Type your own size</span></a>
   </div>
+
+  <form class="yt-home" action="/tools/youtube-transcript-generator/" method="get" style="--c:var(--rose)">
+    <div><h2>Got a YouTube link?</h2><p>Turn the video into text, key points or study notes.</p></div>
+    <div class="tx-link-row"><input type="url" name="url" required placeholder="https://youtu.be/..." aria-label="YouTube video link" autocomplete="off" /><button class="btn" type="submit"><Icon name="captions" size={19} /> Get the text</button></div>
+  </form>
 
   <div class="sec-h"><div><h2>Quick actions</h2></div><a class="more" href="/tools/">All {TOOLS.length} tools</a></div>
   <div class="quick">

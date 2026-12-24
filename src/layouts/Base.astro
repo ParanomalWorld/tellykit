@@ -3,9 +3,10 @@ import { SUPPORT_URL } from '../data/site';
 import '../styles/global.css';
 import fontUrl from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
 import Icon from '../components/Icon.astro';
+import { isGlobal, type Alternates } from '../data/langs';
 import { searchIndex, CATS, inCat, TOOLS, type Cat } from '../data/tools';
 
-interface Props { title: string; description: string; jsonld?: object[]; crumbs?: [string, string?][]; active?: string; tool?: string; lang?: 'en' | 'hi' | 'mr'; alternates?: { en: string; hi?: string; mr?: string } }
+interface Props { title: string; description: string; jsonld?: object[]; crumbs?: [string, string?][]; active?: string; tool?: string; lang?: 'en' | 'hi' | 'mr' | 'es' | 'pt' | 'id'; alternates?: Alternates }
 const { title, description, jsonld = [], crumbs = [], active = '', tool = '', lang = 'en', alternates } = Astro.props;
 const logoW30 = 149, logoW26 = 129;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -23,9 +24,10 @@ const cats = Object.keys(CATS) as Cat[];
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   {alternates && <>
-    <link rel="alternate" hreflang="en-IN" href={new URL(alternates.en, Astro.site)} />
+    <link rel="alternate" hreflang={isGlobal(tool) ? 'en' : 'en-IN'} href={new URL(alternates.en, Astro.site)} />
     {alternates.hi && <link rel="alternate" hreflang="hi-IN" href={new URL(alternates.hi, Astro.site)} />}
     {alternates.mr && <link rel="alternate" hreflang="mr-IN" href={new URL(alternates.mr, Astro.site)} />}
+    {alternates.world?.map((w) => <link rel="alternate" hreflang={w.lang} href={new URL(w.href, Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, Astro.site)} />
   </>}
   <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
@@ -43,7 +45,7 @@ const cats = Object.keys(CATS) as Cat[];
   <meta property="og:image" content={og} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:locale" content={{ en: 'en_IN', hi: 'hi_IN', mr: 'mr_IN' }[lang]} />
+  <meta property="og:locale" content={{ en: 'en_IN', hi: 'hi_IN', mr: 'mr_IN', es: 'es_ES', pt: 'pt_BR', id: 'id_ID' }[lang]} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={og} />
   {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
@@ -112,6 +114,8 @@ const cats = Object.keys(CATS) as Cat[];
           <a href="/exam-photo-size/">Exam size chart</a>
           <a href="/mht-cet/">MHT CET photo size</a>
           <a href="/tools/solar-calculator/">Solar calculator</a>
+          <a href="/tools/youtube-transcript-generator/">YouTube transcript</a>
+          <a href="/tools/audio-to-text/">Audio to text</a>
           <a href="/photo-upload-error/">Upload errors</a>
           <a href="/cyber-cafe/">For cyber cafés</a>
           <a href="/privacy/">Privacy</a>
