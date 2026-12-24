@@ -129,6 +129,7 @@ const eg = bySlug('ibps-photo-resizer').cfg;
     import { esc } from '../lib/search';
     import { icon } from '../lib/icons';
     import { handoff, kb } from '../lib/common';
+    import { allowHeic, looksHeic } from '../lib/heic';
     import { toast } from '../lib/toast';
     const mini = JSON.parse(document.getElementById('kk-mini')!.textContent!);
     const card = (s: string, extra = '') => `<a class="tcard compact" href="/tools/${s}/" style="--c:${mini[s].c}" ${extra}><span class="ico">${icon(mini[s].i, 22)}</span><span class="tx"><strong>${esc(mini[s].n)}</strong><span class="hi">${esc(mini[s].h)}</span></span>${icon('chevron', 16, 'go')}</a>`;
@@ -162,7 +163,7 @@ const eg = bySlug('ibps-photo-resizer').cfg;
     const PDF = ['pdf-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'split-pdf', 'rotate-pdf', 'pdf-to-jpg'];
     const pick = (file: File) => {
       const isPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name);
-      if (!isPdf && !file.type.startsWith('image/')) { toast('Choose a photo (JPG, PNG, WebP) or a PDF.', 'err'); return; }
+      if (!isPdf && !file.type.startsWith('image/') && !looksHeic(file)) { toast('Choose a photo (JPG, PNG, WebP, HEIC) or a PDF.', 'err'); return; }
       res.classList.remove('hidden');
       res.innerHTML = `<h3>Open ${esc(file.name)} (${kb(file.size)}) in</h3><div class="tlist">` + (isPdf ? PDF : IMG).map((s) => card(s, `data-pick="${s}"`)).join('') + '</div>';
       res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
@@ -173,6 +174,7 @@ const eg = bySlug('ibps-photo-resizer').cfg;
       }));
     };
     const input = document.getElementById('uni-input') as HTMLInputElement;
+    allowHeic(input);
     document.getElementById('pick')!.addEventListener('click', () => input.click());
     spec.addEventListener('click', () => input.click());
     spec.style.cursor = 'pointer';

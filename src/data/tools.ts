@@ -370,9 +370,9 @@ export const TOOLS: Tool[] = [
   {
     slug: 'image-converter', cat: 'image', kind: 'image',
     name: 'Image Converter (JPG / PNG / WebP)', hi: 'फोटो फॉर्मेट बदलें',
-    desc: 'Convert PNG to JPG, JPG to PNG, WebP to JPG and more. Transparent areas become white for JPG.',
+    desc: 'Convert iPhone HEIC to JPG, PNG to JPG, JPG to PNG, WebP to JPG and more. Transparent areas become white for JPG.',
     cfg: { format: 'image/png', showFormat: true, outName: 'converted' },
-    kw: ['convert', 'png to jpg', 'jpg to png', 'webp to jpg', 'format'],
+    kw: ['convert', 'png to jpg', 'jpg to png', 'webp to jpg', 'heic to jpg', 'iphone photo', 'format'],
   },
 
   // ---------- PDF ----------

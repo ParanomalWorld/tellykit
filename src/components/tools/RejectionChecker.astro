@@ -23,12 +23,14 @@ const presets = TOOLS
 <script>
   import { download, handoff } from '../../lib/common';
   import { decode, dims, frame, encodeToRange } from '../../lib/image';
+  import { allowHeic } from '../../lib/heic';
   import { toast } from '../../lib/toast';
   const root = document.getElementById('rc')!;
   const presets = JSON.parse(root.dataset.presets!);
   const q = (id: string) => root.querySelector('#' + id) as HTMLInputElement;
   const out = root.querySelector('#rc-out') as HTMLElement;
   const sel = q('rc-p') as unknown as HTMLSelectElement;
+  allowHeic(q('rc-f'));
   let file: File | null = null, run = 0, previewUrl = '';
 
   const applyPreset = () => {
