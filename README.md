@@ -43,6 +43,10 @@ exam('ctet-photo-resizer', 'CTET', 'Photo', 240, 320, 10, 100, ['teacher']),
 
 Run the build again, and the new page, search entry and sitemap URL appear automatically.
 
+### Add a passport or visa photo
+
+Add a `travel({ ... })` entry in `src/data/tools.ts`. Take every number from the government's own page, list that page in `sources`, and set `checked` to the day you read it. Leave out documents whose rules forbid the applicant from cropping the photo.
+
 ## Brand
 
 The logo, colours and usage rules are in [`brand/BRAND.md`](brand/BRAND.md). The site uses `public/logo.svg` (horizontal) and `public/favicon.svg`. The full PNG kit was delivered separately as a zip.

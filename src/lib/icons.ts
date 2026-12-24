@@ -56,6 +56,7 @@ import i51 from '@phosphor-icons/core/assets/duotone/clipboard-text-duotone.svg?
 import i52 from '@phosphor-icons/core/assets/duotone/graduation-cap-duotone.svg?raw';
 import i53 from '@phosphor-icons/core/assets/duotone/calendar-check-duotone.svg?raw';
 
+import ic_globe from '@phosphor-icons/core/assets/duotone/globe-hemisphere-west-duotone.svg?raw';
 import ic_user from '@phosphor-icons/core/assets/duotone/user-circle-duotone.svg?raw';
 import ic_signout from '@phosphor-icons/core/assets/bold/sign-out-bold.svg?raw';
 import ic_bell from '@phosphor-icons/core/assets/duotone/bell-ringing-duotone.svg?raw';
@@ -75,7 +76,7 @@ import ic_play from '@phosphor-icons/core/assets/duotone/play-circle-duotone.svg
 
 const RAW: Record<string, string> = {
   'video': ic_video, 'captions': ic_captions, 'mic': ic_mic, 'translate': ic_translate, 'article': ic_article, 'list': ic_list, 'subs': ic_subs, 'mindmap': ic_mindmap, 'question': ic_question, 'play': ic_play,
-  coffee, 'user': ic_user, 'signout': ic_signout, 'bell': ic_bell, 'folder': ic_folder, 'ai': ic_ai, 'google': ic_google,
+  coffee, 'globe': ic_globe, 'user': ic_user, 'signout': ic_signout, 'bell': ic_bell, 'folder': ic_folder, 'ai': ic_ai, 'google': ic_google,
   'search': i0,
   'menu': i1,
   'x': i2,
