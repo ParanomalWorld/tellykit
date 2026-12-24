@@ -1,16 +1,18 @@
 // The short list on the home page, and what to offer when someone opens a file there.
 // Written as the job a person wants done, not as the name of a tool.
-import { TOOLS, type Tool } from './tools';
+import { TOOLS, type Cat, type Tool } from './tools';
 
 export type Job = { slug: string; label: string; /** Only shown to visitors in India, or only outside it. */ only?: 'in' | 'world' };
-export const HOME_JOBS: Job[] = [
+/** A home job opens a tool, or a type of tool when there is a choice to make first, such as the country. */
+export type HomeJob = Omit<Job, 'slug'> & ({ slug: string } | { cat: Cat });
+export const HOME_JOBS: HomeJob[] = [
   { slug: 'pdf-compressor', label: 'Make a PDF smaller' },
   { slug: 'image-compressor', label: 'Make a photo smaller' },
   { slug: 'jpg-to-pdf', label: 'Turn photos into a PDF' },
   { slug: 'merge-pdf', label: 'Join PDFs into one', only: 'world' },
   { slug: 'youtube-transcript-generator', label: 'Get the text of a YouTube video' },
   { slug: 'gst-invoice-generator', label: 'Make a GST bill', only: 'in' },
-  { slug: 'qr-code-generator', label: 'Make a QR code', only: 'world' },
+  { cat: 'travel', label: 'Make a passport or visa photo', only: 'world' },
 ];
 
 export const FILE_JOBS: Record<'image' | 'pdf' | 'audio' | 'video', Job[]> = {

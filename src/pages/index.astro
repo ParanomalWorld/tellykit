@@ -6,7 +6,9 @@ import Icon from '../components/Icon.astro';
 import { TOOLS, CATS, toolIcon, bySlug } from '../data/tools';
 import { HOME_JOBS, FILE_JOBS, EXAMS } from '../data/jobs';
 
-const jobs = HOME_JOBS.map((j) => ({ ...j, t: bySlug(j.slug) }));
+const jobs = HOME_JOBS.map((j) => 'cat' in j
+  ? { ...j, href: `/category/${j.cat}/`, icon: 'id', color: CATS[j.cat].color }
+  : { ...j, href: `/tools/${j.slug}/`, icon: toolIcon(bySlug(j.slug)), color: CATS[bySlug(j.slug).cat].color });
 const fileJobs = Object.fromEntries(Object.entries(FILE_JOBS).map(([k, list]) => [k, list.map((j) => { const t = bySlug(j.slug); return { s: j.slug, l: j.label, i: toolIcon(t), c: CATS[t.cat].color }; })]));
 const names = Object.fromEntries(TOOLS.map((t) => [t.slug, t.name]));
 const site = Astro.site!.toString();
@@ -45,7 +47,7 @@ const faq: [string, string][] = [
             <a href="/tools/form-photo-resizer/">Another form</a>
           </div>
         </details>
-        {jobs.map((j) => <a class="find-row" href={`/tools/${j.slug}/`} data-only={j.only} style={`--c:${CATS[j.t.cat].color}`}><Icon name={toolIcon(j.t)} size={24} /><span>{j.label}</span><Icon name="chevron" size={16} class="go" /></a>)}
+        {jobs.map((j) => <a class="find-row" href={j.href} data-only={j.only} style={`--c:${j.color}`}><Icon name={j.icon} size={24} /><span>{j.label}</span><Icon name="chevron" size={16} class="go" /></a>)}
       </div>
       <p class="rest"><a href="/tools/">See all {TOOLS.length} tools</a></p>
     </div>
