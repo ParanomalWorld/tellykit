@@ -34,7 +34,8 @@ export const VIDEO_TOOLS: Tool[] = [
     steps: [...YT_STEPS, 'Show or hide the times, search for a word, then copy the text or download it as TXT, SRT, VTT or CSV.'],
     faq: [
       ['How do I get the transcript of a YouTube video?', 'Paste the link above and press Open video. ZutPat takes you to the video, where you press Show transcript and copy it. Paste it back here and ZutPat turns it into clean text with working times.'],
-      ['Why do I have to copy the transcript myself?', "YouTube does not let other websites fetch transcripts automatically. Copying takes a few seconds, works for any video that shows a transcript, and needs no account here."],
+      ['Can I get the script without copying it?', 'Yes. Drag the ZutPat script button from this page to your bookmarks bar once. After that, click it on any YouTube video that has a transcript and the text opens here by itself.'],
+      ['Why can ZutPat not fetch it from the link alone?', 'YouTube does not let other websites fetch transcripts automatically. The button works because it reads the transcript on the page you have open, only when you click it.'],
       ['Can I get it without the times?', 'Yes. Untick Show times, and tick Paragraphs if you want it to read like an article. Copy and TXT follow what you see.'],
       ['Can I jump to a line in the video?', 'Yes. Press the time beside any line and the video plays from there.'],
       NO_BUTTON, PHONE, WHERE,

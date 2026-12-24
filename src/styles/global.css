@@ -551,6 +551,14 @@ a.sz:hover { border-color: var(--ink); }
 .tx-steps li span { flex: 0 1 auto; min-width: 0; }
 .tx-steps a.btn { text-decoration: none; }
 @media (max-width: 480px) { .tx-steps li span { flex: 1; } }
+.tx-btn { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 20px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--rose) 28%, var(--rule)); border-radius: var(--r); background: color-mix(in srgb, var(--rose) 8%, var(--sheet)); }
+.tx-btn > div { flex: 1 1 280px; }
+.tx-btn p { margin: 3px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.tx-btn a.btn { background: var(--rose); border-color: var(--rose); color: #fff; text-decoration: none; cursor: grab; }
+.tx-btn details { flex: 1 1 100%; font-size: 14.5px; }
+.tx-btn summary { cursor: pointer; font-weight: 620; }
+.tx-btn ol { padding-left: 20px; }
+@media (pointer: coarse) { .tx-btn a.btn { display: none; } }
 .tx-paste { margin-top: 22px; }
 .tx[data-source=text] .tx-paste, .tx[data-source=file] .tx-paste { margin-top: 0; }
 .tx textarea.big { min-height: 170px; font-family: var(--font); font-size: 15px; }

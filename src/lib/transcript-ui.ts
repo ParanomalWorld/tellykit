@@ -6,6 +6,7 @@ import {
   videoId, parseTranscript, hasTimes, clock, toText, toSrt, toVtt, toCsv, toUnits, toParagraphs, wordCount, summarise, chunk,
   type Seg, type Summary, type Unit,
 } from './transcript';
+import ytButton from './yt-button.js?raw';
 import type { TxText } from '../data/transcript-i18n';
 import type { Job, Msg } from './whisper.worker';
 
@@ -38,7 +39,7 @@ function loadVideo(id: string) {
   f.addEventListener('load', () => tell({ event: 'listening' }));
   frame = f;
   q('#guide').before(f);
-  ($in<HTMLAnchorElement>('#yt-open', root)).href = `https://www.youtube.com/watch?v=${id}`;
+  ($in<HTMLAnchorElement>('#yt-open', root)).href = `https://www.youtube.com/watch?v=${id}&app=desktop`; // phones: the mobile page has no transcript
   show(q('#guide'), true);
   seek = (t) => { tell({ event: 'command', func: 'seekTo', args: [t, true] }); tell({ event: 'command', func: 'playVideo', args: [] }); };
 }
@@ -305,10 +306,31 @@ if (raw) {
 if (source === 'youtube') {
   q('#link-form').addEventListener('submit', (e) => { e.preventDefault(); if (!openLink($in('#link', root).value)) fail(L.badLink); });
   $in('#link', root).addEventListener('paste', () => setTimeout(() => openLink($in('#link', root).value), 0));
+
+  // The ZutPat button: a bookmark that opens YouTube's transcript on the visitor's own video page and brings the text here.
+  const code = `javascript:${encodeURIComponent(`${ytButton.trim()}(${JSON.stringify(location.origin)})`)}`;
+  const bm = $in<HTMLAnchorElement>('#bm', root);
+  bm.href = code;
+  bm.addEventListener('click', (e) => { e.preventDefault(); toast(L.btnDrag, 'info'); });
+  q('#bm-copy').addEventListener('click', () => copy(code));
+
+  let has = false;
+  try { has = !!localStorage.getItem('zp-yt-btn'); } catch { /* storage is off */ }
+  const back = new URLSearchParams(location.hash.slice(1));
+  const id = videoId(back.get('yt') ?? ''), text = back.get('t');
+  if (id && text) {
+    history.replaceState(null, '', location.pathname);
+    has = true;
+    try { localStorage.setItem('zp-yt-btn', '1'); } catch { /* storage is off */ }
+  }
+  root.querySelectorAll<HTMLElement>('[data-manual]').forEach((el) => show(el, !has));
+  show(q('[data-button]'), has); show(q('#btn-card'), !has);
+
   // Links from the home page (?url=) and from the phone's Share menu (?text=).
   const p = new URLSearchParams(location.search);
-  const given = [p.get('url'), p.get('text'), p.get('v')].find((x) => x && videoId(x));
+  const given = [id, p.get('url'), p.get('text'), p.get('v')].find((x) => x && videoId(x));
   if (given) openLink(given);
+  if (id && text) read(text);
 }
 
 // ---------- Getting a transcript in: speech from an audio or video file ----------

@@ -68,6 +68,7 @@ The logo, colours and usage rules are in [`brand/BRAND.md`](brand/BRAND.md). The
 Nine tools in `src/data/video.ts` share one workspace, `src/components/tools/Transcript.astro`.
 
 - YouTube tools: the visitor opens the video from its link, copies YouTube's own transcript and pastes it. ZutPat does not fetch transcripts itself: YouTube's terms do not allow automated access, and it blocks requests from hosting servers.
+- `src/lib/yt-button.js` is the "ZutPat script" bookmark. When the visitor clicks it on a YouTube video, it opens YouTube's own transcript panel, reads it from the page and passes it to ZutPat in the part of the address after `#`, which is never sent to a server. It depends on YouTube's page layout, so check it if visitors report it stopped working.
 - `src/lib/transcript.ts` reads pasted transcripts, SRT and VTT, and makes the summary by picking the speaker's most representative sentences. No AI service is used.
 - Chrome's built-in Summarizer and Translator are offered only when the browser has them.
 - Audio and video to text runs Whisper in a web worker (`src/lib/whisper.worker.ts`). The runtime comes from this site and the model from Hugging Face on first use. `public/_headers` isolates those pages so the browser can use several CPU threads.

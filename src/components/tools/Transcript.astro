@@ -25,9 +25,15 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
       </form>
       <ol class="tx-steps hidden" id="guide">
         <li><span>{L.s1}</span><a class="btn sm" id="yt-open" target="_blank" rel="noopener">{L.s1b} <Icon name="arrow" size={15} /></a></li>
-        <li><span set:html={L.s2} /></li>
-        <li><span>{L.s3}</span></li>
+        <li data-manual><span set:html={L.s2} /></li>
+        <li data-manual><span>{L.s3}</span></li>
+        <li data-button class="hidden"><span set:html={L.btnReady} /></li>
       </ol>
+      <div class="tx-btn" id="btn-card">
+        <div><b>{L.btnTitle}</b><p>{L.btnText}</p></div>
+        <a class="btn" id="bm" draggable="true" title={L.btnDrag}>{L.btnName}</a>
+        <details><summary>{L.btnPhone}</summary><ol>{L.btnPhoneSteps.split('|').map((x) => <li>{x}</li>)}</ol><button type="button" class="btn ghost sm" id="bm-copy"><Icon name="copy" size={16} /> {L.btnCopy}</button></details>
+      </div>
     </>}
     {media ? <>
       <Dropzone accept={source === 'audio' ? 'audio/*,video/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.flac,.amr' : 'video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v'} title={source === 'audio' ? 'Drop an audio file' : 'Drop a video file'} sub={source === 'audio' ? 'MP3, M4A, WAV, OGG or a WhatsApp voice note' : 'MP4, MOV or WebM. Only its sound is read'} kind="an audio or video file" />
