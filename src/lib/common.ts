@@ -104,7 +104,9 @@ function shareBar() {
   shared = true;
   const url = location.origin + location.pathname;
   const title = document.querySelector('h1')?.textContent?.trim() || 'ZutPat';
-  (el.querySelector('[data-share-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(`${title} - free, phone pe chal jata hai, photo kahin upload nahi hoti: ${url}`)}`;
+  const transcript = !!document.getElementById('tx');
+  if (transcript) el.querySelector('.tx b')!.textContent = 'Done. Know someone who would use this?';
+  (el.querySelector('[data-share-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(`${title} - ${transcript ? 'free, no sign-up' : 'free, phone pe chal jata hai, photo kahin upload nahi hoti'}: ${url}`)}`;
   const m = location.pathname.match(/^\/tools\/(ssc|ibps|sbi|upsc|neet|rrb|pan-card|mpsc|mht-cet)-photo-resizer\/?$/);
   if (m) {
     const box = el.querySelector('[data-share-next]') as HTMLElement;

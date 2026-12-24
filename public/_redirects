@@ -1,0 +1,4 @@
+/youtube-transcript /tools/youtube-transcript-generator/ 301
+/youtube-summary /tools/youtube-video-summarizer/ 301
+/youtube-notes /tools/youtube-video-to-notes/ 301
+/transcribe /tools/audio-to-text/ 301

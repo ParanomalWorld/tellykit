@@ -1,12 +1,15 @@
 // Single source of truth. Every page, the search index, the sitemap and
 // category listings are generated from this file. Add a tool = add an entry.
 
-export type Cat = 'exam' | 'image' | 'pdf' | 'business' | 'calc' | 'text';
+import { VIDEO_TOOLS } from './video';
+
+export type Cat = 'exam' | 'image' | 'pdf' | 'business' | 'calc' | 'text' | 'video';
 
 export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: string; color: string; blurb: string }> = {
   exam: { name: 'Exam & Govt Form Photos', short: 'Form Photos', hi: 'सरकारी फॉर्म फोटो', icon: 'id', color: 'var(--blue)', blurb: 'Exact-size photo and signature for SSC, IBPS, UPSC, NEET, RRB, PAN and MPSC forms.' },
   pdf: { name: 'PDF Tools', short: 'PDF', hi: 'PDF टूल्स', icon: 'file', color: 'var(--red)', blurb: 'Compress to a KB limit, merge, split, photos to PDF and PDF to JPG.' },
   image: { name: 'Image Tools', short: 'Images', hi: 'फोटो टूल्स', icon: 'image', color: 'var(--violet)', blurb: 'Compress to an exact KB, resize in pixels, convert JPG, PNG and WebP.' },
+  video: { name: 'Video & Transcript Tools', short: 'Video to Text', hi: 'वीडियो से टेक्स्ट', icon: 'captions', color: 'var(--rose)', blurb: 'YouTube transcripts, summaries and notes, plus audio and video to text on your own device.' },
   business: { name: 'Business Tools', short: 'Business', hi: 'बिज़नेस', icon: 'receipt', color: 'var(--amber)', blurb: 'GST invoices and UPI payment QR codes for shops and freelancers.' },
   calc: { name: 'Calculators', short: 'Calculators', hi: 'कैलकुलेटर', icon: 'calc', color: 'var(--green)', blurb: 'Solar units and kW sizing, EMI, GST, SIP and income tax calculators.' },
   text: { name: 'Text & Developer', short: 'Text & Dev', hi: 'टेक्स्ट', icon: 'type', color: 'var(--teal)', blurb: 'Hindi/Marathi word counter, JSON formatter and QR code maker.' },
@@ -18,7 +21,12 @@ const KIND_ICON: Record<string, string> = {
   'rejection-checker': 'shield', 'form-kit': 'file-plus', 'print-sheet': 'printer', 'sign-clean': 'pen', 'rent-receipt': 'receipt', 'income-tax': 'rupee', biodata: 'clipboard', solar: 'sun',
   'gst-invoice': 'receipt', 'upi-qr': 'qr', qr: 'qr', emi: 'calc', 'gst-calc': 'percent', sip: 'trend', 'word-count': 'type', json: 'braces',
 };
+const VIDEO_ICON: Record<string, string> = {
+  'youtube-video-summarizer': 'list', 'youtube-video-to-notes': 'article', 'youtube-transcript-translator': 'translate', 'youtube-transcript-to-srt': 'subs',
+  'audio-to-text': 'mic', 'video-to-text': 'video', 'transcript-summarizer': 'list', 'srt-to-text': 'type',
+};
 export function toolIcon(t: Tool) {
+  if (t.kind === 'transcript') return VIDEO_ICON[t.slug] ?? 'captions';
   if (t.kind === 'image') return t.cfg?.stamp ? 'stamp' : t.cat === 'exam' ? (/signature/.test(t.slug) ? 'pen' : /thumb/.test(t.slug) ? 'thumb' : 'id') : /convert/.test(t.slug) ? 'refresh' : /resizer/.test(t.slug) ? 'resize' : 'shrink';
   return KIND_ICON[t.kind] || 'grid';
 }
@@ -43,7 +51,7 @@ export type Tool = {
   kind:
     | 'image' | 'pdf-merge' | 'pdf-split' | 'pdf-compress' | 'pdf-to-jpg' | 'images-to-pdf'
     | 'gst-invoice' | 'upi-qr' | 'qr' | 'emi' | 'gst-calc' | 'sip' | 'word-count' | 'json' | 'pdf-rotate' | 'age' | 'cgpa'
-    | 'rejection-checker' | 'form-kit' | 'print-sheet' | 'sign-clean' | 'rent-receipt' | 'income-tax' | 'biodata' | 'solar';
+    | 'rejection-checker' | 'form-kit' | 'print-sheet' | 'sign-clean' | 'rent-receipt' | 'income-tax' | 'biodata' | 'solar' | 'transcript';
   cfg?: any;
   kw: string[];
   popular?: boolean;
@@ -529,6 +537,7 @@ export const TOOLS: Tool[] = [
     desc: 'Make a QR code for any link, text, phone number or Wi-Fi. Download PNG.',
     kw: ['qr', 'qr code', 'link', 'wifi', 'barcode'],
   },
+  ...VIDEO_TOOLS,
 ];
 
 export const bySlug = (s: string) => TOOLS.find((t) => t.slug === s)!;

@@ -1,9 +1,15 @@
 ---
 import Icon from './Icon.astro';
+const { video = false } = Astro.props as { video?: boolean };
 ---
 <div class="trust">
-  <div><Icon name="lock" size={18} /><span><b>Nothing is uploaded</b>Safe for Aadhaar, PAN and marksheets.</span></div>
+  <div><Icon name="lock" size={18} /><span><b>Nothing is uploaded</b>{video ? 'Safe for private meetings and notes.' : 'Safe for Aadhaar, PAN and marksheets.'}</span></div>
   <div><Icon name="zap" size={18} /><span><b>Free, no limits</b>No sign-up and no watermark.</span></div>
-  <div><Icon name="offline" size={18} /><span><b>Works offline</b>Keeps working without internet.</span></div>
-  <div><Icon name="phone" size={18} /><span><b>Made for phones</b>Fast even on budget Android.</span></div>
+  {video ? <>
+    <div><Icon name="download" size={18} /><span><b>Take it anywhere</b>TXT, SRT, VTT or Excel.</span></div>
+    <div><Icon name="type" size={18} /><span><b>Hindi and Marathi too</b>Not only English.</span></div>
+  </> : <>
+    <div><Icon name="offline" size={18} /><span><b>Works offline</b>Keeps working without internet.</span></div>
+    <div><Icon name="phone" size={18} /><span><b>Made for phones</b>Fast even on budget Android.</span></div>
+  </>}
 </div>

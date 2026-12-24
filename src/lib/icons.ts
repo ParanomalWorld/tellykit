@@ -62,8 +62,18 @@ import ic_bell from '@phosphor-icons/core/assets/duotone/bell-ringing-duotone.sv
 import ic_folder from '@phosphor-icons/core/assets/duotone/folder-duotone.svg?raw';
 import ic_ai from '@phosphor-icons/core/assets/duotone/sparkle-duotone.svg?raw';
 import ic_google from '@phosphor-icons/core/assets/bold/google-logo-bold.svg?raw';
+import ic_video from '@phosphor-icons/core/assets/duotone/monitor-play-duotone.svg?raw';
+import ic_captions from '@phosphor-icons/core/assets/duotone/closed-captioning-duotone.svg?raw';
+import ic_mic from '@phosphor-icons/core/assets/duotone/microphone-duotone.svg?raw';
+import ic_translate from '@phosphor-icons/core/assets/duotone/translate-duotone.svg?raw';
+import ic_article from '@phosphor-icons/core/assets/duotone/article-duotone.svg?raw';
+import ic_list from '@phosphor-icons/core/assets/duotone/list-bullets-duotone.svg?raw';
+import ic_subs from '@phosphor-icons/core/assets/duotone/subtitles-duotone.svg?raw';
+import ic_play from '@phosphor-icons/core/assets/duotone/play-circle-duotone.svg?raw';
 
-const RAW: Record<string, string> = { coffee, 'user': ic_user, 'signout': ic_signout, 'bell': ic_bell, 'folder': ic_folder, 'ai': ic_ai, 'google': ic_google,
+const RAW: Record<string, string> = {
+  'video': ic_video, 'captions': ic_captions, 'mic': ic_mic, 'translate': ic_translate, 'article': ic_article, 'list': ic_list, 'subs': ic_subs, 'play': ic_play,
+  coffee, 'user': ic_user, 'signout': ic_signout, 'bell': ic_bell, 'folder': ic_folder, 'ai': ic_ai, 'google': ic_google,
   'search': i0,
   'menu': i1,
   'x': i2,
