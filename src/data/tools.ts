@@ -487,8 +487,13 @@ export const TOOLS: Tool[] = [
   {
     slug: 'gst-calculator', cat: 'calc', kind: 'gst-calc',
     name: 'GST Calculator', hi: 'GST कैलकुलेटर',
-    desc: 'Add or remove GST at 5%, 12%, 18%, 28% (or any rate) with CGST/SGST split.',
-    kw: ['gst', 'tax', 'inclusive', 'exclusive', 'cgst', 'sgst'],
+    desc: 'Add or remove GST at the current 5%, 18% and 40% rates, plus the special rates for gold, diamonds and bricks, with CGST/SGST split.',
+    kw: ['gst', 'tax', 'inclusive', 'exclusive', 'cgst', 'sgst', 'new gst rates', '40%'],
+    faq: [
+      ['What are the GST rates now?', 'Most goods and services are taxed at 5% or 18%. Luxury goods such as large cars, along with aerated drinks, pan masala and tobacco, are at 40%. Many essentials are nil or exempt.'],
+      ['Are the 12% and 28% GST rates gone?', 'For almost everything, yes. Most items moved out of 12% and 28% on 22 September 2025, and 28% ended fully on 1 February 2026 when tobacco and pan masala moved to 40% and biris to 18%. 12% remains for building bricks, fly ash bricks and blocks, and earthen or roofing tiles when input tax credit is claimed. The rate for these without input tax credit is 6%.'],
+      ['Which special rates are still in use?', '3% on gold, silver and jewellery, 1.5% on cut and polished diamonds, and 0.25% on rough diamonds and precious stones. Check the rate for your HSN code on the CBIC website before you bill.'],
+    ],
   },
   {
     slug: 'sip-calculator', cat: 'calc', kind: 'sip',
