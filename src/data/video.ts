@@ -20,8 +20,8 @@ const NO_BUTTON: [string, string] = ['Why is there no Show transcript button?', 
 const PHONE: [string, string] = ['Does it work on a phone?', 'Yes, but copying is easier on a computer. The YouTube app does not let you copy a transcript, so open the video in your browser and choose Desktop site from the browser menu.'];
 const RIGHTS: [string, string] = ['Can I publish the text?', "The words belong to the video's owner. Notes for your own study are normally fine. Ask the owner before you publish their words as your own article."];
 const MODEL: [string, string] = ['Is my recording uploaded anywhere?', 'No. The speech reader is downloaded to your browser and works there, so the recording never leaves your device. That makes it safe for meetings, interviews and private voice notes.'];
-const SPEED: [string, string] = ['How long does it take?', 'It depends on your phone or computer. A newer laptop is usually much faster than a phone. The page shows the time left, and the Fast setting is the quickest. Keep the tab open while it works.'];
-const LANGS: [string, string] = ['Which languages does it understand?', 'You can pick from 25, including Hindi, Marathi, Tamil, Telugu, Bengali, Gujarati and English. English is the most accurate. For Indian languages choose the Best setting and check the names and numbers.'];
+const SPEED: [string, string] = ['How long does it take?', 'It depends on your phone or computer. A newer laptop is usually much faster than a phone. The page shows the time left, and for English the Fast setting is the quickest. Keep the tab open while it works.'];
+const LANGS: [string, string] = ['Which languages does it understand?', 'You can pick from 25, including Hindi, Marathi, Tamil, Telugu, Bengali, Gujarati and English. English is the most accurate. Hindi and Marathi always use the Best setting, which is a 249 MB download the first time. Check names and numbers.'];
 
 export const VIDEO_TOOLS: Tool[] = [
   {
@@ -110,7 +110,7 @@ export const VIDEO_TOOLS: Tool[] = [
     cfg: { source: 'audio', tab: 'transcript' } satisfies TranscriptCfg,
     kw: ['audio to text', 'voice to text', 'transcribe', 'transcription', 'mp3 to text', 'whatsapp audio', 'voice note', 'recording', 'speech to text', 'hindi audio', 'interview', 'meeting'],
     steps: ['Choose the recording, or drop it in the box.', 'Pick the language spoken and the quality.', 'Press Make transcript. The first time, your browser downloads the speech reader.', 'Press any time to hear that part, then copy the text or save it as TXT, SRT or CSV.'],
-    faq: [MODEL, ['Why is there a download the first time?', 'The speech reader itself comes to your browser: 41 MB for Fast, 77 MB for Better or 249 MB for Best. Your browser normally keeps it for next time. On mobile data, choose Fast.'], SPEED, LANGS, ['Can it write Hindi speech in English?', 'Yes. Tick Translate the speech into English before you start. The result is an English translation, not Hindi in English letters.']],
+    faq: [MODEL, ['Why is there a download the first time?', 'The speech reader itself comes to your browser: 41 MB for Fast, 77 MB for Better or 249 MB for Best. Your browser normally keeps it for next time. For English on mobile data, choose Fast.'], SPEED, LANGS, ['Can it write Hindi speech in English?', 'Yes. Tick Translate the speech into English before you start. The result is an English translation, not Hindi in English letters.']],
   },
   {
     slug: 'video-to-text', cat: 'video', kind: 'transcript', popular: true,

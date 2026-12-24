@@ -36,6 +36,7 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
         <div class="field"><label for="sp-model">Quality</label><select id="sp-model"><option value="whisper-tiny">Fast, 41 MB download</option><option value="whisper-base" selected>Better, 77 MB download</option><option value="whisper-small">Best and slowest, 249 MB download</option></select></div>
         <button class="btn" id="sp-go" disabled>Make transcript</button>
       </div>
+      <p class="muted tx-phone hidden" id="sp-hint">Hindi and Marathi need the Best setting. The smaller ones write them in the wrong letters.</p>
       <label class="tx-check"><input type="checkbox" id="sp-en" /> Translate the speech into English</label>
       <div class="tx-prog hidden" id="prog"><div class="tx-bar"><i></i></div><p class="muted" id="prog-t" aria-live="polite"></p><button class="btn ghost sm" id="sp-stop">Stop</button></div>
     </> : <div class="tx-paste">

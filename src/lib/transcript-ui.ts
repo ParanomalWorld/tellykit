@@ -327,6 +327,16 @@ if (source === 'audio' || source === 'video') {
     present(heard);
   };
 
+  // Tested: the two smaller models write Hindi speech in Urdu letters, so Devanagari languages get the big one.
+  const spoken = $in<HTMLSelectElement>('#sp-lang', root), model = $in<HTMLSelectElement>('#sp-model', root);
+  const fit = () => {
+    const nagari = ['hindi', 'marathi'].includes(spoken.value);
+    for (const o of model.options) o.disabled = nagari && o.value !== 'whisper-small';
+    if (nagari) model.value = 'whisper-small';
+    show(q('#sp-hint'), nagari);
+  };
+  spoken.addEventListener('change', fit); fit();
+
   dropzone(q('#drop'), (fs) => { file = fs[0]; go.disabled = !!worker; q('#drop .drop-t').textContent = file.name; fail(''); });
   q('#sp-stop').addEventListener('click', () => { run++; if (heard.length) finish(); else { stop(); busy(false); } });
 
@@ -360,7 +370,7 @@ if (source === 'audio' || source === 'video') {
       } else if (m.type === 'done') finish();
       else { console.error(m.message); if (heard.length) { finish(); toast('It stopped early. This is the part that was finished.', 'err'); } else { stop(); busy(false); fail(navigator.onLine ? 'The speech reader could not finish. Try the Fast setting or a shorter file.' : 'You are offline. The speech reader needs the internet the first time.'); } }
     };
-    const job: Job = { pcm, model: $in<HTMLSelectElement>('#sp-model', root).value, language: $in<HTMLSelectElement>('#sp-lang', root).value, english: $in('#sp-en', root).checked };
+    const job: Job = { pcm, model: model.value, language: spoken.value, english: $in('#sp-en', root).checked };
     worker.postMessage(job, [pcm.buffer]);
   });
 }

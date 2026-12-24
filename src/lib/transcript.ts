@@ -135,8 +135,8 @@ const words = (s: string): string[] => {
 export const wordCount = (segs: Seg[]) => segs.reduce((n, g) => n + words(g.s).length, 0);
 const content = (s: string) => words(s).filter((w) => !STOP.has(w) && !/^\d+$/.test(w) && ([...w].length > 2 || /[^\u0000-\u024f]/.test(w)));
 
-/** Remove sound tags like [Music] and the >> speaker marks. */
-const speech = (s: string) => s.replace(/\[[^\]]{1,30}\]|\((?:music|applause|laughter)\)|>>+|♪+/gi, ' ').replace(/\s+/g, ' ').trim();
+/** Remove sound tags like [Music], the >> speaker marks and names in capitals such as "ANNA LEE:". */
+const speech = (s: string) => s.replace(/(^|[.?!\]-] )\p{Lu}[\p{Lu}.'-]+(?: \p{Lu}[\p{Lu}.'-]*){0,3}: /gu, '$1').replace(/\[[^\]]{1,30}\]|\((?:music|applause|laughter)\)|>>+|♪+/gi, ' ').replace(/\s+/g, ' ').trim();
 
 /** Join caption lines into sentences. Auto captions often have no full stops, so those are grouped by length. */
 export function toUnits(segs: Seg[]): Unit[] {
@@ -226,7 +226,8 @@ export function summarise(segs: Seg[], size: 'short' | 'medium' | 'long' = 'medi
     const n = words(u.s).length;
     s /= Math.sqrt(uniq.size + 4);
     if (n < 7) s *= 0.5;
-    if (n > 45) s *= 45 / n;
+    if (n > 32) s *= 32 / n;
+    if (/--|…/.test(u.s)) s *= 0.6; // broken-off speech reads badly on its own
     if (/\?$/.test(u.s)) s *= 0.6; // answers say more than questions
     return s;
   });
