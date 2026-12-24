@@ -1,14 +1,26 @@
 import { kb } from './common';
 import { esc } from './search';
+import { looksHeic } from './heic';
+import { decode, previewUrl } from './image';
 
 /** Reorderable list of files rendered into a <ul class="list">. */
 export function fileList(ul: HTMLElement, onChange: (files: File[]) => void, thumbs = false) {
   let files: File[] = [];
   const urls = new Map<File, string>();
+  /** Browsers that cannot show HEIC get a small JPG thumbnail once the photo is decoded. */
+  const heicThumb = async (f: File) => {
+    urls.set(f, '');
+    try {
+      const img = await decode(f);
+      urls.set(f, await previewUrl(f, img, 160));
+      if ('close' in img) img.close();
+      if (files.includes(f)) render();
+    } catch { /* the tool reports unreadable files when it runs */ }
+  };
   const render = () => {
     ul.innerHTML = files.map((f, i) => {
       let t = '';
-      if (thumbs) { if (!urls.has(f)) urls.set(f, URL.createObjectURL(f)); t = `<img src="${urls.get(f)}" alt="">`; }
+      if (thumbs) { if (!urls.has(f)) { if (looksHeic(f)) heicThumb(f); else urls.set(f, URL.createObjectURL(f)); } t = `<img${urls.get(f) ? ` src="${urls.get(f)}"` : ''} alt="">`; }
       return `<li>${t}<span class="nm">${i + 1}. ${esc(f.name)} <small class="muted">${kb(f.size)}</small></span>
         <button class="icon-btn" data-a="up" data-i="${i}" aria-label="Move up">↑</button>
         <button class="icon-btn" data-a="down" data-i="${i}" aria-label="Move down">↓</button>

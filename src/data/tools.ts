@@ -40,6 +40,7 @@ export type ImageCfg = {
   showDims?: boolean; showKB?: boolean; showFormat?: boolean;
   outName?: string;
   stamp?: boolean;                 // print name + date strip under the photo
+  fit?: 'cover' | 'contain';       // starting value of the Fit menu
 };
 
 export type Tool = {
@@ -63,6 +64,8 @@ export type Tool = {
   /** Size family, for the "other sizes" switcher. */
   group?: 'kb' | 'kb-up' | 'pdf-kb';
   kbVal?: number;
+  /** 'only': the form takes the photo by camera and has no photo upload. 'also': it wants an upload and a live photo. */
+  live?: 'only' | 'also';
 };
 
 /** Google title: short, starts with the words people type, ends with the brand if it fits. */
@@ -71,19 +74,24 @@ export function seoTitle(t: Tool) {
   return base.length <= 52 ? `${base} | ZutPat` : base;
 }
 
+const kbLabel = (kb: number) => (kb >= 1024 ? `${kb / 1024} MB` : `${kb} KB`);
+export const kbRange = (min: number, max: number) => (max >= 1024 ? `${kbLabel(min)}–${kbLabel(max)}` : `${min}–${max} KB`);
+
 const VERIFY = 'Sizes below match the commonly published requirements. Always cross-check with the latest official notification — every field is editable.';
 
 function exam(
   slug: string, exam: string, what: 'Photo' | 'Signature' | 'Thumb Impression',
   w: number, h: number, minKB: number, maxKB: number, extraKw: string[] = [], popular = false,
+  extra: Partial<Tool> = {},
 ): Tool {
+  const kb = kbRange(minKB, maxKB);
   const hiWhat = what === 'Photo' ? 'फोटो' : what === 'Signature' ? 'हस्ताक्षर' : 'अंगूठा निशान';
   return {
     slug, cat: 'exam', kind: 'image', popular,
     name: `${exam} ${what} Resizer`,
     hi: `${exam} ${hiWhat} साइज`,
-    title: `${exam} ${what} Size – Resize to ${w}×${h} px, ${minKB}–${maxKB} KB`,
-    desc: `Resize your ${what.toLowerCase()} for the ${exam} form to ${w}×${h} px and ${minKB}–${maxKB} KB JPG in one click. Works offline, nothing is uploaded.`,
+    title: `${exam} ${what} Size – Resize to ${w}×${h} px, ${kb}`,
+    desc: `Resize your ${what.toLowerCase()} for the ${exam} form to ${w}×${h} px and ${kb} JPG in one click. Works offline, nothing is uploaded.`,
     cfg: { w, h, minKB, maxKB, format: 'image/jpeg', lockDims: true, showDims: true, showKB: true, outName: `${slug}` } as ImageCfg,
     kw: [exam.toLowerCase(), what.toLowerCase(), `${exam} ${what} size`.toLowerCase(), 'form', 'resize', 'kb', ...extraKw],
     note: VERIFY,
@@ -91,17 +99,16 @@ function exam(
       `Take a clear ${what === 'Photo' ? 'passport-style photo on a light background' : what === 'Signature' ? 'photo of your signature in black ink on white paper' : 'photo of your left thumb impression on white paper'}.`,
       'Drop it in the box above (or tap to choose from your phone gallery).',
       'Use Zoom and Move to frame it. The size in KB is adjusted automatically.',
-      `Download the JPG — it is ${w}×${h} px and between ${minKB}–${maxKB} KB, ready to upload.`,
+      `Download the JPG — it is ${w}×${h} px and ${kb}, ready to upload.`,
     ],
     faq: [
-      [`What is the ${exam} ${what.toLowerCase()} size?`, `Commonly ${w}×${h} pixels, JPG/JPEG, between ${minKB} KB and ${maxKB} KB. Check your exam's latest notification; you can edit every value in this tool.`],
+      [`What is the ${exam} ${what.toLowerCase()} size?`, `Commonly ${w}×${h} pixels, JPG/JPEG, ${kb}. Check your exam's latest notification; you can edit every value in this tool.`],
       ['Is my photo uploaded to any server?', 'No. Everything runs inside your browser. Your photo never leaves your phone or computer.'],
       [`The portal says my file is too small. What do I do?`, `ZutPat guarantees the file is at least ${minKB} KB by adding invisible padding to the JPG — the picture is unchanged and portals accept it.`],
     ],
+    ...extra,
   };
 }
-
-const kbLabel = (kb: number) => (kb >= 1024 ? `${kb / 1024} MB` : `${kb} KB`);
 
 function kbPage(kb: number, popular = false): Tool {
   return {
@@ -168,25 +175,117 @@ function pdfKb(label: string, kb: number, popular = false): Tool {
 
 export const TOOLS: Tool[] = [
   // ---------- Exam / Government form photos ----------
-  exam('ssc-photo-resizer', 'SSC', 'Photo', 276, 354, 20, 50, ['cgl', 'chsl', 'mts', 'gd'], true),
-  exam('ssc-signature-resizer', 'SSC', 'Signature', 315, 157, 10, 20, ['cgl', 'chsl', 'mts', 'gd'], true),
-  exam('ibps-photo-resizer', 'IBPS', 'Photo', 200, 230, 20, 50, ['po', 'clerk', 'rrb', 'bank'], true),
+  // Sizes checked on 24 December 2026. The comment above each exam names the official document.
+  // Where that document gives cm and not pixels, the pixels here are the cm size at 200 DPI.
+
+  // SSC: CGL 2026 notice, paras 9.4 to 9.6. ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf
+  exam('ssc-photo-resizer', 'SSC', 'Photo', 276, 354, 20, 50, ['cgl', 'chsl', 'mts', 'gd'], true, {
+    live: 'only',
+    title: 'SSC Photo Size 2026 – Live Photo Rule & Photo Resizer',
+    desc: 'SSC CGL 2026 takes your photo live with the camera, so there is no photo file to upload. Read the rule, or make a 276×354 px, 20–50 KB JPG if another form asks for one.',
+    note: 'The SSC CGL 2026 notice says you do not need a ready photo. The form takes it live with your camera, and you must not photograph an old photo. You still upload a signature. Use this tool only if your notice asks for a photo file.',
+    steps: [
+      'For SSC CGL 2026, do not make a photo file. Sit in good light with a plain background and keep the camera at eye level.',
+      'Look straight ahead with your whole face inside the area shown. Do not wear a cap, mask or glasses.',
+      'Make your signature file with the SSC Signature Resizer.',
+      'If a different notice does ask for a photo file, choose your photo above and download the JPG.',
+    ],
+    faq: [
+      ['What is the SSC photo size?', 'The SSC CGL 2026 form has no photo upload. It takes a live photo with your camera. The 276×354 px, 20–50 KB setting here is an older common size, for notices that still ask for a file.'],
+      ['Can I take a live photo of my printed photo?', 'No. The SSC CGL 2026 notice says you must not capture a photo of an existing photograph.'],
+      ['Is my photo uploaded to any server?', 'No. Everything runs inside your browser. Your photo never leaves your phone or computer.'],
+    ],
+  }),
+  exam('ssc-signature-resizer', 'SSC', 'Signature', 472, 157, 10, 20, ['cgl', 'chsl', 'mts', 'gd'], true, {
+    note: 'The SSC CGL 2026 notice asks for a JPG of 10–20 KB, about 6.0 cm wide and 2.0 cm high (472×157 px at 200 DPI). Blurred or very small signatures are rejected. Check the notice for your own exam.',
+  }),
+
+  // IBPS: CRP PO/MT XVI notification, Annexure III. ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf
+  exam('ibps-photo-resizer', 'IBPS', 'Photo', 200, 230, 20, 50, ['po', 'clerk', 'rrb', 'bank'], true, {
+    live: 'also', note: 'These match the IBPS PO/MT 2026 notice. The form also takes a live photo with your webcam or phone, besides this file. Check the notice for your own exam.',
+  }),
   exam('ibps-signature-resizer', 'IBPS', 'Signature', 140, 60, 10, 20, ['po', 'clerk', 'bank']),
   exam('ibps-thumb-resizer', 'IBPS', 'Thumb Impression', 240, 240, 20, 50, ['left thumb', 'bank']),
-  exam('sbi-photo-resizer', 'SBI', 'Photo', 200, 230, 20, 50, ['po', 'clerk', 'bank']),
+
+  // SBI: Junior Associates 2026 advertisement CRPD/CR/2026-27/17. sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf
+  exam('sbi-photo-resizer', 'SBI', 'Photo', 200, 230, 20, 50, ['po', 'clerk', 'bank'], false, {
+    live: 'also', note: 'These match the SBI Junior Associate 2026 advertisement. The form also takes a live photo with your webcam or phone, besides this file. Check the notice for your own exam.',
+  }),
   exam('sbi-signature-resizer', 'SBI', 'Signature', 140, 60, 10, 20, ['po', 'clerk', 'bank']),
-  exam('upsc-photo-resizer', 'UPSC', 'Photo', 500, 500, 20, 300, ['ias', 'cse', 'nda', 'cds']),
-  exam('upsc-signature-resizer', 'UPSC', 'Signature', 500, 500, 20, 300, ['ias', 'cse', 'nda', 'cds']),
-  exam('neet-photo-resizer', 'NEET', 'Photo', 350, 450, 10, 200, ['nta', 'medical', 'jee', 'cuet'], true),
-  exam('neet-signature-resizer', 'NEET', 'Signature', 350, 150, 4, 30, ['nta', 'jee', 'cuet']),
-  exam('rrb-photo-resizer', 'Railway RRB', 'Photo', 240, 320, 30, 70, ['ntpc', 'group d', 'alp', 'railway']),
-  exam('rrb-signature-resizer', 'Railway RRB', 'Signature', 140, 60, 30, 70, ['ntpc', 'group d', 'railway']),
-  exam('pan-card-photo-resizer', 'PAN Card', 'Photo', 197, 276, 5, 50, ['nsdl', 'utiitsl', '3.5x2.5', '200 dpi'], true),
-  exam('pan-card-signature-resizer', 'PAN Card', 'Signature', 354, 157, 5, 50, ['nsdl', 'utiitsl', '200 dpi']),
+
+  // UPSC: photo and signature instructions. upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf
+  exam('upsc-photo-resizer', 'UPSC', 'Photo', 500, 500, 20, 200, ['ias', 'cse', 'nda', 'cds'], false, {
+    live: 'also', note: 'UPSC asks for a JPG of 20–200 KB with a plain white background and your face filling at least 75% of it. It gives no pixel size for the photo; 500×500 is our choice. The form also takes a live photo, which must match this one.',
+  }),
+  exam('upsc-signature-resizer', 'UPSC', 'Signature', 500, 500, 20, 100, ['ias', 'cse', 'nda', 'cds', 'triple signature', 'three signatures'], false, {
+    cfg: { w: 500, h: 500, minKB: 20, maxKB: 100, format: 'image/jpeg', lockDims: true, showDims: true, showKB: true, fit: 'contain', outName: 'upsc-signature-resizer' } as ImageCfg,
+    note: 'UPSC wants three signatures in one image: sign three times, one below the other, in black ink on plain white paper. The file must be a JPG of 20–100 KB and 350–500 pixels.',
+    steps: [
+      'On plain white paper, sign three times in black ink, one below the other, with a clear gap between them.',
+      'Take one photo of all three signatures from straight above, in good light, and choose it here.',
+      'Check that all three signatures are fully visible in the preview.',
+      'Download the JPG. It is 500×500 px and 20–100 KB, ready to upload.',
+    ],
+    faq: [
+      ['What is the UPSC signature size?', 'JPG, 20 KB to 100 KB, 350 to 500 pixels, with three signatures one below the other in a single image. This tool makes 500×500 px.'],
+      ['Can I upload just one signature?', 'No. UPSC asks for exactly three signatures in the same image, and rejects files that do not follow its instructions.'],
+      ['Is my signature uploaded to any server?', 'No. Everything runs inside your browser. Your file never leaves your phone or computer.'],
+    ],
+  }),
+
+  // NEET: NEET (UG) 2026 bulletin, page 16. cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/20260208939209382.pdf
+  // JEE Main 2027 has the same limits. CUET (UG) 2026 allows a signature of 10–50 KB.
+  exam('neet-photo-resizer', 'NEET', 'Photo', 350, 450, 10, 200, ['nta', 'medical', 'jee', 'cuet'], true, {
+    live: 'also', note: 'NTA asks for a JPG of 10–200 KB with your face filling 80% of it. It gives no pixel size; 350×450 is our choice. The form also takes a live photo with your camera. Check the bulletin for your own exam.',
+  }),
+  exam('neet-signature-resizer', 'NEET', 'Signature', 350, 150, 10, 100, ['nta', 'jee', 'cuet'], false, {
+    note: 'The NEET 2026 and JEE Main 2027 bulletins ask for a JPG of 10–100 KB. For CUET (UG) 2026 the limit is 10–50 KB, so set Max KB to 50. NTA gives no pixel size; 350×150 is our choice.',
+  }),
+
+  // RRB: CEN 06/2026 (NTPC) paras 14.4 and 14.5.1, CEN 08/2026 (Station Master) paras 16.5 and 16.6. Published on rrb.indianrailways.gov.in
+  exam('rrb-photo-resizer', 'Railway RRB', 'Photo', 240, 320, 30, 70, ['ntpc', 'group d', 'alp', 'railway'], false, {
+    live: 'only',
+    title: 'RRB Photo Size 2026 – Live Photo Rule & Photo Resizer',
+    desc: 'RRB 2026 forms take your photo live with the camera, so there is no photo file to upload. Read the rule, or make a 240×320 px, 30–70 KB JPG if another form asks for one.',
+    note: 'The RRB NTPC (CEN 06/2026) and Station Master (CEN 08/2026) notices take your photo live with a webcam or phone camera. You still upload a signature. Use this tool only if your notice asks for a photo file.',
+    steps: [
+      'For these RRB forms, do not make a photo file. Stand against a pure plain white background in good light.',
+      'Face the camera with your eyes fully open. Do not wear a cap, mask or glasses.',
+      'Make your signature file with the Railway RRB Signature Resizer.',
+      'If a different notice does ask for a photo file, choose your photo above and download the JPG.',
+    ],
+    faq: [
+      ['What is the RRB photo size?', 'The 2026 RRB NTPC and Station Master forms have no photo upload. They take a live photo with your camera. The 240×320 px, 30–70 KB setting here is an older common size, for notices that still ask for a file.'],
+      ['Is my photo uploaded to any server?', 'No. Everything runs inside your browser. Your photo never leaves your phone or computer.'],
+    ],
+  }),
+  exam('rrb-signature-resizer', 'Railway RRB', 'Signature', 140, 60, 30, 49, ['ntpc', 'group d', 'railway'], false, {
+    note: 'The 2026 RRB notices ask for a JPG of 30–49 KB, at least 140×60 px, in black ink on white paper. Sign in running handwriting, not capital or separate letters.',
+  }),
+
+  // PAN: Protean (formerly NSDL) scanned image table. tin.tin.proteantech.in/pan/InstructionDSC.html
+  // Another Protean page says up to 50 KB for both. The smaller limits pass either rule. UTIITSL limits were not found.
+  exam('pan-card-photo-resizer', 'PAN Card', 'Photo', 197, 276, 5, 20, ['nsdl', 'utiitsl', '3.5x2.5', '200 dpi'], true, {
+    note: 'Protean (NSDL) lists a colour JPG of 3.5×2.5 cm at 200 DPI, up to 20 KB. Another Protean page allows 50 KB, so we keep to the smaller limit. We could not confirm the UTIITSL limits, so check its form if you apply there.',
+  }),
+  exam('pan-card-signature-resizer', 'PAN Card', 'Signature', 354, 157, 5, 10, ['nsdl', 'utiitsl', '200 dpi'], false, {
+    note: 'Protean (NSDL) lists a colour JPG of 2×4.5 cm at 200 DPI, up to 10 KB. Another Protean page allows 50 KB, so we keep to the smaller limit. We could not confirm the UTIITSL limits, so check its form if you apply there.',
+  }),
+
+  // MPSC: application instructions. mpsconline.gov.in/downloads/Instructions-for-Filling-the-Application-Form.pdf
   exam('mpsc-photo-resizer', 'MPSC', 'Photo', 276, 354, 5, 50, ['maharashtra', 'police bharti', 'talathi']),
-  exam('mpsc-signature-resizer', 'MPSC', 'Signature', 315, 157, 5, 50, ['maharashtra', 'police bharti', 'talathi']),
-  { ...exam('mht-cet-photo-resizer', 'MHT-CET', 'Photo', 350, 450, 15, 50, ['mht cet', 'cet', 'mhcet', 'maharashtra', 'pcm', 'pcb'], true), note: 'These values fit the sizes published for the MHT-CET 2026 form. Check the 2027 brochure from the CET Cell when it is out. Every field is editable.' },
-  { ...exam('mht-cet-signature-resizer', 'MHT-CET', 'Signature', 280, 120, 5, 20, ['mht cet', 'cet', 'mhcet', 'maharashtra', 'pcm', 'pcb']), note: 'These values fit the sizes published for the MHT-CET 2026 form. Check the 2027 brochure from the CET Cell when it is out. Every field is editable.' },
+  exam('mpsc-signature-resizer', 'MPSC', 'Signature', 276, 118, 5, 50, ['maharashtra', 'police bharti', 'talathi'], false, {
+    note: 'MPSC asks for a JPG up to 50 KB, 3.5 cm wide and 1.5 cm high (276×118 px at 200 DPI). Police Bharti and Talathi forms can differ, so check that notice.',
+  }),
+
+  // MHT-CET: 2026 brochure (updated 10 Feb 2026), page 8. cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-10.02.2026.pdf
+  // The brochure has no signature rule, so the signature values are not confirmed.
+  exam('mht-cet-photo-resizer', 'MHT-CET', 'Photo', 600, 600, 100, 5120, ['mht cet', 'cet', 'mhcet', 'maharashtra', 'pcm', 'pcb'], true, {
+    note: 'The MHT-CET 2026 brochure asks for a 2×2 inch colour photo (600×600 px at 300 DPI) of 100 KB to 5 MB, on a plain light background. Check the 2027 brochure when the CET Cell releases it.',
+  }),
+  exam('mht-cet-signature-resizer', 'MHT-CET', 'Signature', 280, 120, 5, 20, ['mht cet', 'cet', 'mhcet', 'maharashtra', 'pcm', 'pcb'], false, {
+    note: 'The MHT-CET 2026 brochure gives no signature size. These values come from other published guides and are not confirmed, so follow the limits shown on the form. Every field is editable.',
+  }),
   {
     slug: 'photo-rejection-checker', cat: 'exam', kind: 'rejection-checker', popular: true,
     name: 'Photo Rejection Checker', hi: 'फोटो रिजेक्ट क्यों हो रही है',
@@ -222,9 +321,9 @@ export const TOOLS: Tool[] = [
   {
     slug: 'name-and-date-on-photo', cat: 'exam', kind: 'image', popular: true,
     name: 'Name & Date on Photo', hi: 'फोटो पर नाम और तारीख',
-    desc: 'Add your name and the date the photo was taken below your passport photo, as UPSC, NDA, CDS and many state forms ask, then fit it to the KB limit.',
-    cfg: { w: 350, h: 450, minKB: 20, maxKB: 300, format: 'image/jpeg', showDims: true, showKB: true, stamp: true, outName: 'photo-name-date' },
-    kw: ['name and date on photo', 'date on photo', 'upsc photo', 'nda', 'cds', 'name below photo', 'photo with name'],
+    desc: 'Add your name and the date the photo was taken below your passport photo, if your form asks for it, then fit it to the KB limit.',
+    cfg: { w: 350, h: 450, minKB: 20, maxKB: 200, format: 'image/jpeg', showDims: true, showKB: true, stamp: true, outName: 'photo-name-date' },
+    kw: ['name and date on photo', 'date on photo', 'name below photo', 'photo with name'],
     note: 'Check your notification for whether it wants the name and date on the photo, and which size. Every value can be edited.',
     steps: ['Choose a recent photo with a plain light background.', 'Type your name exactly as in the form and the date the photo was taken.', 'Adjust Zoom and Move so your face is centred above the strip.', 'Download the JPG and upload it.'],
   },
@@ -280,9 +379,9 @@ export const TOOLS: Tool[] = [
   {
     slug: 'image-converter', cat: 'image', kind: 'image',
     name: 'Image Converter (JPG / PNG / WebP)', hi: 'फोटो फॉर्मेट बदलें',
-    desc: 'Convert PNG to JPG, JPG to PNG, WebP to JPG and more. Transparent areas become white for JPG.',
+    desc: 'Convert iPhone HEIC to JPG, PNG to JPG, JPG to PNG, WebP to JPG and more. Transparent areas become white for JPG.',
     cfg: { format: 'image/png', showFormat: true, outName: 'converted' },
-    kw: ['convert', 'png to jpg', 'jpg to png', 'webp to jpg', 'format'],
+    kw: ['convert', 'png to jpg', 'jpg to png', 'webp to jpg', 'heic to jpg', 'iphone photo', 'format'],
   },
 
   // ---------- PDF ----------
@@ -397,8 +496,13 @@ export const TOOLS: Tool[] = [
   {
     slug: 'gst-calculator', cat: 'calc', kind: 'gst-calc',
     name: 'GST Calculator', hi: 'GST कैलकुलेटर',
-    desc: 'Add or remove GST at 5%, 12%, 18%, 28% (or any rate) with CGST/SGST split.',
-    kw: ['gst', 'tax', 'inclusive', 'exclusive', 'cgst', 'sgst'],
+    desc: 'Add or remove GST at the current 5%, 18% and 40% rates, plus the special rates for gold, diamonds and bricks, with CGST/SGST split.',
+    kw: ['gst', 'tax', 'inclusive', 'exclusive', 'cgst', 'sgst', 'new gst rates', '40%'],
+    faq: [
+      ['What are the GST rates now?', 'Most goods and services are taxed at 5% or 18%. Luxury goods such as large cars, along with aerated drinks, pan masala and tobacco, are at 40%. Many essentials are nil or exempt.'],
+      ['Are the 12% and 28% GST rates gone?', 'For almost everything, yes. Most items moved out of 12% and 28% on 22 September 2025, and 28% ended fully on 1 February 2026 when tobacco and pan masala moved to 40% and biris to 18%. 12% remains for building bricks, fly ash bricks and blocks, and earthen or roofing tiles when input tax credit is claimed. The rate for these without input tax credit is 6%.'],
+      ['Which special rates are still in use?', '3% on gold, silver and jewellery, 1.5% on cut and polished diamonds, and 0.25% on rough diamonds and precious stones. Check the rate for your HSN code on the CBIC website before you bill.'],
+    ],
   },
   {
     slug: 'sip-calculator', cat: 'calc', kind: 'sip',

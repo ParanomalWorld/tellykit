@@ -3,7 +3,7 @@ import Dropzone from '../Dropzone.astro';
 import Icon from '../Icon.astro';
 ---
 <div class="panel" id="ip">
-  <Dropzone accept="image/*" multiple title="Drop photos of your documents" sub="Select many at once · reorder them below" kind="JPG, PNG or WebP images" />
+  <Dropzone accept="image/*" multiple title="Drop photos of your documents" sub="JPG, PNG, WebP or iPhone HEIC · select many at once · reorder them below" kind="JPG, PNG, WebP or HEIC images" />
   <ul class="list" id="list"></ul>
   <div class="row">
     <div class="field"><label for="sz">Page size</label><select id="sz"><option value="a4">A4 (recommended)</option><option value="fit">Same as photo</option></select></div>
@@ -25,7 +25,7 @@ import Icon from '../Icon.astro';
   const msg = root.querySelector('#msg')!;
   const val = (s: string) => (root.querySelector(s) as HTMLSelectElement).value;
   const list = fileList(root.querySelector('#list')!, (fs) => (go.disabled = !fs.length), true);
-  dropzone(root.querySelector('#drop')!, (fs) => list.add(fs.filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name))));
+  dropzone(root.querySelector('#drop')!, (fs) => list.add(fs.filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|hei[cf])$/i.test(f.name))));
   go.addEventListener('click', async () => {
     go.disabled = true; msg.className = 'muted';
     try {

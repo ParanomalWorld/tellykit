@@ -1,17 +1,18 @@
 ---
 // Photo + signature + thumb for one exam, resized together and downloaded as a ZIP.
-import { TOOLS } from '../../data/tools';
-type Item = { kind: string; w: number; h: number; min: number; max: number };
+import { TOOLS, kbRange } from '../../data/tools';
+type Item = { kind: string; w: number; h: number; min: number; max: number; range: string };
+const liveOnly = new Set(TOOLS.filter((t) => t.live === 'only').map((t) => t.name.replace(/ Photo Resizer$/, '')));
 const map = new Map<string, Item[]>();
 for (const t of TOOLS) {
-  if (t.cat !== 'exam' || t.kind !== 'image' || !t.cfg?.w || t.slug === 'form-photo-resizer') continue;
+  if (t.cat !== 'exam' || t.kind !== 'image' || !t.cfg?.w || t.slug === 'form-photo-resizer' || t.live === 'only') continue;
   const m = t.name.match(/^(.*) (Photo|Signature|Thumb Impression) Resizer$/);
   if (!m) continue;
   const list = map.get(m[1]) || [];
-  list.push({ kind: m[2], w: t.cfg.w, h: t.cfg.h, min: t.cfg.minKB, max: t.cfg.maxKB });
+  list.push({ kind: m[2], w: t.cfg.w, h: t.cfg.h, min: t.cfg.minKB, max: t.cfg.maxKB, range: kbRange(t.cfg.minKB, t.cfg.maxKB) });
   map.set(m[1], list);
 }
-const exams = [...map.entries()].map(([name, items]) => ({ name, items }));
+const exams = [...map.entries()].map(([name, items]) => ({ name, items, live: liveOnly.has(name) }));
 ---
 <div class="panel" id="kit" data-exams={JSON.stringify(exams)}>
   <div class="field"><label for="kit-e">Which exam?</label>
@@ -24,6 +25,7 @@ const exams = [...map.entries()].map(([name, items]) => ({ name, items }));
 <script>
   import { download } from '../../lib/common';
   import { decode, frame, encodeToRange } from '../../lib/image';
+  import { allowHeic } from '../../lib/heic';
   import { toast } from '../../lib/toast';
   import { zipSync } from 'fflate';
   const root = document.getElementById('kit')!;
@@ -36,14 +38,15 @@ const exams = [...map.entries()].map(([name, items]) => ({ name, items }));
   const draw = () => {
     clear();
     ins.innerHTML = exams[+sel.value].items.map((it: any, i: number) =>
-      `<div class="field"><label for="kit-f${i}">${it.kind} <span class="muted">(${it.w} × ${it.h} px, ${it.min}–${it.max} KB)</span></label><input id="kit-f${i}" type="file" accept="image/*" data-i="${i}" /></div>`).join('');
+      `<div class="field"><label for="kit-f${i}">${it.kind} <span class="muted">(${it.w} × ${it.h} px, ${it.range})</span></label><input id="kit-f${i}" type="file" accept="image/*" data-i="${i}" /></div>`).join('') + (exams[+sel.value].live ? '<p class="muted" style="margin:0">No photo file needed: the 2026 forms take your photo live with the camera.</p>' : '');
+    ins.querySelectorAll('input').forEach(allowHeic);
   };
   sel.addEventListener('change', draw);
   ins.addEventListener('change', clear);
   root.querySelector('#kit-go')!.addEventListener('click', async () => {
     const ex = exams[+sel.value];
     const picked = [...ins.querySelectorAll('input')].map((inp) => ({ it: ex.items[+(inp as HTMLInputElement).dataset.i!], f: (inp as HTMLInputElement).files?.[0] })).filter((x) => x.f);
-    if (!picked.length) { toast('Choose at least your photo first.', 'err'); return; }
+    if (!picked.length) { toast('Choose at least one file first.', 'err'); return; }
     clear();
     out.innerHTML = '<p class="muted">Making your files…</p>';
     const files: Record<string, Uint8Array> = {};
@@ -59,7 +62,7 @@ const exams = [...map.entries()].map(([name, items]) => ({ name, items }));
         const kb = res.blob.size / 1024, ok = kb >= it.min && kb <= it.max;
         cards += `<figure style="margin:0;text-align:center"><img src="${u}" alt="${it.kind} preview" style="max-width:170px;max-height:190px;border:1px solid var(--rule);border-radius:8px;background:#fff" /><figcaption>${ok ? '✅' : '⚠️'} <b>${it.kind}</b><br><small class="muted">${res.w} × ${res.h} px, ${kb.toFixed(1)} KB</small></figcaption></figure>`;
       } catch (e: any) {
-        cards += `<p>❌ <b>${it.kind}:</b> could not read this file. Use a JPG or PNG.</p>`;
+        cards += `<p>❌ <b>${it.kind}:</b> ${e.message}</p>`;
       }
     }
     const n = Object.keys(files).length;
