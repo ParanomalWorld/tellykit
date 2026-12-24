@@ -32,7 +32,7 @@ const fmt = cfg.format || 'image/jpeg';
     </div>}
     <div class="row" id="framing" style="margin-top:12px">
       <div class="field"><label for="fit">Fit</label>
-        <select id="fit"><option value="cover">Fill frame (crop)</option><option value="contain">Show whole photo (white border)</option></select>
+        <select id="fit"><option value="cover">Fill frame (crop)</option><option value="contain" selected={cfg.fit === 'contain'}>Show whole photo (white border)</option></select>
       </div>
       <div class="field crop"><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="3" step="0.01" value="1" /></div>
       <div class="field crop"><label for="px">Move ↔</label><input id="px" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
