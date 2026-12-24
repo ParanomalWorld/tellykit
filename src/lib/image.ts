@@ -1,12 +1,11 @@
 // Image engine: decode → frame (zoom/pan/fit) → encode to a target KB range.
 
+import { decodeHeic, isHeic } from './heic';
+
 export type Fit = 'cover' | 'contain';
 export type Mime = 'image/jpeg' | 'image/png' | 'image/webp';
 
 export async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
-  if (/heic|heif/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
-    throw new Error('iPhone HEIC photos can\'t be opened in this browser. On iPhone: Settings → Camera → Formats → "Most Compatible", or share the photo as JPG first.');
-  }
   try {
     return await createImageBitmap(file, { imageOrientation: 'from-image' } as any);
   } catch {
@@ -18,7 +17,8 @@ export async function decode(file: File): Promise<ImageBitmap | HTMLImageElement
       await img.decode();
       return img;
     } catch {
-      throw new Error('This file is not an image we can read. Use JPG, PNG or WebP.');
+      if (await isHeic(file)) return await decodeHeic(file);
+      throw new Error('This file is not an image we can read. Use JPG, PNG, WebP or HEIC.');
     } finally {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -27,6 +27,14 @@ export async function decode(file: File): Promise<ImageBitmap | HTMLImageElement
 
 export const dims = (img: ImageBitmap | HTMLImageElement) =>
   'naturalWidth' in img ? { w: img.naturalWidth, h: img.naturalHeight } : { w: img.width, h: img.height };
+
+/** URL to show `file` in an <img>. Most browsers cannot display HEIC, so those get a small JPG copy of the decoded photo. */
+export async function previewUrl(file: File, img: ImageBitmap | HTMLImageElement, max = 1200): Promise<string> {
+  if (!(await isHeic(file))) return URL.createObjectURL(file);
+  const { w, h } = dims(img);
+  const s = Math.min(1, max / Math.max(w, h));
+  return URL.createObjectURL(await toBlob(frame(img, w * s, h * s), 'image/jpeg', 0.85));
+}
 
 /**
  * Draw `img` onto a w×h canvas.
