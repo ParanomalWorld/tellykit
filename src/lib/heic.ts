@@ -1,6 +1,7 @@
 // iPhone HEIC photos. Safari opens them itself; other browsers get a converter (libheif, WebAssembly) that runs
 // in a worker on this device. The converter is about 500 KB, so it is only downloaded when a HEIC photo needs it.
 import { toast } from './toast';
+import { say } from './say';
 
 const NAME = /\.hei[cf]$/i;
 const BRANDS = /hei[cxms]|hev[cxms]/;
@@ -47,13 +48,13 @@ function start(): Worker {
     // Large photos leave the converter holding a lot of memory, so let it go once it is not needed.
     if (!jobs.size) idle = setTimeout(() => stop(), 20000);
   };
-  w.onerror = () => stop('The iPhone photo converter could not load. Check your internet connection and try again.');
+  w.onerror = () => stop(say('The iPhone photo converter could not load. Check your internet connection and try again.'));
   return w;
 }
 
 export function decodeHeic(file: Blob): Promise<ImageBitmap> {
   clearTimeout(idle);
-  if (!worker) { worker = start(); toast('Opening iPhone photo…', 'info'); }
+  if (!worker) { worker = start(); toast(say('Opening iPhone photo…'), 'info'); }
   return new Promise((ok, fail) => {
     const id = nextId++;
     jobs.set(id, { ok, fail });

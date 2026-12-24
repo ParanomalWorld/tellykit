@@ -1,6 +1,7 @@
 // Image engine: decode → frame (zoom/pan/fit) → encode to a target KB range.
 
 import { decodeHeic, isHeic } from './heic';
+import { say } from './say';
 
 export type Fit = 'cover' | 'contain';
 export type Mime = 'image/jpeg' | 'image/png' | 'image/webp';
@@ -18,7 +19,7 @@ export async function decode(file: File): Promise<ImageBitmap | HTMLImageElement
       return img;
     } catch {
       if (await isHeic(file)) return await decodeHeic(file);
-      throw new Error('This file is not an image we can read. Use JPG, PNG, WebP or HEIC.');
+      throw new Error(say('This file is not an image we can read. Use JPG, PNG, WebP or HEIC.'));
     } finally {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -104,7 +105,7 @@ export async function encodeToRange(
       canvas = render(scale);
       blob = await toBlob(canvas, type);
     }
-    const warn = blob.size > max ? 'PNG cannot reach this size at these dimensions — switch format to JPG.' : undefined;
+    const warn = blob.size > max ? say('PNG cannot reach this size at these dimensions — switch format to JPG.') : undefined;
     return finishMin({ blob, w: canvas.width, h: canvas.height, warn }, type, min);
   }
 
@@ -122,19 +123,19 @@ export async function encodeToRange(
     if (best) return finishMin({ blob: best, w: canvas.width, h: canvas.height, quality: bestQ }, type, min);
     if (lockDims) {
       const b = await toBlob(canvas, type, 0.05);
-      return { blob: b, w: canvas.width, h: canvas.height, quality: 0.05, warn: 'Could not get under the max KB at this exact pixel size. Try a simpler background or a smaller size.' };
+      return { blob: b, w: canvas.width, h: canvas.height, quality: 0.05, warn: say('Could not get under the max KB at this exact pixel size. Try a simpler background or a smaller size.') };
     }
     const smallest = await toBlob(canvas, type, 0.4);
     scale *= Math.min(0.9, Math.sqrt(max / smallest.size) * 0.9);
     canvas = render(scale);
   }
   const b = await toBlob(canvas, type, 0.5);
-  return { blob: b, w: canvas.width, h: canvas.height, warn: 'Image is very large; result may exceed the limit.' };
+  return { blob: b, w: canvas.width, h: canvas.height, warn: say('Image is very large; result may exceed the limit.') };
 }
 
 async function finishMin(r: EncodeResult, type: Mime, min: number): Promise<EncodeResult> {
   if (r.blob.size >= min) return r;
-  if (type !== 'image/jpeg') return { ...r, warn: `File is ${(r.blob.size / 1024).toFixed(1)} KB, below the minimum. Use JPG format to auto-fix.` };
+  if (type !== 'image/jpeg') return { ...r, warn: say('File is {n} KB, below the minimum. Use JPG format to auto-fix.', { n: (r.blob.size / 1024).toFixed(1) }) };
   const target = Math.ceil(min + 512); // small safety margin over the minimum
   return { ...r, blob: await padJpeg(r.blob, target), padded: true };
 }

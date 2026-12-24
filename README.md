@@ -44,6 +44,12 @@ A page shows the one thing its visitor came for. Before adding to the home page,
 - A tool page shows its tool. Help, questions and related tools stay closed until opened, and offers after a download go under the result, never over it.
 - New tools are found through search and the All tools page, not through a new home page section.
 
+### Languages
+
+- `src/data/world-tools.ts` and `src/data/world.ts` hold the Spanish, Portuguese and Indonesian pages, `hi.ts` and `mr.ts` the Hindi and Marathi ones. Adding an entry makes the page, its hreflang links, its sitemap URL and its line on `/es/`, `/pt/` and so on.
+- `src/data/words.ts` holds the words inside the photo and PDF tools. The key is the English text. In a component use `T('Download')`, in a script `say('Download')`. A missing word shows in English.
+- `isGlobal` in `src/data/langs.ts` decides whether an English page is marked for everyone (`en`) or for India (`en-IN`).
+
 ### Add a new exam preset (2 minutes)
 
 In `src/data/tools.ts`:

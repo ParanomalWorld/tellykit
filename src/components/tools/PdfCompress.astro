@@ -1,19 +1,22 @@
 ---
 import Dropzone from '../Dropzone.astro';
 import Icon from '../Icon.astro';
-const { cfg = {} } = Astro.props;
+import { words } from '../../data/words';
+const { cfg = {}, lang } = Astro.props;
+const T = words(lang);
 ---
 <div class="panel" id="pc" data-target={cfg.targetKB || 500}>
-  <Dropzone accept="application/pdf,.pdf" title="Drop the PDF to compress" sub="Works best for scans, marksheets and certificates" kind="a PDF file" />
+  <Dropzone lang={lang} accept="application/pdf,.pdf" title="Drop the PDF to compress" sub="Works best for scans, marksheets and certificates" kind="a PDF file" />
   <div class="row" style="margin-top:14px">
-    <div class="field"><label for="t">Target size (KB)</label><input id="t" type="number" min="10" inputmode="numeric" value={cfg.targetKB || 500} /></div>
-    <button class="btn" id="go" disabled>Compress</button>
+    <div class="field"><label for="t">{T('Target size (KB)')}</label><input id="t" type="number" min="10" inputmode="numeric" value={cfg.targetKB || 500} /></div>
+    <button class="btn" id="go" disabled>{T('Compress')}</button>
   </div>
-  <p id="msg" class="muted">Pages are re-drawn as images to hit your size, so text in the result is not selectable.</p>
-  <div class="hidden" id="done"><div class="row"><button class="btn" id="dl"><Icon name="download" size={18} /> Download</button></div><div id="chain"></div></div>
+  <p id="msg" class="muted">{T('Pages are re-drawn as images to hit your size, so text in the result is not selectable.')}</p>
+  <div class="hidden" id="done"><div class="row"><button class="btn" id="dl"><Icon name="download" size={18} /> {T('Download')}</button></div><div id="chain"></div></div>
 </div>
 <script>
   import { dropzone, download, kb, baseName } from '../../lib/common';
+  import { say } from '../../lib/say';
   import { compress } from '../../lib/pdf';
   import { chainBar } from '../../lib/chain';
   const root = document.getElementById('pc')!;
@@ -23,23 +26,23 @@ const { cfg = {} } = Astro.props;
   dropzone(root.querySelector('#drop')!, (fs) => {
     file = fs[0]; go.disabled = false;
     root.querySelector('#drop .drop-t')!.textContent = `${file.name} · ${kb(file.size)}`;
-    msg.className = 'muted'; msg.textContent = 'Ready. Press Compress.';
+    msg.className = 'muted'; msg.textContent = say('Ready. Press Compress.');
     root.querySelector('#done')!.classList.add('hidden');
   });
   go.addEventListener('click', async () => {
     if (!file) return;
     const t = +(root.querySelector('#t') as HTMLInputElement).value;
-    if (file.size <= t * 1024) { msg.className = 'muted'; msg.textContent = `Your PDF is already ${kb(file.size)} — under ${t} KB. No need to compress.`; return; }
+    if (file.size <= t * 1024) { msg.className = 'muted'; msg.textContent = say('Your PDF is already {size} — under {n} KB. No need to compress.', { size: kb(file.size), n: t }); return; }
     go.disabled = true; msg.className = 'muted';
     try {
       const r = await compress(file, t, (m) => (msg.textContent = m));
       out = r.blob;
-      if (out.size >= file.size) { msg.className = 'err'; msg.textContent = `Could not make it smaller than the original (${kb(file.size)}).`; }
+      if (out.size >= file.size) { msg.className = 'err'; msg.textContent = say('Could not make it smaller than the original ({size}).', { size: kb(file.size) }); }
       else {
         msg.className = r.hit ? 'muted' : 'err';
         msg.textContent = r.hit
-          ? `✓ ${kb(file.size)} → ${kb(out.size)} (${r.pages} pages).`
-          : `Smallest possible: ${kb(out.size)} — still above ${t} KB. Try removing pages with Split PDF.`;
+          ? say('✓ {from} → {to} (pages: {p}).', { from: kb(file.size), to: kb(out.size), p: r.pages })
+          : say('Smallest possible: {size} — still above {n} KB. Try removing pages with Split PDF.', { size: kb(out.size), n: t });
         root.querySelector('#done')!.classList.remove('hidden');
         chainBar(root.querySelector('#chain')!, () => out && new File([out], `${baseName(file!.name)}-compressed.pdf`, { type: 'application/pdf' }), [['merge-pdf', 'Merge with more PDFs'], ['split-pdf', 'Pick pages'], ['pdf-to-jpg', 'Turn into JPG']]);
       }

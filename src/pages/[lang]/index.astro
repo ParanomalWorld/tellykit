@@ -1,0 +1,57 @@
+---
+// The front page of a language: every tool that has a page in it, grouped the way All tools is.
+import Base from '../../layouts/Base.astro';
+import { CATS, bySlug, type Cat } from '../../data/tools';
+import { HOME_ALTERNATES, LANG_NAMES, PAGES, type OtherLang } from '../../data/langs';
+import { UI } from '../../data/ui';
+
+export function getStaticPaths() {
+  return Object.keys(LANG_NAMES).map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as OtherLang;
+const TEXT: Record<OtherLang, { title: string; h1: string; desc: string; lede: string; english: string; cats: Partial<Record<Cat, string>> }> = {
+  es: {
+    title: 'Herramientas gratis para fotos, PDF y videos | ZutPat', h1: '¿Qué necesitas hacer?',
+    desc: 'Comprime fotos y PDF, une archivos, convierte formatos y saca el texto de videos. Gratis, sin registro y sin subir tus archivos.',
+    lede: 'Herramientas sencillas y gratis. Tus archivos se quedan en tu dispositivo.', english: 'Ver todas las herramientas en inglés',
+    cats: { image: 'Fotos', pdf: 'PDF', video: 'Videos' },
+  },
+  pt: {
+    title: 'Ferramentas grátis para fotos, PDF e vídeos | ZutPat', h1: 'O que você precisa fazer?',
+    desc: 'Comprima fotos e PDFs, junte arquivos, converta formatos e tire o texto de vídeos. Grátis, sem cadastro e sem enviar seus arquivos.',
+    lede: 'Ferramentas simples e grátis. Seus arquivos ficam no seu dispositivo.', english: 'Ver todas as ferramentas em inglês',
+    cats: { image: 'Fotos', pdf: 'PDF', video: 'Vídeos' },
+  },
+  id: {
+    title: 'Alat Gratis untuk Foto, PDF, dan Video | ZutPat', h1: 'Apa yang ingin Anda lakukan?',
+    desc: 'Kompres foto dan PDF, gabungkan file, ubah format, dan ambil teks dari video. Gratis, tanpa daftar, file tidak diunggah.',
+    lede: 'Alat sederhana dan gratis. File Anda tetap di perangkat Anda.', english: 'Lihat semua alat dalam bahasa Inggris',
+    cats: { image: 'Foto', pdf: 'PDF', video: 'Video' },
+  },
+  hi: {
+    title: 'फोटो, PDF और फॉर्म के फ्री टूल हिंदी में | ZutPat', h1: 'आपको क्या करना है?',
+    desc: 'फोटो और PDF का KB कम करें, फॉर्म के लिए फोटो और साइन बनाएँ, वीडियो से टेक्स्ट निकालें। फ्री, बिना साइन-अप, कुछ अपलोड नहीं होता।',
+    lede: 'आसान और फ्री टूल। आपकी फ़ाइल इसी डिवाइस पर रहती है।', english: 'सभी टूल अंग्रेज़ी में देखें',
+    cats: { exam: 'फॉर्म की फोटो और साइन', image: 'फोटो', pdf: 'PDF', calc: 'कैलकुलेटर', video: 'वीडियो और ऑडियो' },
+  },
+  mr: {
+    title: 'फोटो, PDF आणि फॉर्मसाठी फ्री टूल्स मराठीत | ZutPat', h1: 'तुम्हाला काय करायचं आहे?',
+    desc: 'फोटो आणि PDF चे KB कमी करा, फॉर्मसाठी फोटो तयार करा. फ्री, साइन-अप नाही, काहीही अपलोड होत नाही.',
+    lede: 'सोपे आणि फ्री टूल्स. तुमची फाइल याच डिव्हाइसवर राहते.', english: 'सर्व टूल्स इंग्रजीत पाहा',
+    cats: { exam: 'फॉर्मचे फोटो', image: 'फोटो', pdf: 'PDF', calc: 'कॅल्क्युलेटर', text: 'मजकूर', video: 'व्हिडिओ' },
+  },
+};
+const x = TEXT[lang];
+const pages = Object.entries(PAGES[lang]).map(([slug, p]) => ({ slug, h1: p.h1, cat: bySlug(slug).cat }));
+const cats = (Object.keys(CATS) as Cat[]).filter((c) => pages.some((p) => p.cat === c));
+---
+<Base title={x.title} description={x.desc} lang={lang} alternates={HOME_ALTERNATES}>
+  <div class="page-h"><h1>{x.h1}</h1><p class="tool-lede">{x.lede}</p></div>
+  {cats.map((c) => (
+    <section class="dir">
+      <h2>{x.cats[c] ?? CATS[c].name}</h2>
+      <ul class="links">{pages.filter((p) => p.cat === c).map((p) => <li><a href={`/${lang}/${p.slug}/`}>{p.h1}</a></li>)}</ul>
+    </section>
+  ))}
+  <p><a href="/tools/" hreflang="en">{x.english}</a></p>
+</Base>

@@ -1,5 +1,5 @@
 ---
-// Spanish, Portuguese and Indonesian versions of the YouTube tools. The tool itself is the same.
+// Spanish, Portuguese and Indonesian versions of the tool pages. The tool itself is the same.
 import Base from '../../layouts/Base.astro';
 import ToolPage from '../../components/ToolPage.astro';
 import { UI } from '../../data/ui';
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const { lang, slug } = Astro.props as { lang: WorldLang; slug: string };
 const t = bySlug(slug);
 const p = WORLD[lang][slug];
-const others = Object.keys(WORLD[lang]).filter((s) => s !== slug).map((s) => ({ href: `/${lang}/${s}/`, label: WORLD[lang][s].h1 }));
+const others = Object.keys(WORLD[lang]).filter((s) => s !== slug && bySlug(s).cat === t.cat).map((s) => ({ href: `/${lang}/${s}/`, label: WORLD[lang][s].h1 }));
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h1, description: p.desc, inLanguage: lang, url: `${site}/${lang}/${slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
@@ -21,5 +21,5 @@ const jsonld = [
 ];
 ---
 <Base title={p.title} description={p.desc} jsonld={jsonld} tool={t.slug} lang={lang} alternates={alternatesFor(slug)}>
-  <ToolPage t={t} lang={lang} h1={p.h1} lede={p.lede} steps={p.steps} faq={p.faq} langs={[{ href: `/tools/${slug}/`, lang: 'en', name: 'English' }]} more={{ title: UI[lang].more, links: others }} />
+  <ToolPage t={t} lang={lang} h1={p.h1} lede={p.lede} steps={p.steps} faq={p.faq} back={{ href: `/${lang}/`, label: UI[lang].all }} langs={[{ href: `/tools/${slug}/`, lang: 'en', name: 'English' }]} more={{ title: UI[lang].more, links: others, all: { href: `/${lang}/`, label: UI[lang].all } }} />
 </Base>

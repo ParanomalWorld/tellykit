@@ -1,21 +1,25 @@
 ---
 import Dropzone from '../Dropzone.astro';
 import Icon from '../Icon.astro';
+import { words } from '../../data/words';
+const { lang } = Astro.props;
+const T = words(lang);
 ---
 <div class="panel" id="ip">
-  <Dropzone accept="image/*" multiple title="Drop photos of your documents" sub="JPG, PNG, WebP or iPhone HEIC · select many at once · reorder them below" kind="JPG, PNG, WebP or HEIC images" />
+  <Dropzone lang={lang} accept="image/*" multiple title="Drop photos of your documents" sub="JPG, PNG, WebP or iPhone HEIC · select many at once · reorder them below" kind="JPG, PNG, WebP or HEIC images" />
   <ul class="list" id="list"></ul>
   <div class="row">
-    <div class="field"><label for="sz">Page size</label><select id="sz"><option value="a4">A4 (recommended)</option><option value="fit">Same as photo</option></select></div>
-    <div class="field"><label for="mg">Margin</label><select id="mg"><option value="0">None</option><option value="18" selected>Small</option><option value="36">Normal</option></select></div>
-    <div class="field"><label for="ql">Quality</label><select id="ql"><option value="0.6">Smaller file</option><option value="0.8" selected>Balanced</option><option value="0.92">Best</option></select></div>
-    <button class="btn" id="go" disabled>Make PDF</button>
+    <div class="field"><label for="sz">{T('Page size')}</label><select id="sz"><option value="a4">{T('A4 (recommended)')}</option><option value="fit">{T('Same as photo')}</option></select></div>
+    <div class="field"><label for="mg">{T('Margin')}</label><select id="mg"><option value="0">{T('None')}</option><option value="18" selected>{T('Small')}</option><option value="36">{T('Normal')}</option></select></div>
+    <div class="field"><label for="ql">{T('Quality')}</label><select id="ql"><option value="0.6">{T('Smaller file')}</option><option value="0.8" selected>{T('Balanced')}</option><option value="0.92">{T('Best')}</option></select></div>
+    <button class="btn" id="go" disabled>{T('Make PDF')}</button>
   </div>
   <p id="msg" class="muted"></p>
   <div id="chain"></div>
 </div>
 <script>
   import { dropzone, download, kb } from '../../lib/common';
+  import { say } from '../../lib/say';
   import { fileList } from '../../lib/filelist';
   import { decode, dims, frame } from '../../lib/image';
   import { imagesToPdf } from '../../lib/pdf';
@@ -31,7 +35,7 @@ import Icon from '../Icon.astro';
     try {
       const canvases: HTMLCanvasElement[] = [];
       for (const [i, f] of list.files.entries()) {
-        msg.textContent = `Preparing image ${i + 1}/${list.files.length}…`;
+        msg.textContent = say('Preparing image {i}/{n}…', { i: i + 1, n: list.files.length });
         const img = await decode(f);
         const d = dims(img);
         const s = Math.min(1, 2480 / Math.max(d.w, d.h)); // cap ~300dpi A4
@@ -39,7 +43,7 @@ import Icon from '../Icon.astro';
       }
       const b = await imagesToPdf(canvases, { size: val('#sz') as any, margin: +val('#mg'), quality: +val('#ql') });
       download(b, 'photos.pdf');
-      msg.textContent = `Done — photos.pdf (${kb(b.size)}, ${canvases.length} pages).`;
+      msg.textContent = say('Done — {name} ({size}) downloaded.', { name: 'photos.pdf', size: kb(b.size) });
       chainBar(root.querySelector('#chain')!, () => new File([b], 'photos.pdf', { type: 'application/pdf' }), [['pdf-compressor', 'Compress to KB'], ['merge-pdf', 'Merge with more PDFs']]);
     } catch (e: any) { msg.className = 'err'; msg.textContent = e.message; }
     go.disabled = false;

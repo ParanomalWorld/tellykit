@@ -1,5 +1,6 @@
 import { kb } from './common';
 import { esc } from './search';
+import { say } from './say';
 import { looksHeic } from './heic';
 import { decode, previewUrl } from './image';
 
@@ -22,9 +23,9 @@ export function fileList(ul: HTMLElement, onChange: (files: File[]) => void, thu
       let t = '';
       if (thumbs) { if (!urls.has(f)) { if (looksHeic(f)) heicThumb(f); else urls.set(f, URL.createObjectURL(f)); } t = `<img${urls.get(f) ? ` src="${urls.get(f)}"` : ''} alt="">`; }
       return `<li>${t}<span class="nm">${i + 1}. ${esc(f.name)} <small class="muted">${kb(f.size)}</small></span>
-        <button class="icon-btn" data-a="up" data-i="${i}" aria-label="Move up">↑</button>
-        <button class="icon-btn" data-a="down" data-i="${i}" aria-label="Move down">↓</button>
-        <button class="icon-btn" data-a="del" data-i="${i}" aria-label="Remove">✕</button></li>`;
+        <button class="icon-btn" data-a="up" data-i="${i}" aria-label="${say('Move up')}">↑</button>
+        <button class="icon-btn" data-a="down" data-i="${i}" aria-label="${say('Move down')}">↓</button>
+        <button class="icon-btn" data-a="del" data-i="${i}" aria-label="${say('Remove')}">✕</button></li>`;
     }).join('');
     onChange(files);
   };

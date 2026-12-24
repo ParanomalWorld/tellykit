@@ -7,6 +7,7 @@ import ToolWorkspace from './ToolWorkspace.astro';
 import { CATS, type Tool } from '../data/tools';
 import { EXAMS, examPart } from '../data/jobs';
 import { UI, type Lang } from '../data/ui';
+import { isGlobal } from '../data/langs';
 interface Props {
   t: Tool; lang?: Lang; h1: string; lede: string; steps: string[]; faq: [string, string][];
   /** Link above the title. */
@@ -45,7 +46,7 @@ const parts = part ? EXAMS.get(part.exam)! : [];
 <slot />
 
 <section class="help">
-  <details><summary><h2>{ui.how}</h2></summary><ol>{steps.map((s) => <li>{s}</li>)}</ol>{lang === 'en' && <p class="muted" lang="hi">{t.hi}</p>}</details>
+  <details><summary><h2>{ui.how}</h2></summary><ol>{steps.map((s) => <li>{s}</li>)}</ol>{lang === 'en' && !isGlobal(t) && <p class="muted" lang="hi">{t.hi}</p>}</details>
   {faq.map(([q, a]) => <details><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
   {more.links.length > 0 && <details><summary><h2>{more.title}</h2></summary>
     <ul class="links">{more.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}{more.all && <li><a class="all" href={more.all.href}>{more.all.label}</a></li>}</ul>

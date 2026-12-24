@@ -1,22 +1,27 @@
 ---
 import Dropzone from '../Dropzone.astro';
 import Icon from '../Icon.astro';
+import { words } from '../../data/words';
+const { lang } = Astro.props;
+const T = words(lang);
 ---
 <div class="panel" id="ps">
-  <Dropzone accept="application/pdf,.pdf" title="Drop a PDF here" sub="We will show its pages so you can pick" kind="a PDF file" />
+  <Dropzone lang={lang} accept="application/pdf,.pdf" title="Drop a PDF here" sub="Then type the pages you want" kind="a PDF file" />
   <div id="work" class="hidden">
     <p id="info"></p>
     <div class="row">
-      <div class="field"><label for="r">Pages to keep (e.g. 1-3, 5, 8-)</label><input id="r" value="1" /></div>
-      <button class="btn" id="ex">Extract to one PDF</button>
-      <button class="btn ghost" id="all">Split every page (ZIP)</button>
+      <div class="field"><label for="r">{T('Pages to keep (e.g. 1-3, 5, 8-)')}</label><input id="r" value="1" /></div>
+      <button class="btn" id="ex">{T('Extract to one PDF')}</button>
+      <button class="btn ghost" id="all">{T('Split every page (ZIP)')}</button>
     </div>
   </div>
   <p id="msg" class="muted"></p>
 </div>
 <script>
   import { dropzone, download, kb, parseRanges, baseName } from '../../lib/common';
+  import { say } from '../../lib/say';
   import { extract, loadPdfLib } from '../../lib/pdf';
+  import { esc } from '../../lib/search';
   const root = document.getElementById('ps')!;
   const msg = root.querySelector('#msg')!;
   let file: File | null = null, total = 0;
@@ -25,7 +30,7 @@ import Icon from '../Icon.astro';
     try {
       file = fs[0];
       total = (await loadPdfLib(file)).getPageCount();
-      root.querySelector('#info')!.innerHTML = `<b>${file.name}</b> — ${total} pages, ${kb(file.size)}`;
+      root.querySelector('#info')!.innerHTML = `<b>${esc(file.name)}</b> — ${say('pages: {n}', { n: total })}, ${kb(file.size)}`;
       (root.querySelector('#r') as HTMLInputElement).value = total > 1 ? `1-${Math.min(total, 2)}` : '1';
       root.querySelector('#work')!.classList.remove('hidden');
       msg.textContent = '';
@@ -34,22 +39,22 @@ import Icon from '../Icon.astro';
   root.querySelector('#ex')!.addEventListener('click', async () => {
     try {
       const idx = parseRanges((root.querySelector('#r') as HTMLInputElement).value, total);
-      if (!idx.length) throw new Error('No valid pages selected.');
+      if (!idx.length) throw new Error(say('No valid pages selected.'));
       const b = await extract(file!, idx);
       download(b, `${baseName(file!.name)}-pages.pdf`);
-      msg.className = 'muted'; msg.textContent = `Saved ${idx.length} page(s), ${kb(b.size)}.`;
+      msg.className = 'muted'; msg.textContent = say('Saved. Pages: {n}, {size}.', { n: idx.length, size: kb(b.size) });
     } catch (e) { err(e); }
   });
   root.querySelector('#all')!.addEventListener('click', async () => {
     try {
-      msg.className = 'muted'; msg.textContent = 'Splitting…';
+      msg.className = 'muted'; msg.textContent = say('Splitting…');
       const { zipSync } = await import('fflate');
       const files: Record<string, Uint8Array> = {};
       for (let i = 0; i < total; i++) {
         files[`${baseName(file!.name)}-page-${i + 1}.pdf`] = new Uint8Array(await (await extract(file!, [i])).arrayBuffer());
       }
       download(new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' }), `${baseName(file!.name)}-pages.zip`);
-      msg.textContent = `Done — ${total} files in a ZIP.`;
+      msg.textContent = say('Done — {n} files in a ZIP.', { n: total });
     } catch (e) { err(e); }
   });
 </script>
