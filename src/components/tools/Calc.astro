@@ -1,4 +1,5 @@
 ---
+import { gstOptions } from '../../lib/gst';
 const { kind } = Astro.props;
 ---
 <div class="panel" id="calc" data-kind={kind}>
@@ -9,7 +10,7 @@ const { kind } = Astro.props;
   </div>}
   {kind === 'gst-calc' && <div class="row">
     <div class="field"><label for="a">Amount ₹</label><input id="a" type="number" step="any" inputmode="decimal" value="1000" /></div>
-    <div class="field"><label for="g">GST rate %</label><select id="g"><option>3</option><option>5</option><option>12</option><option selected>18</option><option>28</option></select></div>
+    <div class="field"><label for="g">GST rate %</label><select id="g" set:html={gstOptions(18)} /></div>
     <div class="field"><label for="m">Amount is</label><select id="m"><option value="add">Without GST (add GST)</option><option value="rem">Including GST (remove GST)</option></select></div>
   </div>}
   {kind === 'sip' && <div class="row">
@@ -37,7 +38,7 @@ const { kind } = Astro.props;
   const s = (id: string) => (root.querySelector('#' + id) as HTMLInputElement).value;
   const out = root.querySelector('#out')!;
   const words = (x: number) => x >= 1e7 ? `${(x / 1e7).toFixed(2)} crore` : x >= 1e5 ? `${(x / 1e5).toFixed(2)} lakh` : '';
-  const box = (label: string, val: number, big = false) => `<div style="flex:1;min-width:150px"><div class="lbl">${label}</div><div class="${big ? 'big-num' : ''}" style="${big ? '' : 'font-size:20px;font-weight:700'}">₹ ${inr(val)}</div><small class="muted">${words(val)}</small></div>`;
+  const box = (label: string, val: number, big = false, d = 0) => `<div style="flex:1;min-width:150px"><div class="lbl">${label}</div><div class="${big ? 'big-num' : ''}" style="${big ? '' : 'font-size:20px;font-weight:700'}">₹ ${inr(val, d)}</div><small class="muted">${words(val)}</small></div>`;
 
   function emi() {
     const P = n('p'), R = n('r') / 1200, N = Math.round(n('n') * 12);
@@ -54,7 +55,7 @@ const { kind } = Astro.props;
   function gst() {
     const a = n('a'), g = n('g'), add = s('m') === 'add';
     const base = add ? a : a / (1 + g / 100), tax = base * g / 100;
-    out.innerHTML = `<div class="row">${box('Without GST', base)}${box(`GST ${g}%`, tax)}${box('Total with GST', base + tax, true)}</div>
+    out.innerHTML = `<div class="row">${box('Without GST', base, false, 2)}${box(`GST ${g}%`, tax, false, 2)}${box('Total with GST', base + tax, true, 2)}</div>
       <p class="muted">Same state: CGST ${g / 2}% = ₹ ${inr(tax / 2, 2)} + SGST ${g / 2}% = ₹ ${inr(tax / 2, 2)} · Other state: IGST ${g}% = ₹ ${inr(tax, 2)}</p>`;
   }
   function sip() {
