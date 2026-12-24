@@ -2,15 +2,16 @@
 import Icon from './Icon.astro';
 interface Props { accept: string; multiple?: boolean; title: string; sub: string; kind: string; sample?: boolean; id?: string }
 const { accept, multiple = false, title, sub, kind, sample = false, id = 'drop' } = Astro.props;
+// Nobody drops or presses Ctrl+V on a phone, so touch screens get their own words.
+const touchTitle = title.replace(/^Drop/, 'Choose').replace(/ here$/, '');
+const [formats, paste] = sub.split(' · or paste');
 ---
 <div class="drop" id={id} tabindex="0" role="button" aria-label={title} data-kind={kind}>
   <input type="file" accept={accept} multiple={multiple} />
-  <span class="drop-ic"><Icon name="upload" size={26} /></span>
-  <strong class="drop-t">{title}</strong>
-  <span class="drop-s">{sub}</span>
+  <strong class="drop-t"><span class="mouse">{title}</span><span class="touch">{touchTitle}</span></strong>
+  <span class="drop-s">{formats}{paste && <span class="mouse">, or paste{paste}</span>}</span>
   <span class="drop-actions">
-    <span class="btn">{multiple ? 'Choose files' : 'Choose a file'}</span>
-    {sample && <button type="button" class="btn ghost" data-sample>Try with a sample photo</button>}
+    <span class="btn lg"><Icon name="upload" size={19} /> {multiple ? 'Choose files' : 'Choose a file'}</span>
+    {sample && <button type="button" class="drop-sample" data-sample>or try a sample photo</button>}
   </span>
-  <span class="drop-note"><Icon name="lock" size={14} /> Opens on your device. Nothing is uploaded.</span>
 </div>

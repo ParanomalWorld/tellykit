@@ -1,18 +1,16 @@
 ---
+// The full directory, for people who ask to see everything. Names only, so it can be scanned.
 import Base from '../../layouts/Base.astro';
-import ToolList from '../../components/ToolList.astro';
-import ExamGroups from '../../components/ExamGroups.astro';
 import Icon from '../../components/Icon.astro';
 import { CATS, inCat, TOOLS, type Cat } from '../../data/tools';
-const examExtras = inCat('exam').filter((t) => t.cfg?.stamp || t.slug === 'form-photo-resizer');
 ---
-<Base title={`All ${TOOLS.length} free tools | ZutPat`} description="Every ZutPat tool in one place: exam photo resizers, PDF compress and merge, image tools, GST invoice, UPI QR and calculators." crumbs={[['All tools']]} active="all">
-  <div class="page-h"><h1>All tools</h1><p>{TOOLS.length} free tools, filed by job. Every one runs on your device.</p></div>
-  <label class="filter"><Icon name="search" size={18} /><input id="flt" type="search" placeholder="Filter tools, for example signature or pdf" autocomplete="off" aria-label="Filter tools" /></label>
+<Base title={`All ${TOOLS.length} free tools | ZutPat`} description="Every ZutPat tool in one place: exam photo resizers, PDF compress and merge, image tools, GST invoice, UPI QR and calculators.">
+  <div class="page-h"><h1>All tools</h1></div>
+  <label class="find-in filter"><Icon name="search" size={20} /><input id="flt" type="search" placeholder="Filter this list" autocomplete="off" aria-label="Filter this list" /></label>
   {(Object.keys(CATS) as Cat[]).map((k) => (
-    <section data-sec>
-      <div class="sec-h" style="margin-top:40px"><span class="tile" style={`--c:${CATS[k].color}`}><Icon name={CATS[k].icon} size={22} /></span><div><h2>{CATS[k].name}</h2><p>{inCat(k).length} tools, {CATS[k].hi}</p></div></div>
-      {k === 'exam' ? <div data-filter><ExamGroups /><div style="margin-top:14px"><ToolList tools={examExtras} /></div></div> : <div data-filter><ToolList tools={inCat(k)} /></div>}
+    <section class="dir" data-sec>
+      <h2><a href={`/category/${k}/`}>{CATS[k].name}</a></h2>
+      <ul class="links">{inCat(k).map((t) => <li data-k={`${t.name} ${t.hi} ${t.kw.join(' ')}`.toLowerCase()}><a href={`/tools/${t.slug}/`}>{t.name}</a></li>)}</ul>
     </section>
   ))}
   <p id="none" class="muted hidden">No tool matches that. Try another word, like photo, pdf or gst.</p>
@@ -23,7 +21,7 @@ const examExtras = inCat('exam').filter((t) => t.cfg?.stamp || t.slug === 'form-
       let any = false;
       document.querySelectorAll<HTMLElement>('[data-sec]').forEach((sec) => {
         let n = 0;
-        sec.querySelectorAll<HTMLElement>('.tcard, .exam-card').forEach((el) => { const m = q.every((w) => el.textContent!.toLowerCase().includes(w)); el.classList.toggle('hidden', !m); if (m) n++; });
+        sec.querySelectorAll<HTMLElement>('[data-k]').forEach((el) => { const m = q.every((w) => el.dataset.k!.includes(w)); el.classList.toggle('hidden', !m); if (m) n++; });
         sec.classList.toggle('hidden', !n); if (n) any = true;
       });
       document.getElementById('none')!.classList.toggle('hidden', any);

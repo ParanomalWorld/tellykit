@@ -1,28 +1,20 @@
 ---
 // One card per exam, with its photo / signature / thumb tools and their exact specs.
 import Icon from './Icon.astro';
-import { TOOLS } from '../data/tools';
-const groups = new Map<string, { slug: string; kind: string; icon: string; w: number; h: number; min: number; max: number }[]>();
-for (const t of TOOLS) {
-  if (t.cat !== 'exam' || !t.cfg?.w || t.cfg.stamp || t.slug === 'form-photo-resizer') continue;
-  const m = t.name.match(/^(.*) (Photo|Signature|Thumb Impression) Resizer$/);
-  if (!m) continue;
-  const list = groups.get(m[1]) || [];
-  list.push({ slug: t.slug, kind: m[2] === 'Thumb Impression' ? 'Thumb' : m[2], icon: m[2] === 'Photo' ? 'id' : m[2] === 'Signature' ? 'pen' : 'thumb', w: t.cfg.w, h: t.cfg.h, min: t.cfg.minKB, max: t.cfg.maxKB });
-  groups.set(m[1], list);
-}
+import { toolIcon } from '../data/tools';
+import { EXAMS } from '../data/jobs';
 ---
 <div class="exam-cards">
-  {[...groups.entries()].map(([exam, items]) => (
+  {[...EXAMS].map(([exam, parts]) => (
     <section class="exam-card">
-      <h3>{exam}</h3>
+      <h2>{exam}</h2>
       <ul>
-        {items.map((i) => (
+        {parts.map(({ part, t }) => (
           <li>
-            <a href={`/tools/${i.slug}/`}>
-              <span class="ico" style="--c:var(--blue)"><Icon name={i.icon} size={20} /></span>
-              <span class="what"><b>{i.kind}</b><small>{i.w} × {i.h} px, {i.min}–{i.max} KB</small></span>
-              <span class="open">Open</span>
+            <a href={`/tools/${t.slug}/`}>
+              <Icon name={toolIcon(t)} size={22} />
+              <span class="what"><b>{part}</b><small>{t.cfg.w} × {t.cfg.h} px, {t.cfg.minKB}–{t.cfg.maxKB} KB</small></span>
+              <Icon name="chevron" size={16} class="go" />
             </a>
           </li>
         ))}

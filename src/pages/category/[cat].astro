@@ -11,36 +11,20 @@ const CAT_TITLES: Record<string, string> = {
 import Base from '../../layouts/Base.astro';
 import ToolList from '../../components/ToolList.astro';
 import ExamGroups from '../../components/ExamGroups.astro';
-import FeatureCard from '../../components/FeatureCard.astro';
-import Icon from '../../components/Icon.astro';
 import { CATS, inCat, type Cat } from '../../data/tools';
+import { examPart } from '../../data/jobs';
 export function getStaticPaths() { return Object.keys(CATS).map((cat) => ({ params: { cat } })); }
 const cat = Astro.params.cat as Cat;
 const c = CATS[cat];
 const all = inCat(cat);
-const featured = [...all.filter((t) => t.popular), ...all.filter((t) => !t.popular)].slice(0, 3);
-const rest = all.filter((t) => !featured.includes(t));
+const rest = all.filter((t) => !examPart(t));
+const list = [...rest.filter((t) => t.popular), ...rest.filter((t) => !t.popular)];
 ---
-<Base title={CAT_TITLES[cat] ?? `${c.name} Online Free | ZutPat`} description={c.blurb} crumbs={[[c.name]]} active={cat}>
-  <section class="cat-hero" style={`--c:${c.color}`}>
-    <div class="label">
-      <h1>{c.name}</h1>
-      <div class="hi">{c.hi}</div>
-      <p>{c.blurb}</p>
-    </div>
-    <div class="count"><div><b>{all.length}</b><span>tools inside</span></div><span class="hole"></span></div>
-  </section>
-
-  <div class="sec-h"><div><h2>Start here</h2><p>The ones people open most.</p></div></div>
-  <div class="features">{featured.map((t) => <FeatureCard t={t} />)}</div>
-
-  {cat === 'exam' ? <>
-    <div class="sec-h"><div><h2>Pick your exam</h2><p>Photo, signature and thumb sizes for each form.</p></div><a class="more" href="/exam-photo-size/">Size chart</a></div>
+<Base title={CAT_TITLES[cat] ?? `${c.name} Online Free | ZutPat`} description={c.blurb}>
+  <div class="page-h"><h1>{c.name}</h1><p>{c.blurb} <span lang="hi">{c.hi}</span></p></div>
+  {cat === 'exam' && <>
     <ExamGroups />
-    <div class="sec-h"><div><h2>For any other form</h2></div></div>
-    <ToolList tools={all.filter((t) => t.cfg?.stamp || t.slug === 'form-photo-resizer')} />
-  </> : rest.length > 0 && <>
-    <div class="sec-h"><div><h2>All {c.short.toLowerCase()} tools</h2></div></div>
-    <ToolList tools={rest} />
+    <div class="sec-h"><h2>For any other form</h2><a class="more" href="/exam-photo-size/">Size chart</a></div>
   </>}
+  <ToolList tools={list} />
 </Base>

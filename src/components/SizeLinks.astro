@@ -16,9 +16,9 @@ const other = t.group === 'kb' ? TOOLS.filter((x) => x.group === 'kb-up') : t.gr
     {fam.map((x) => x.slug === t.slug ? <span class="sz on" aria-current="page">{label(x.kbVal!)}</span> : <a class="sz" href={`/tools/${x.slug}/`}>{label(x.kbVal!)}</a>)}
   </nav>
   {other.length > 0 && <p class="muted">{t.group === 'kb' ? 'Photo too small for the portal?' : 'Need it smaller instead?'} {other.map((x, i) => <>{i > 0 && ', '}<a href={`/tools/${x.slug}/`}>{x.group === 'kb-up' ? `increase to ${label(x.kbVal!)}` : `under ${label(x.kbVal!)}`}</a></>)}</p>}
-  {forms.length > 0 && <>
-    <h3>Forms that accept a {label(kb)} file</h3>
+  {forms.length > 0 && <details class="forms">
+    <summary><h3>Forms that accept a {label(kb)} file</h3></summary>
     <p class="muted">These forms allow {label(kb)}. Their pages also set the exact pixel size.</p>
     <ul class="form-links">{forms.map((x) => <li><a href={`/tools/${x.slug}/`}>{x.name.replace(' Resizer', '')}</a> <span class="muted">{x.cfg.w}×{x.cfg.h} px, {x.cfg.minKB}–{x.cfg.maxKB} KB</span></li>)}</ul>
-  </>}
+  </details>}
 </section>

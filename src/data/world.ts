@@ -3,10 +3,10 @@
 import type { HiPage } from './hi';
 
 export type WorldLang = 'es' | 'pt' | 'id';
-export const WORLD_LANGS: Record<WorldLang, { name: string; how: string; faq: string; more: string; english: string; status: [string, string] }> = {
-  es: { name: 'Español', how: 'Cómo se usa', faq: 'Preguntas', more: 'Más herramientas en español', english: 'Read this page in English', status: ['Listo', 'Tu texto se queda en este navegador. El video se ve desde YouTube.'] },
-  pt: { name: 'Português', how: 'Como usar', faq: 'Perguntas', more: 'Mais ferramentas em português', english: 'Read this page in English', status: ['Pronto', 'Seu texto fica neste navegador. O vídeo é exibido pelo YouTube.'] },
-  id: { name: 'Bahasa Indonesia', how: 'Cara memakai', faq: 'Pertanyaan', more: 'Alat lain dalam bahasa Indonesia', english: 'Read this page in English', status: ['Siap', 'Teks Anda tetap di browser ini. Video diputar dari YouTube.'] },
+export const WORLD_LANGS: Record<WorldLang, { name: string }> = {
+  es: { name: 'Español' },
+  pt: { name: 'Português' },
+  id: { name: 'Bahasa Indonesia' },
 };
 
 export const WORLD: Record<WorldLang, Record<string, HiPage>> = {

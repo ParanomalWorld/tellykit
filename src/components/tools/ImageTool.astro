@@ -3,12 +3,16 @@ import Dropzone from '../Dropzone.astro';
 import Icon from '../Icon.astro';
 const { cfg = {} } = Astro.props;
 const fmt = cfg.format || 'image/jpeg';
+// A form preset already has its size and KB, so its settings start closed and the result comes first.
+const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName);
 ---
 <div class="panel" id="imgtool" data-cfg={JSON.stringify(cfg)}>
   <Dropzone accept="image/*" title="Drop your photo here" sub="JPG, PNG, WebP or iPhone HEIC · or paste with Ctrl+V" kind="a JPG, PNG, WebP or HEIC image" sample />
 
   <div id="work" class="hidden">
-    <div class="row" style="margin-top:16px">
+    <details class="adjust" open={!preset}>
+    <summary>{preset ? 'Change size or framing' : 'Settings'}<Icon name="chevron" size={15} class="chev" /></summary>
+    <div class="row">
       {cfg.showDims && <>
         <div class="field"><label for="w">Width (px)</label><input id="w" type="number" min="1" inputmode="numeric" value={cfg.w ?? ''} placeholder="original" /></div>
         <div class="field"><label for="h">Height (px)</label><input id="h" type="number" min="1" inputmode="numeric" value={cfg.h ?? ''} placeholder="auto" /></div>
@@ -38,9 +42,10 @@ const fmt = cfg.format || 'image/jpeg';
       <div class="field crop"><label for="px">Move ↔</label><input id="px" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
       <div class="field crop"><label for="py">Move ↕</label><input id="py" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
     </div>
+    </details>
 
     <div class="split" style="margin-top:16px">
-      <div>
+      <div class="orig">
         <div class="lbl">Original</div>
         <div class="preview"><img id="orig" alt="Original" /></div>
         <div class="stat" id="ostat"></div>
@@ -53,8 +58,8 @@ const fmt = cfg.format || 'image/jpeg';
       </div>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" id="dl" disabled><Icon name="download" size={18} /> Download</button>
-      <button class="btn ghost" id="again">Choose another photo</button>
+      <button class="btn lg" id="dl" disabled><Icon name="download" size={18} /> Download</button>
+      <button class="btn lg ghost" id="again">Choose another photo</button>
     </div>
     <div id="chain"></div>
   </div>

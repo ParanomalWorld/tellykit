@@ -8,7 +8,7 @@ const faq: [string, string][] = [
   ['My photo is rejected even though the KB is right. Why?', 'Usually the file is not really a JPG (for example a PNG or HEIC renamed to .jpg), or the pixel size is outside what the form allows. Run it through the Photo Rejection Checker to see which one it is.'],
 ];
 ---
-<Base title="MHT CET 2027 Photo & Signature Size (KB, px) + Documents List" description="MHT CET form photo size, signature size, documents to keep ready and fixes for common upload errors, with free resizers already set to the right size." crumbs={[['MHT CET']]}
+<Base title="MHT CET 2027 Photo & Signature Size (KB, px) + Documents List" description="MHT CET form photo size, signature size, documents to keep ready and fixes for common upload errors, with free resizers already set to the right size."
   jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
   <div class="page-h">
     <h1>MHT CET photo and signature size</h1>

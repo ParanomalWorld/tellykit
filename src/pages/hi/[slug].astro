@@ -1,13 +1,9 @@
 ---
 // Hindi version of a high-demand tool page. The tool itself is the same.
 import Base from '../../layouts/Base.astro';
-import Trust from '../../components/Trust.astro';
-import Icon from '../../components/Icon.astro';
-import ImageTool from '../../components/tools/ImageTool.astro';
-import PdfCompress from '../../components/tools/PdfCompress.astro';
-import SolarCalc from '../../components/tools/SolarCalc.astro';
-import Transcript from '../../components/tools/Transcript.astro';
-import { TOOLS, CATS, toolIcon, bySlug } from '../../data/tools';
+import ToolPage from '../../components/ToolPage.astro';
+import { UI } from '../../data/ui';
+import { CATS, bySlug } from '../../data/tools';
 import { HI, type HiPage } from '../../data/hi';
 import { alternatesFor } from '../../data/langs';
 
@@ -18,47 +14,13 @@ const { slug } = Astro.props as { slug: string };
 const t = bySlug(slug)!;
 const p: HiPage = HI[slug];
 const cat = CATS[t.cat];
-const others = Object.keys(HI).filter((s) => s !== slug).map((s) => ({ slug: s, h1: HI[s].h1 }));
+const others = Object.keys(HI).filter((s) => s !== slug).map((s) => ({ href: `/hi/${s}/`, label: HI[s].h1 }));
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h1, description: p.desc, inLanguage: 'hi-IN', url: `${site}/hi/${slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'hi-IN', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title={p.title} description={p.desc} jsonld={jsonld} crumbs={[['हिंदी'], [p.h1]]} active={t.cat} tool={t.slug} lang="hi" alternates={alternatesFor(slug)}>
-  <div class="tool-head">
-    <span class="tile lg" style={`--c:${cat.color}`}><Icon name={toolIcon(t)} size={26} /></span>
-    <div class="tt">
-      <a class="cat-link" href={`/category/${t.cat}/`}>{cat.hi}</a>
-      <h1>{p.h1}</h1>
-    </div>
-  </div>
-  <p class="tool-lede">{p.lede}</p>
-  <p class="lang-alt"><a href={`/tools/${slug}/`} hreflang="en" lang="en">Read this page in English</a></p>
-
-  <div class="workspace">
-    {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
-    {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
-    {t.kind === 'solar' && <SolarCalc />}
-    {t.kind === 'transcript' && <Transcript cfg={t.cfg} lang="hi" />}
-    <div class="statusbar"><span class="st"><span class="dot"></span>तैयार</span><span>{t.cfg?.source === 'youtube' ? 'आपका टेक्स्ट इसी ब्राउज़र में रहता है। वीडियो YouTube से चलता है।' : 'इसी ब्राउज़र में चलता है। कुछ भी अपलोड नहीं होता।'}</span>{t.kind !== 'transcript' && <span class="r"><Icon name="offline" size={14} /> ऑफलाइन भी चलता है</span>}</div>
-  </div>
-
-  <Trust video={t.kind === 'transcript'} />
-
-  <div class="below">
-    <section>
-      <h2>कैसे इस्तेमाल करें</h2>
-      <ol>{p.steps.map((s) => <li>{s}</li>)}</ol>
-    </section>
-    <section>
-      <h2>सवाल-जवाब</h2>
-      {p.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
-    </section>
-  </div>
-
-  <section class="sizes">
-    <h2>और टूल हिंदी में</h2>
-    <ul class="form-links">{others.map((o) => <li><a href={`/hi/${o.slug}/`}>{o.h1}</a></li>)}</ul>
-  </section>
+<Base title={p.title} description={p.desc} jsonld={jsonld} tool={t.slug} lang="hi" alternates={alternatesFor(slug)}>
+  <ToolPage t={t} lang="hi" h1={p.h1} lede={p.lede} steps={p.steps} faq={p.faq} back={{ href: `/category/${t.cat}/`, label: cat.hi }} langs={[{ href: `/tools/${slug}/`, lang: 'en', name: 'English' }]} more={{ title: UI.hi.more, links: others }} />
 </Base>

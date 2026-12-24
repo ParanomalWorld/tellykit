@@ -1,0 +1,49 @@
+---
+// The working part of a tool page: picks the component for the tool's kind. Shared by every language.
+import ImageTool from './tools/ImageTool.astro';
+import PdfMerge from './tools/PdfMerge.astro';
+import PdfSplit from './tools/PdfSplit.astro';
+import PdfCompress from './tools/PdfCompress.astro';
+import PdfToJpg from './tools/PdfToJpg.astro';
+import PdfRotate from './tools/PdfRotate.astro';
+import ImagesToPdf from './tools/ImagesToPdf.astro';
+import GstInvoice from './tools/GstInvoice.astro';
+import Qr from './tools/Qr.astro';
+import Calc from './tools/Calc.astro';
+import TextTools from './tools/TextTools.astro';
+import RejectionChecker from './tools/RejectionChecker.astro';
+import FormKit from './tools/FormKit.astro';
+import PrintSheet from './tools/PrintSheet.astro';
+import SignClean from './tools/SignClean.astro';
+import RentReceipt from './tools/RentReceipt.astro';
+import IncomeTax from './tools/IncomeTax.astro';
+import Biodata from './tools/Biodata.astro';
+import SolarCalc from './tools/SolarCalc.astro';
+import Transcript from './tools/Transcript.astro';
+import type { Tool } from '../data/tools';
+import type { Lang } from '../data/ui';
+const { t, lang = 'en' } = Astro.props as { t: Tool; lang?: Lang };
+---
+<div class="workspace">
+  {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
+  {t.kind === 'pdf-merge' && <PdfMerge />}
+  {t.kind === 'pdf-split' && <PdfSplit />}
+  {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
+  {t.kind === 'pdf-to-jpg' && <PdfToJpg />}
+  {t.kind === 'pdf-rotate' && <PdfRotate />}
+  {t.kind === 'images-to-pdf' && <ImagesToPdf />}
+  {t.kind === 'gst-invoice' && <GstInvoice />}
+  {t.kind === 'upi-qr' && <Qr upi />}
+  {t.kind === 'qr' && <Qr />}
+  {t.kind === 'rejection-checker' && <RejectionChecker />}
+  {t.kind === 'form-kit' && <FormKit />}
+  {t.kind === 'print-sheet' && <PrintSheet />}
+  {t.kind === 'sign-clean' && <SignClean />}
+  {t.kind === 'rent-receipt' && <RentReceipt />}
+  {t.kind === 'income-tax' && <IncomeTax />}
+  {t.kind === 'biodata' && <Biodata />}
+  {t.kind === 'solar' && <SolarCalc />}
+  {t.kind === 'transcript' && <Transcript cfg={t.cfg} lang={lang} />}
+  {(['emi', 'gst-calc', 'sip', 'age', 'cgpa'] as string[]).includes(t.kind) && <Calc kind={t.kind} />}
+  {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
+</div>
