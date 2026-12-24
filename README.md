@@ -1,6 +1,6 @@
 # ZutPat
 
-Free, private tools for everyday Indian paperwork: exam form photo/signature resizers, compressing images and PDFs to an exact KB, merging and splitting PDFs, GST invoices, UPI QR codes and calculators.
+Free, private tools for everyday paperwork: exam form photo/signature resizers, compressing images and PDFs to an exact KB, merging and splitting PDFs, GST invoices, UPI QR codes and calculators.
 
 **Everything runs in the browser.** No server, no upload, no signup. Hosting is just static files, so it costs ₹0 even at millions of users.
 
@@ -26,12 +26,23 @@ npm run preview
 ```
 src/data/tools.ts          ← registry: every tool is one entry; pages, search, sitemap come from here
 src/pages/tools/[slug].astro  one SEO page per tool (FAQ + HowTo + JSON-LD)
+src/data/jobs.ts           the short job list on the home page, and what to offer for an opened file
+src/data/ui.ts             words of the shared page frame, per language
+src/components/ToolPage.astro  the frame of every tool page, in every language
 src/components/tools/*     tool UIs (ImageTool powers all photo/KB tools)
 src/lib/image.ts           decode → frame (zoom/pan) → encode to KB range (binary search + JPEG padding)
 src/lib/heic.ts            iPhone HEIC photos → libheif (LGPL-3.0) in a worker, downloaded only when needed
 src/lib/pdf.ts             pdf-lib (edit) + pdf.js (render), lazy-loaded
 public/sw.js               offline support (PWA)
 ```
+
+### One visitor, one job
+
+A page shows the one thing its visitor came for. Before adding to the home page, the header or `ToolPage.astro`, keep to these:
+
+- The home page asks one question. Its list stays at six jobs, worded as what the person wants done. Edit it in `src/data/jobs.ts`. Entries marked `only: 'in'` show in India and `only: 'world'` elsewhere, from the device's time zone.
+- A tool page shows its tool. Help, questions and related tools stay closed until opened, and offers after a download go under the result, never over it.
+- New tools are found through search and the All tools page, not through a new home page section.
 
 ### Add a new exam preset (2 minutes)
 
@@ -53,8 +64,8 @@ The logo, colours and usage rules are in [`brand/BRAND.md`](brand/BRAND.md). The
 
 ## Features in this version
 
-- Sidebar navigation, ⌘K / `/` command palette and an all-tools page with a filter
-- Drop a photo or PDF on the home page, pick a tool, and the file opens there directly (IndexedDB hand-off, any size)
+- One box on the home page that takes plain words, a file or a YouTube link; `/` or ⌘K opens the same search on every other page
+- Open a photo, PDF, audio or video file on the home page, pick what to do, and it opens there directly (IndexedDB hand-off, any size)
 - "Try a sample photo" button so first-time visitors see a result instantly
 - Toast notifications, saved and recent tools, light and dark theme
 - Self-hosted Figtree font (preloaded) and hand-drawn SVG icons with no icon-font download

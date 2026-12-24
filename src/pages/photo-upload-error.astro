@@ -12,7 +12,7 @@ const errs: { msg: string; why: string; fix: [string, string][] }[] = [
   { msg: 'Name and date not printed on photo', why: 'Some notifications want your name and the date the photo was taken below the photo.', fix: [['/tools/name-and-date-on-photo/', 'Add name and date']] },
 ];
 ---
-<Base title="Photo Upload Error in Exam Form? Every Error and Its Fix" description="File size should be less than 50 KB, invalid photo dimensions, invalid format, PDF too large: what each form upload error means and how to fix it free in a minute." crumbs={[['Upload errors']]}
+<Base title="Photo Upload Error in Exam Form? Every Error and Its Fix" description="File size should be less than 50 KB, invalid photo dimensions, invalid format, PDF too large: what each form upload error means and how to fix it free in a minute."
   jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: errs.map((e) => ({ '@type': 'Question', name: e.msg, acceptedAnswer: { '@type': 'Answer', text: `${e.why} Fix: ${e.fix.map((f) => f[1]).join(', ')}.` } })) }]}>
   <div class="page-h">
     <h1>Form not accepting your photo? Find your error</h1>

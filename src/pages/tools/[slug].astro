@@ -1,42 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ToolList from '../../components/ToolList.astro';
-import Trust from '../../components/Trust.astro';
-import Icon from '../../components/Icon.astro';
-import ImageTool from '../../components/tools/ImageTool.astro';
-import PdfMerge from '../../components/tools/PdfMerge.astro';
-import PdfSplit from '../../components/tools/PdfSplit.astro';
-import PdfCompress from '../../components/tools/PdfCompress.astro';
-import PdfToJpg from '../../components/tools/PdfToJpg.astro';
-import ImagesToPdf from '../../components/tools/ImagesToPdf.astro';
-import GstInvoice from '../../components/tools/GstInvoice.astro';
-import Qr from '../../components/tools/Qr.astro';
-import Calc from '../../components/tools/Calc.astro';
-import TextTools from '../../components/tools/TextTools.astro';
-import PdfRotate from '../../components/tools/PdfRotate.astro';
+import ToolPage from '../../components/ToolPage.astro';
 import SizeLinks from '../../components/SizeLinks.astro';
-import RejectionChecker from '../../components/tools/RejectionChecker.astro';
-import FormKit from '../../components/tools/FormKit.astro';
-import PrintSheet from '../../components/tools/PrintSheet.astro';
-import SignClean from '../../components/tools/SignClean.astro';
-import RentReceipt from '../../components/tools/RentReceipt.astro';
-import IncomeTax from '../../components/tools/IncomeTax.astro';
-import Biodata from '../../components/tools/Biodata.astro';
-import SolarCalc from '../../components/tools/SolarCalc.astro';
-import Transcript from '../../components/tools/Transcript.astro';
 import { alternatesFor, isGlobal } from '../../data/langs';
-import { HI_SLUGS } from '../../data/hi';
-import { MR_SLUGS } from '../../data/mr';
-import { TOOLS, CATS, toolIcon, seoTitle, type Tool } from '../../data/tools';
+import { TOOLS, CATS, seoTitle, type Tool } from '../../data/tools';
 
 export function getStaticPaths() {
   return TOOLS.map((t) => ({ params: { slug: t.slug }, props: { t } }));
 }
 const { t } = Astro.props as { t: Tool };
 const cat = CATS[t.cat];
-const related = TOOLS.filter((x) => x.cat === t.cat && x.slug !== t.slug).slice(0, 8);
+const related = TOOLS.filter((x) => x.cat === t.cat && x.slug !== t.slug);
 const steps = t.steps ?? [
-  'Open the tool above — it loads instantly, no sign-up.',
   'Choose your file or enter your details.',
   'Adjust the options; the result updates live.',
   'Download the result. Nothing was uploaded anywhere.',
@@ -55,76 +30,21 @@ const jsonld = [
     { '@type': 'ListItem', position: 2, name: cat.name, item: `${site}/category/${t.cat}/` },
     { '@type': 'ListItem', position: 3, name: t.name } ] },
 ];
+const alt = alternatesFor(t.slug);
+const langs = [
+  ...(alt?.hi ? [{ href: alt.hi, lang: 'hi', name: 'हिंदी' }] : []),
+  ...(alt?.mr ? [{ href: alt.mr, lang: 'mr', name: 'मराठी' }] : []),
+  ...(alt?.world ?? []),
+];
+const more = {
+  title: `Other ${cat.name}`,
+  links: related.slice(0, 8).map((x) => ({ href: `/tools/${x.slug}/`, label: x.name })),
+  all: { href: `/category/${t.cat}/`, label: `See all ${related.length + 1}` },
+};
 ---
-<Base title={seoTitle(t)} description={t.desc} alternates={alternatesFor(t.slug)} jsonld={jsonld} crumbs={[[cat.name, `/category/${t.cat}/`], [t.name]]} active={t.cat} tool={t.slug}>
-  <div class="tool-head">
-    <span class="tile lg" style={`--c:${cat.color}`}><Icon name={toolIcon(t)} size={26} /></span>
-    <div class="tt">
-      <a class="cat-link" href={`/category/${t.cat}/`}>{cat.name}</a>
-      <h1>{t.name}</h1>
-    </div>
-    <div class="acts"><button class="star" id="star" data-slug={t.slug} aria-pressed="false"><Icon name="star" size={16} /><span>Save</span></button></div>
-  </div>
-  <p class="tool-lede">{t.desc} <span class="hi">{t.hi}</span></p>
-  {HI_SLUGS.has(t.slug) && <p class="lang-alt"><a href={`/hi/${t.slug}/`} hreflang="hi" lang="hi">यह पेज हिंदी में पढ़ें</a></p>}
-  {MR_SLUGS.has(t.slug) && <p class="lang-alt"><a href={`/mr/${t.slug}/`} hreflang="mr" lang="mr">हे पान मराठीत वाचा</a></p>}
-  {alternatesFor(t.slug)?.world && <p class="lang-alt">{alternatesFor(t.slug)!.world!.map((w, i) => <>{i > 0 && ' · '}<a href={w.href} hreflang={w.lang} lang={w.lang}>{w.name}</a></>)}</p>}
-  {t.note && <p class="note"><Icon name="info" size={18} /><span>{t.note}</span></p>}
-
-  <div class="workspace">
-    {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
-    {t.kind === 'pdf-merge' && <PdfMerge />}
-    {t.kind === 'pdf-split' && <PdfSplit />}
-    {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
-    {t.kind === 'pdf-to-jpg' && <PdfToJpg />}
-    {t.kind === 'images-to-pdf' && <ImagesToPdf />}
-    {t.kind === 'gst-invoice' && <GstInvoice />}
-    {t.kind === 'upi-qr' && <Qr upi />}
-    {t.kind === 'qr' && <Qr />}
-    {t.kind === 'pdf-rotate' && <PdfRotate />}
-    {t.kind === 'rejection-checker' && <RejectionChecker />}
-    {t.kind === 'form-kit' && <FormKit />}
-    {t.kind === 'print-sheet' && <PrintSheet />}
-    {t.kind === 'sign-clean' && <SignClean />}
-    {t.kind === 'rent-receipt' && <RentReceipt />}
-    {t.kind === 'income-tax' && <IncomeTax />}
-    {t.kind === 'biodata' && <Biodata />}
-    {t.kind === 'solar' && <SolarCalc />}
-    {t.kind === 'transcript' && <Transcript cfg={t.cfg} />}
-    {(['emi', 'gst-calc', 'sip', 'age', 'cgpa'] as string[]).includes(t.kind) && <Calc kind={t.kind} />}
-    {(t.kind === 'word-count' || t.kind === 'json') && <TextTools kind={t.kind} />}
-    <div class="statusbar"><span class="st"><span class="dot"></span>Ready</span><span>{t.cfg?.source === 'youtube' ? 'Your text stays in this browser. The video plays from YouTube.' : 'Runs in this browser. Nothing is uploaded.'}</span>{t.kind !== 'transcript' && <span class="r"><Icon name="offline" size={14} /> Works offline</span>}</div>
-  </div>
-
-  {t.sources && <p class="sources">Official source, checked {t.checked}: {t.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}. Rules change, so open it before you apply.</p>}
-
-  {t.group && <SizeLinks t={t} />}
-
-  <Trust video={t.kind === 'transcript'} />
-
-  <div class="below">
-    <section>
-      <h2>How to use</h2>
-      <ol>{steps.map((s) => <li>{s}</li>)}</ol>
-    </section>
-    <section>
-      <h2>Questions</h2>
-      {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
-    </section>
-  </div>
-
-  {related.length > 0 && <>
-    <div class="sec-h"><div><h2>More {cat.short.toLowerCase()} tools</h2></div><a class="more" href={`/category/${t.cat}/`}>All {TOOLS.filter((x) => x.cat === t.cat).length}</a></div>
-    <ToolList tools={related.slice(0, 6)} compact />
-  </>}
-
-  <script>
-    import { toggleFav, isFav, pushRecent } from '../../lib/store';
-    import { toast } from '../../lib/toast';
-    const b = document.getElementById('star')!;
-    const slug = b.dataset.slug!;
-    const paint = () => { const f = isFav(slug); b.setAttribute('aria-pressed', String(f)); b.querySelector('span')!.textContent = f ? 'Saved' : 'Save'; };
-    b.addEventListener('click', () => { toggleFav(slug); paint(); toast(isFav(slug) ? 'Saved to your tools' : 'Removed from saved', 'info'); });
-    paint(); pushRecent(slug);
-  </script>
+<Base title={seoTitle(t)} description={t.desc} alternates={alt} jsonld={jsonld} tool={t.slug}>
+  <ToolPage t={t} h1={t.name} lede={t.desc} steps={steps} faq={faq} back={{ href: `/category/${t.cat}/`, label: cat.name }} langs={langs} more={more}>
+    {t.sources && <p class="sources">Official source, checked {t.checked}: {t.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}. Rules change, so open it before you apply.</p>}
+    {t.group && <SizeLinks t={t} />}
+  </ToolPage>
 </Base>

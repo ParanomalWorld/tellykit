@@ -94,6 +94,9 @@ export function download(blob: Blob, name: string) {
   if (!supportNudge()) shareBar();
 }
 
+/** Offers sit under the finished result, never on top of it. */
+const reveal = (el: HTMLElement) => { document.querySelector('.workspace')?.append(el); el.hidden = false; };
+
 /** After a download: offer a WhatsApp share and, where it makes sense, the next tool. Once per page. */
 let shared = false;
 function shareBar() {
@@ -104,9 +107,7 @@ function shareBar() {
   shared = true;
   const url = location.origin + location.pathname;
   const title = document.querySelector('h1')?.textContent?.trim() || 'ZutPat';
-  const transcript = !!document.getElementById('tx');
-  if (transcript) el.querySelector('.tx b')!.textContent = 'Done. Know someone who would use this?';
-  (el.querySelector('[data-share-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(`${title} - ${transcript ? 'free, no sign-up' : 'free, phone pe chal jata hai, photo kahin upload nahi hoti'}: ${url}`)}`;
+  (el.querySelector('[data-share-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(`${title} - free, no sign-up, and your files are not uploaded: ${url}`)}`;
   const m = location.pathname.match(/^\/tools\/(ssc|ibps|sbi|upsc|neet|rrb|pan-card|mpsc|mht-cet)-photo-resizer\/?$/);
   if (m) {
     const box = el.querySelector('[data-share-next]') as HTMLElement;
@@ -114,7 +115,7 @@ function shareBar() {
     a.href = `/tools/${m[1]}-signature-resizer/`; a.textContent = 'resize your signature too';
     box.hidden = false;
   }
-  setTimeout(() => { el.hidden = false; }, 900);
+  setTimeout(() => reveal(el), 900);
   el.querySelectorAll('[data-share-x],[data-share-wa]').forEach((b) => b.addEventListener('click', () => { el.hidden = true; }, { once: true }));
 }
 
@@ -127,7 +128,7 @@ function supportNudge(): boolean {
     const el = document.getElementById('nudge');
     if (!el) return false;
     localStorage.setItem('zp-nudge', String(Date.now()));
-    setTimeout(() => { el.hidden = false; }, 1200);
+    setTimeout(() => reveal(el), 1200);
     el.querySelectorAll('[data-nudge-x],[data-nudge-go]').forEach((b) => b.addEventListener('click', () => { el.hidden = true; }, { once: true }));
     return true;
   } catch { return false; }

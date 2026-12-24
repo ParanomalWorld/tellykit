@@ -1,0 +1,62 @@
+---
+// The frame of every tool page, in every language. In order: what this does, the tool, one line about
+// privacy, then help and related tools, closed until someone opens them.
+// The blocks are direct children of <main> because the print styles in global.css rely on it.
+import Icon from './Icon.astro';
+import ToolWorkspace from './ToolWorkspace.astro';
+import { CATS, type Tool } from '../data/tools';
+import { EXAMS, examPart } from '../data/jobs';
+import { UI, type Lang } from '../data/ui';
+interface Props {
+  t: Tool; lang?: Lang; h1: string; lede: string; steps: string[]; faq: [string, string][];
+  /** Link above the title. */
+  back?: { href: string; label: string };
+  /** The same page in other languages. */
+  langs?: { href: string; lang: string; name: string }[];
+  more: { title: string; all?: { href: string; label: string }; links: { href: string; label: string }[] };
+}
+const { t, lang = 'en', h1, lede, steps, faq, back, langs = [], more } = Astro.props;
+const ui = UI[lang];
+const TYPED = ['gst-invoice', 'upi-qr', 'qr', 'emi', 'gst-calc', 'sip', 'word-count', 'json', 'age', 'cgpa', 'rent-receipt', 'income-tax', 'biodata', 'solar'];
+const promise = t.cfg?.source === 'youtube' ? ui.youtube : TYPED.includes(t.kind) || t.cfg?.source === 'text' ? ui.typed : ui.file;
+const part = lang === 'en' ? examPart(t) : null;
+const parts = part ? EXAMS.get(part.exam)! : [];
+---
+<div class="tool-head" style={`--c:${CATS[t.cat].color}`}>
+  <div class="tool-nav">
+    {back && <a class="back" href={back.href}><Icon name="chevron" size={14} />{back.label}</a>}
+    {langs.length > 0 && <span class="langs">{langs.map((l) => <a href={l.href} hreflang={l.lang} lang={l.lang}>{l.name}</a>)}</span>}
+  </div>
+  <h1>{h1}</h1>
+  <p class="tool-lede">{lede}</p>
+</div>
+{parts.length > 1 && <nav class="parts" aria-label={`Files for the ${part!.exam} form`}>
+  {parts.map((p) => <a href={`/tools/${p.t.slug}/`} aria-current={p.t.slug === t.slug ? 'page' : undefined}>{p.part}</a>)}
+</nav>}
+{t.note && <p class="note"><Icon name="info" size={18} /><span>{t.note}</span></p>}
+
+<ToolWorkspace t={t} lang={lang} />
+
+<div class="promise">
+  <Icon name="lock" size={18} /><span><b>{promise}</b> {ui.free}</span>
+  <button type="button" class="save" id="star" data-slug={t.slug} data-on={ui.saved} data-off={ui.save} aria-pressed="false"><Icon name="star" size={16} /><span>{ui.save}</span></button>
+</div>
+
+<slot />
+
+<section class="help">
+  <details><summary><h2>{ui.how}</h2></summary><ol>{steps.map((s) => <li>{s}</li>)}</ol>{lang === 'en' && <p class="muted" lang="hi">{t.hi}</p>}</details>
+  {faq.map(([q, a]) => <details><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
+  {more.links.length > 0 && <details><summary><h2>{more.title}</h2></summary>
+    <ul class="links">{more.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}{more.all && <li><a class="all" href={more.all.href}>{more.all.label}</a></li>}</ul>
+  </details>}
+</section>
+
+<script>
+  import { toggleFav, isFav, pushRecent } from '../lib/store';
+  const b = document.getElementById('star')!;
+  const slug = b.dataset.slug!;
+  const paint = () => { const f = isFav(slug); b.setAttribute('aria-pressed', String(f)); b.querySelector('span')!.textContent = (f ? b.dataset.on : b.dataset.off)!; };
+  b.addEventListener('click', () => { toggleFav(slug); paint(); });
+  paint(); pushRecent(slug);
+</script>
