@@ -15,6 +15,7 @@
 <script>
   import { download } from '../../lib/common';
   import { decode, frame, toBlob } from '../../lib/image';
+  import { allowHeic } from '../../lib/heic';
   import { toast } from '../../lib/toast';
   const root = document.getElementById('bd')!;
   const q = <T extends HTMLElement = HTMLInputElement>(id: string) => root.querySelector('#' + id) as T;
@@ -86,6 +87,7 @@
     paint();
   });
   lang.addEventListener('change', () => { fields(); paint(); });
+  allowHeic(q('bd-ph') as HTMLInputElement);
   q('bd-ph').addEventListener('change', async () => {
     const f = q('bd-ph').files?.[0];
     if (!f) { photo = null; paint(); return; }

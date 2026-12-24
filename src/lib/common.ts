@@ -1,4 +1,5 @@
 import { toast } from './toast';
+import { allowHeic, looksHeic } from './heic';
 // Shared helpers used by every tool.
 
 export function $(sel: string, root: ParentNode = document) {
@@ -11,8 +12,9 @@ export function $in<T extends HTMLElement = HTMLInputElement>(sel: string, root:
 /** Wire a .drop element: click to pick, drag & drop, paste (Ctrl/⌘+V), sample file, and hand-off from the home page. */
 export function dropzone(el: HTMLElement, onFiles: (files: File[]) => void) {
   const input = el.querySelector('input[type=file]') as HTMLInputElement;
+  allowHeic(input);
   const accept = (input.accept || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const ok = (f: File) => !accept.length || accept.some((a) => a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a);
+  const ok = (f: File) => !accept.length || accept.some((a) => a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) || (a === 'image/*' && looksHeic(f)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a);
   const take = (fs: File[]) => {
     const good = fs.filter(ok);
     if (!good.length) { toast(`This tool needs ${el.dataset.kind || 'a different file type'}.`, 'err'); return; }
