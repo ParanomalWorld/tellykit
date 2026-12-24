@@ -68,11 +68,13 @@ import ic_mic from '@phosphor-icons/core/assets/duotone/microphone-duotone.svg?r
 import ic_translate from '@phosphor-icons/core/assets/duotone/translate-duotone.svg?raw';
 import ic_article from '@phosphor-icons/core/assets/duotone/article-duotone.svg?raw';
 import ic_list from '@phosphor-icons/core/assets/duotone/list-bullets-duotone.svg?raw';
+import ic_mindmap from '@phosphor-icons/core/assets/duotone/tree-structure-duotone.svg?raw';
+import ic_question from '@phosphor-icons/core/assets/duotone/question-duotone.svg?raw';
 import ic_subs from '@phosphor-icons/core/assets/duotone/subtitles-duotone.svg?raw';
 import ic_play from '@phosphor-icons/core/assets/duotone/play-circle-duotone.svg?raw';
 
 const RAW: Record<string, string> = {
-  'video': ic_video, 'captions': ic_captions, 'mic': ic_mic, 'translate': ic_translate, 'article': ic_article, 'list': ic_list, 'subs': ic_subs, 'play': ic_play,
+  'video': ic_video, 'captions': ic_captions, 'mic': ic_mic, 'translate': ic_translate, 'article': ic_article, 'list': ic_list, 'subs': ic_subs, 'mindmap': ic_mindmap, 'question': ic_question, 'play': ic_play,
   coffee, 'user': ic_user, 'signout': ic_signout, 'bell': ic_bell, 'folder': ic_folder, 'ai': ic_ai, 'google': ic_google,
   'search': i0,
   'menu': i1,

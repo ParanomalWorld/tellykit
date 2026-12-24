@@ -11,7 +11,7 @@ const media = source === 'audio' || source === 'video';
 const L = TX[lang];
 const langs = [['english', 'English'], ['hindi', 'Hindi'], ['marathi', 'Marathi'], ['urdu', 'Urdu'], ['bengali', 'Bengali'], ['tamil', 'Tamil'], ['telugu', 'Telugu'], ['gujarati', 'Gujarati'], ['kannada', 'Kannada'], ['malayalam', 'Malayalam'], ['punjabi', 'Punjabi'], ['spanish', 'Spanish'], ['portuguese', 'Portuguese'], ['french', 'French'], ['german', 'German'], ['italian', 'Italian'], ['dutch', 'Dutch'], ['russian', 'Russian'], ['arabic', 'Arabic'], ['turkish', 'Turkish'], ['indonesian', 'Indonesian'], ['vietnamese', 'Vietnamese'], ['chinese', 'Chinese'], ['japanese', 'Japanese'], ['korean', 'Korean']];
 const to = [['hi', 'Hindi'], ['mr', 'Marathi'], ['en', 'English'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['gu', 'Gujarati'], ['kn', 'Kannada'], ['ur', 'Urdu'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['fr', 'French'], ['de', 'German'], ['ar', 'Arabic'], ['ru', 'Russian'], ['id', 'Indonesian'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
-const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, 'list'], ['article', L.article, 'article'], ['translate', L.translate, 'translate']];
+const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, 'list'], ['article', L.article, 'article'], ['map', L.map, 'mindmap'], ['quiz', L.quiz, 'question'], ['translate', L.translate, 'translate']];
 ---
 <div class="panel tx" id="tx" data-source={source} data-tab={tab} data-times={cfg.times === false ? '0' : '1'} data-lang={lang} data-text={JSON.stringify(L)}>
   <div id="in">
@@ -88,7 +88,7 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
       </div>
       <div id="sum"></div>
       <div class="tx-ai hidden" id="ai"><p class="muted">{L.aiNote}</p><button class="btn sm" id="ai-go"><Icon name="ai" size={17} /> {L.aiGo}</button><div class="ai-out" id="ai-out" aria-live="polite"></div></div>
-      <div class="tx-app"><span class="lbl">{L.app}</span><p class="muted">{L.appNote}</p><div class="row"><button class="btn ghost sm" data-ask="summary">{L.askSummary}</button><button class="btn ghost sm" data-ask="quiz">{L.askQuiz}</button><button class="btn ghost sm" data-ask="cards">{L.askCards}</button></div></div>
+      <div class="tx-app"><span class="lbl">{L.app}</span><p class="muted">{L.appNote}</p><div class="row"><button class="btn ghost sm" data-ask="summary">{L.askSummary}</button></div></div>
     </section>
 
     <section class="tabp hidden" role="tabpanel" id="p-article" aria-labelledby="t-article">
@@ -96,6 +96,19 @@ const tabs = [['transcript', L.transcript, 'captions'], ['summary', L.summary, '
       <p class="muted">{L.draft}</p>
       <div class="tx-body tx-doc" id="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes"></div>
       <div class="tx-app"><span class="lbl">{L.app}</span><div class="row"><button class="btn ghost sm" data-ask="article">{L.askBlog}</button><button class="btn ghost sm" data-ask="notes">{L.askNotes}</button></div></div>
+    </section>
+
+    <section class="tabp hidden" role="tabpanel" id="p-map" aria-labelledby="t-map">
+      <div class="row tx-tools"><button class="btn ghost sm" id="map-png"><Icon name="download" size={16} /> PNG</button><button class="btn ghost sm" data-dl="map-svg"><Icon name="download" size={16} /> SVG</button><button class="btn ghost sm" data-copy="map"><Icon name="copy" size={16} /> {L.copy}</button></div>
+      <p class="muted">{L.mapNote}</p>
+      <div class="tx-map" id="map" tabindex="0" role="region" aria-label={L.map}></div>
+    </section>
+
+    <section class="tabp hidden" role="tabpanel" id="p-quiz" aria-labelledby="t-quiz">
+      <div class="row tx-tools"><button class="btn ghost sm" data-copy="quiz"><Icon name="copy" size={16} /> {L.copy}</button><button class="btn ghost sm" data-dl="quiz"><Icon name="download" size={16} /> {L.download}</button><b id="score" aria-live="polite"></b></div>
+      <p class="muted">{L.quizNote}</p>
+      <ol class="tx-quiz" id="quiz"></ol>
+      <div class="tx-app"><span class="lbl">{L.app}</span><p class="muted">{L.appNote}</p><div class="row"><button class="btn ghost sm" data-ask="quiz">{L.askQuiz}</button><button class="btn ghost sm" data-ask="cards">{L.askCards}</button></div></div>
     </section>
 
     <section class="tabp hidden" role="tabpanel" id="p-translate" aria-labelledby="t-translate">

@@ -212,7 +212,7 @@ function topics(units: Unit[], max: number): string[] {
  * Extractive summary: picks the speaker's own most representative sentences.
  * The transcript is cut into equal parts and each part gives its best sentences, so the end of a long video is not ignored.
  */
-export function summarise(segs: Seg[], size: 'short' | 'medium' | 'long' = 'medium'): Summary {
+export function summarise(segs: Seg[], size: 'short' | 'medium' | 'long' = 'medium', perPart = 220): Summary {
   const units = toUnits(segs);
   if (!units.length) return { points: [], topics: [], sections: [] };
   const lists = units.map((u) => content(u.s));
@@ -254,7 +254,7 @@ export function summarise(segs: Seg[], size: 'short' | 'medium' | 'long' = 'medi
   const points = [...taken].sort((a, b) => a - b).map((i) => units[i]);
 
   // Sections: equal parts, each named by the words used there more than elsewhere.
-  const parts = Math.max(1, Math.min(8, Math.round(total / 220), units.length));
+  const parts = Math.max(1, Math.min(8, Math.round(total / perPart), units.length));
   const cuts = Array.from({ length: parts + 1 }, (_, p) => Math.floor((p * units.length) / parts));
   const sections = parts < 2 ? [] : cuts.slice(0, -1).map((from, p): Section => {
     const to = cuts[p + 1];
@@ -270,6 +270,57 @@ export function summarise(segs: Seg[], size: 'short' | 'medium' | 'long' = 'medi
     };
   });
   return { points, topics: topics(units, 10), sections };
+}
+
+// ---------- Questions ----------
+
+export type Question = { t: number; before: string; after: string; options: string[]; right: number };
+
+/**
+ * Fill-in-the-blank questions: a sentence the speaker said, with one main word taken out.
+ * The wrong options are other main words from the same transcript, so nothing is invented.
+ */
+export function questions(segs: Seg[], max = 10): Question[] {
+  const units = toUnits(segs);
+  const lists = units.map((u) => content(u.s).filter((w) => !/['’]/.test(w) && [...w].length > (/[^\u0000-\u024f]/.test(w) ? 2 : 3)));
+  const freq = count(lists.flat());
+  const alike = (a: string, b: string) => { const n = Math.max(3, Math.min(a.length, b.length) - 2); return a.slice(0, n) === b.slice(0, n); };
+  const worth = (w: string) => (freq.get(w)! > 1 ? Math.sqrt(freq.get(w)!) : 0.5) * Math.min([...w].length, 9);
+  const pool = [...freq.keys()].sort((a, b) => worth(b) - worth(a)).slice(0, 60);
+  if (pool.length < 4) return [];
+
+  const out: Question[] = [];
+  const used = new Set<string>();
+  const make = (i: number): Question | null => {
+    const s = units[i].s, n = words(s).length;
+    if (n < 6 || n > 34 || /--|…|\?$/.test(s)) return null;
+    for (const w of [...new Set(lists[i])].sort((a, b) => worth(b) - worth(a))) {
+      if (used.has(w)) continue;
+      const hit = [...s.matchAll(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'giu'))];
+      if (hit.length !== 1) continue; // said twice in the sentence: the answer would show
+      const wrong: string[] = [];
+      for (let k = 0; k < pool.length && wrong.length < 3; k++) {
+        const o = pool[(k + i) % pool.length];
+        if (!alike(o, w) && !lists[i].includes(o) && !wrong.some((x) => alike(x, o))) wrong.push(o);
+      }
+      if (wrong.length < 3) continue;
+      used.add(w);
+      const right = (out.length * 3 + w.length) % 4, at = hit[0].index!;
+      const options = [...wrong]; options.splice(right, 0, w);
+      return { t: units[i].t, before: s.slice(0, at), after: s.slice(at + hit[0][0].length), options, right };
+    }
+    return null;
+  };
+
+  // One from each equal part, so the questions cover the whole video.
+  const want = Math.min(max, Math.floor(units.length / 2));
+  for (let p = 0; p < want; p++) {
+    const from = Math.floor((p * units.length) / want), to = Math.floor(((p + 1) * units.length) / want);
+    const order = Array.from({ length: to - from }, (_, k) => from + k)
+      .sort((a, b) => Math.max(0, ...lists[b].map(worth)) - Math.max(0, ...lists[a].map(worth)));
+    for (const i of order) { const x = make(i); if (x) { out.push(x); break; } }
+  }
+  return out;
 }
 
 /** Cut long text at spaces, for tools with an input limit. */

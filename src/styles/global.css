@@ -599,6 +599,17 @@ a.sz:hover { border-color: var(--ink); }
 .tx-ai .muted, .tx-app .muted { margin: 4px 0 12px; font-size: 14px; }
 .tx-app .row { margin-top: 10px; }
 .tx-ai .ai-out:not(:empty) { margin: 14px 0 0; }
+.tx-map { overflow: auto; max-height: 640px; border: 1px solid var(--rule); border-radius: var(--r); background: #f7f8fb; }
+.tx-map svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.tx-map [data-seek] { cursor: pointer; }
+.tx-map > .muted { margin: 0; padding: 16px; color: #56607a; }
+.tx-quiz { margin: 0; padding: 0; list-style-position: inside; display: grid; gap: 12px; }
+.tx-quiz li { padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); }
+.tx-quiz li > p { display: inline; line-height: 1.55; overflow-wrap: anywhere; }
+.tx-quiz .tx-topics, .tx-where { margin-top: 12px; }
+.tx-quiz .sz:disabled { cursor: default; }
+.tx-quiz .sz.ok { background: var(--green); border-color: var(--green); color: #fff; }
+.tx-quiz .sz.no { background: var(--red); border-color: var(--red); color: #fff; }
 .tx-doc { background: var(--sheet); padding: 20px 24px; max-height: 620px; }
 .tx-doc p, .tx-doc ul { display: block; line-height: 1.65; margin: 0 0 12px; }
 .tx-doc h2 { margin: 0 0 12px; }
