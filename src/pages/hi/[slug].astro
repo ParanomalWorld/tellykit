@@ -6,6 +6,7 @@ import Icon from '../../components/Icon.astro';
 import ImageTool from '../../components/tools/ImageTool.astro';
 import PdfCompress from '../../components/tools/PdfCompress.astro';
 import SolarCalc from '../../components/tools/SolarCalc.astro';
+import Transcript from '../../components/tools/Transcript.astro';
 import { TOOLS, CATS, toolIcon, bySlug } from '../../data/tools';
 import { HI, type HiPage } from '../../data/hi';
 import { alternatesFor } from '../../data/langs';
@@ -39,10 +40,11 @@ const jsonld = [
     {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
     {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
     {t.kind === 'solar' && <SolarCalc />}
-    <div class="statusbar"><span class="st"><span class="dot"></span>तैयार</span><span>इसी ब्राउज़र में चलता है। कुछ भी अपलोड नहीं होता।</span><span class="r"><Icon name="offline" size={14} /> ऑफलाइन भी चलता है</span></div>
+    {t.kind === 'transcript' && <Transcript cfg={t.cfg} lang="hi" />}
+    <div class="statusbar"><span class="st"><span class="dot"></span>तैयार</span><span>{t.cfg?.source === 'youtube' ? 'आपका टेक्स्ट इसी ब्राउज़र में रहता है। वीडियो YouTube से चलता है।' : 'इसी ब्राउज़र में चलता है। कुछ भी अपलोड नहीं होता।'}</span>{t.kind !== 'transcript' && <span class="r"><Icon name="offline" size={14} /> ऑफलाइन भी चलता है</span>}</div>
   </div>
 
-  <Trust />
+  <Trust video={t.kind === 'transcript'} />
 
   <div class="below">
     <section>

@@ -1,0 +1,118 @@
+---
+// One workspace for every transcript tool. `source` decides how the words get in, `tab` which result opens first.
+import Icon from '../Icon.astro';
+import Dropzone from '../Dropzone.astro';
+import type { TranscriptCfg } from '../../data/video';
+interface Props { cfg: TranscriptCfg; lang?: 'en' | 'hi' }
+const { cfg, lang = 'en' } = Astro.props;
+const { source, tab } = cfg;
+const media = source === 'audio' || source === 'video';
+const L = lang === 'hi' ? {
+  link: 'YouTube वीडियो का लिंक', open: 'वीडियो खोलें', another: 'दूसरा वीडियो',
+  s1: 'YouTube पर वीडियो खोलें', s1b: 'YouTube खोलें', s2: 'वीडियो के नीचे <b>...more</b> दबाएँ, फिर <b>Show transcript</b>', s3: 'पूरी ट्रांसक्रिप्ट चुनकर कॉपी करें और यहाँ पेस्ट करें',
+  paste: 'कॉपी की हुई ट्रांसक्रिप्ट यहाँ पेस्ट करें', pasteBtn: 'पेस्ट करें', file: '.srt, .vtt या .txt फाइल खोलें', sample: 'सैंपल देखें',
+  phone: 'फोन पर वीडियो को YouTube ऐप में नहीं, ब्राउज़र में खोलें और मेन्यू से Desktop site चुनें।',
+} : {
+  link: 'YouTube video link', open: 'Open video', another: 'Another video',
+  s1: 'Open the video on YouTube', s1b: 'Open YouTube', s2: 'Under the video press <b>...more</b>, then <b>Show transcript</b>', s3: 'Select the whole transcript, copy it and paste it here',
+  paste: 'Paste the copied transcript here', pasteBtn: 'Paste', file: 'Open a .srt, .vtt or .txt file', sample: 'Try a sample',
+  phone: 'On a phone, open the video in your browser instead of the YouTube app, and choose Desktop site from the browser menu.',
+};
+const langs = [['english', 'English'], ['hindi', 'Hindi'], ['marathi', 'Marathi'], ['urdu', 'Urdu'], ['bengali', 'Bengali'], ['tamil', 'Tamil'], ['telugu', 'Telugu'], ['gujarati', 'Gujarati'], ['kannada', 'Kannada'], ['malayalam', 'Malayalam'], ['punjabi', 'Punjabi'], ['spanish', 'Spanish'], ['portuguese', 'Portuguese'], ['french', 'French'], ['german', 'German'], ['italian', 'Italian'], ['dutch', 'Dutch'], ['russian', 'Russian'], ['arabic', 'Arabic'], ['turkish', 'Turkish'], ['indonesian', 'Indonesian'], ['vietnamese', 'Vietnamese'], ['chinese', 'Chinese'], ['japanese', 'Japanese'], ['korean', 'Korean']];
+const to = [['hi', 'Hindi'], ['mr', 'Marathi'], ['en', 'English'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['gu', 'Gujarati'], ['kn', 'Kannada'], ['ur', 'Urdu'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['fr', 'French'], ['de', 'German'], ['ar', 'Arabic'], ['ru', 'Russian'], ['id', 'Indonesian'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
+const tabs = [['transcript', 'Transcript', 'captions'], ['summary', 'Summary', 'list'], ['article', 'Notes', 'article'], ['translate', 'Translate', 'translate']];
+---
+<div class="panel tx" id="tx" data-source={source} data-tab={tab} data-times={cfg.times === false ? '0' : '1'}>
+  <div id="in">
+    {source === 'youtube' && <>
+      <form class="tx-link" id="link-form">
+        <label class="lbl" for="link">{L.link}</label>
+        <div class="tx-link-row">
+          <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..." />
+          <button class="btn" type="submit"><Icon name="play" size={19} /> {L.open}</button>
+        </div>
+      </form>
+      <ol class="tx-steps hidden" id="guide">
+        <li><span>{L.s1}</span><a class="btn sm" id="yt-open" target="_blank" rel="noopener">{L.s1b} <Icon name="arrow" size={15} /></a></li>
+        <li><span set:html={L.s2} /></li>
+        <li><span>{L.s3}</span></li>
+      </ol>
+    </>}
+    {media ? <>
+      <Dropzone accept={source === 'audio' ? 'audio/*,video/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.flac,.amr' : 'video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v'} title={source === 'audio' ? 'Drop an audio file' : 'Drop a video file'} sub={source === 'audio' ? 'MP3, M4A, WAV, OGG or a WhatsApp voice note' : 'MP4, MOV or WebM. Only its sound is read'} kind="an audio or video file" />
+      <div class="row tx-opts">
+        <div class="field"><label for="sp-lang">Language spoken</label><select id="sp-lang">{langs.map(([v, n]) => <option value={v} selected={lang === 'hi' ? v === 'hindi' : v === 'english'}>{n}</option>)}</select></div>
+        <div class="field"><label for="sp-model">Quality</label><select id="sp-model"><option value="whisper-tiny">Fast, 41 MB download</option><option value="whisper-base" selected>Better, 77 MB download</option><option value="whisper-small">Best and slowest, 249 MB download</option></select></div>
+        <button class="btn" id="sp-go" disabled>Make transcript</button>
+      </div>
+      <label class="tx-check"><input type="checkbox" id="sp-en" /> Translate the speech into English</label>
+      <div class="tx-prog hidden" id="prog"><div class="tx-bar"><i></i></div><p class="muted" id="prog-t" aria-live="polite"></p><button class="btn ghost sm" id="sp-stop">Stop</button></div>
+    </> : <div class="tx-paste">
+      <label class="lbl" for="raw">{L.paste}</label>
+      <textarea class="big" id="raw" spellcheck="false" placeholder={source === 'file' ? '1\n00:00:01,000 --> 00:00:04,000\nHello and welcome.' : '0:00 Hello and welcome\n0:04 Today we will talk about...'}></textarea>
+      <div class="row tx-in-acts">
+        <button class="btn sm" id="paste">{L.pasteBtn}</button>
+        <button class="btn ghost sm" id="pick">{L.file}</button>
+        <button class="btn ghost sm" id="sample">{L.sample}</button>
+        <input type="file" id="file" accept=".srt,.vtt,.txt,.sbv,text/plain,text/vtt" hidden />
+      </div>
+      {source === 'youtube' && <p class="muted tx-phone">{L.phone}</p>}
+    </div>}
+    <p id="msg" class="err hidden" role="alert"></p>
+  </div>
+
+  <div class="hidden" id="out">
+    <div class="tx-top">
+      <div><b id="ttl"></b><span class="muted" id="meta"></span></div>
+      <button class="btn ghost sm" id="reset"><Icon name="refresh" size={16} /> Start again</button>
+    </div>
+    <div class="tx-player hidden" id="player"></div>
+    <div class="tabs" role="tablist" aria-label="Results">
+      {tabs.map(([k, n, i]) => <button type="button" role="tab" id={`t-${k}`} aria-controls={`p-${k}`} aria-selected="false" data-t={k}><Icon name={i} size={17} /> {n}</button>)}
+    </div>
+
+    <section class="tabp" role="tabpanel" id="p-transcript" aria-labelledby="t-transcript">
+      <div class="row tx-tools">
+        <input id="find" type="search" placeholder="Find a word" aria-label="Find a word in the transcript" />
+        <label class="tx-check" id="times-l"><input type="checkbox" id="times" /> Show times</label>
+        <label class="tx-check"><input type="checkbox" id="paras" /> Paragraphs</label>
+        <button class="btn ghost sm" data-copy="transcript"><Icon name="copy" size={16} /> Copy</button>
+      </div>
+      <div class="tx-body" id="lines" tabindex="0"></div>
+      <div class="row tx-dl"><span class="lbl">Download</span><button class="btn sm" data-dl="txt">TXT</button><button class="btn sm" data-dl="srt">SRT</button><button class="btn sm" data-dl="vtt">VTT</button><button class="btn sm" data-dl="csv">CSV for Excel</button></div>
+    </section>
+
+    <section class="tabp hidden" role="tabpanel" id="p-summary" aria-labelledby="t-summary">
+      <div class="row tx-tools">
+        <select id="size" aria-label="Summary length" class="btn ghost sm"><option value="short">Short</option><option value="medium" selected>Medium</option><option value="long">Long</option></select>
+        <button class="btn ghost sm" data-copy="summary"><Icon name="copy" size={16} /> Copy</button>
+        <button class="btn ghost sm" data-dl="summary"><Icon name="download" size={16} /> Download</button>
+      </div>
+      <div id="sum"></div>
+      <div class="tx-ai hidden" id="ai"><p class="muted">Your browser has its own AI and can write this summary in new words. It runs on your computer. The first time, the browser downloads its AI model.</p><button class="btn sm" id="ai-go"><Icon name="ai" size={17} /> Write it with browser AI</button><div class="ai-out" id="ai-out" aria-live="polite"></div></div>
+      <div class="tx-app"><span class="lbl">Use your own AI app</span><p class="muted">Copies the transcript with a ready question. Open the app and paste.</p><div class="row"><button class="btn ghost sm" data-ask="summary">Copy for a summary</button><button class="btn ghost sm" data-ask="quiz">Copy for a quiz</button><button class="btn ghost sm" data-ask="cards">Copy for flashcards</button></div></div>
+    </section>
+
+    <section class="tabp hidden" role="tabpanel" id="p-article" aria-labelledby="t-article">
+      <div class="row tx-tools"><button class="btn ghost sm" data-copy="article"><Icon name="copy" size={16} /> Copy</button><button class="btn ghost sm" data-dl="article"><Icon name="download" size={16} /> Download</button><button class="btn ghost sm" id="print"><Icon name="printer" size={16} /> Print or save as PDF</button></div>
+      <p class="muted">A draft in the speaker's own words, cut into headed parts. Edit it here before you copy.</p>
+      <div class="tx-body tx-doc" id="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes"></div>
+      <div class="tx-app"><span class="lbl">Use your own AI app</span><div class="row"><button class="btn ghost sm" data-ask="article">Copy for a blog post</button><button class="btn ghost sm" data-ask="notes">Copy for study notes</button></div></div>
+    </section>
+
+    <section class="tabp hidden" role="tabpanel" id="p-translate" aria-labelledby="t-translate">
+      <div class="row tx-tools">
+        <label class="lbl" for="to">Translate to</label>
+        <select id="to" class="btn ghost sm">{to.map(([v, n]) => <option value={v}>{n}</option>)}</select>
+        <button class="btn sm hidden" id="tr-go"><Icon name="translate" size={17} /> Translate</button>
+        <button class="btn sm" data-ask="translate">Copy for your AI app</button>
+      </div>
+      <p class="muted" id="tr-msg" aria-live="polite"></p>
+      <div class="tx-body hidden" id="tr-out" tabindex="0"></div>
+      <div class="row tx-dl hidden" id="tr-dl"><button class="btn ghost sm" data-copy="translation"><Icon name="copy" size={16} /> Copy</button><button class="btn sm" data-dl="tr-txt">TXT</button><button class="btn sm" data-dl="tr-srt">SRT</button></div>
+    </section>
+  </div>
+</div>
+<script>
+  import '../../lib/transcript-ui';
+</script>

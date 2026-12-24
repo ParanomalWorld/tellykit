@@ -63,6 +63,16 @@ The logo, colours and usage rules are in [`brand/BRAND.md`](brand/BRAND.md). The
 - `/exam-photo-size/`: an exam size chart generated from the tool registry, so it stays in sync
 - `/llms.txt` for AI search engines, a light/dark theme toggle, and Paste from clipboard on the home page
 
+## Video and transcript tools
+
+Nine tools in `src/data/video.ts` share one workspace, `src/components/tools/Transcript.astro`.
+
+- YouTube tools: the visitor opens the video from its link, copies YouTube's own transcript and pastes it. ZutPat does not fetch transcripts itself: YouTube's terms do not allow automated access, and it blocks requests from hosting servers.
+- `src/lib/transcript.ts` reads pasted transcripts, SRT and VTT, and makes the summary by picking the speaker's most representative sentences. No AI service is used.
+- Chrome's built-in Summarizer and Translator are offered only when the browser has them.
+- Audio and video to text runs Whisper in a web worker (`src/lib/whisper.worker.ts`). The runtime comes from this site and the model from Hugging Face on first use. `public/_headers` isolates those pages so the browser can use several CPU threads.
+- Keep every built file under 25 MiB, Cloudflare's limit. `astro.config.mjs` swaps in the smaller CPU runtime for this reason.
+
 ## Roadmap ideas
 
 - More exam presets (CTET, Police Bharti, TET, state PSCs, university forms)

@@ -11,6 +11,17 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Audio to text runs faster with several CPU threads, which browsers allow only on isolated pages.
+/tools/audio-to-text/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/tools/video-to-text/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/hi/audio-to-text/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
 /sw.js
   Cache-Control: no-cache
 
