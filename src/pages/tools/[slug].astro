@@ -93,6 +93,8 @@ const jsonld = [
     <div class="statusbar"><span class="st"><span class="dot"></span>Ready</span><span>Runs in this browser. Nothing is uploaded.</span><span class="r"><Icon name="offline" size={14} /> Works offline</span></div>
   </div>
 
+  {t.sources && <p class="sources">Official source, checked {t.checked}: {t.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}. Rules change, so open it before you apply.</p>}
+
   {t.group && <SizeLinks t={t} />}
 
   <Trust />

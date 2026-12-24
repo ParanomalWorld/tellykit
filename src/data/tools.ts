@@ -1,10 +1,11 @@
 // Single source of truth. Every page, the search index, the sitemap and
 // category listings are generated from this file. Add a tool = add an entry.
 
-export type Cat = 'exam' | 'image' | 'pdf' | 'business' | 'calc' | 'text';
+export type Cat = 'exam' | 'travel' | 'image' | 'pdf' | 'business' | 'calc' | 'text';
 
 export const CATS: Record<Cat, { name: string; short: string; hi: string; icon: string; color: string; blurb: string }> = {
   exam: { name: 'Exam & Govt Form Photos', short: 'Form Photos', hi: 'सरकारी फॉर्म फोटो', icon: 'id', color: 'var(--blue)', blurb: 'Exact-size photo and signature for SSC, IBPS, UPSC, NEET, RRB, PAN and MPSC forms.' },
+  travel: { name: 'Passport & Visa Photos', short: 'Passport & Visa', hi: 'पासपोर्ट और वीज़ा फोटो', icon: 'globe', color: 'var(--rose)', blurb: 'Digital photos for US, Indian, Singapore and New Zealand visa and passport applications, sized to each government\'s published rule.' },
   pdf: { name: 'PDF Tools', short: 'PDF', hi: 'PDF टूल्स', icon: 'file', color: 'var(--red)', blurb: 'Compress to a KB limit, merge, split, photos to PDF and PDF to JPG.' },
   image: { name: 'Image Tools', short: 'Images', hi: 'फोटो टूल्स', icon: 'image', color: 'var(--violet)', blurb: 'Compress to an exact KB, resize in pixels, convert JPG, PNG and WebP.' },
   business: { name: 'Business Tools', short: 'Business', hi: 'बिज़नेस', icon: 'receipt', color: 'var(--amber)', blurb: 'GST invoices and UPI payment QR codes for shops and freelancers.' },
@@ -19,6 +20,7 @@ const KIND_ICON: Record<string, string> = {
   'gst-invoice': 'receipt', 'upi-qr': 'qr', qr: 'qr', emi: 'calc', 'gst-calc': 'percent', sip: 'trend', 'word-count': 'type', json: 'braces',
 };
 export function toolIcon(t: Tool) {
+  if (t.cat === 'travel') return 'id';
   if (t.kind === 'image') return t.cfg?.stamp ? 'stamp' : t.cat === 'exam' ? (/signature/.test(t.slug) ? 'pen' : /thumb/.test(t.slug) ? 'thumb' : 'id') : /convert/.test(t.slug) ? 'refresh' : /resizer/.test(t.slug) ? 'resize' : 'shrink';
   return KIND_ICON[t.kind] || 'grid';
 }
@@ -31,6 +33,8 @@ export type ImageCfg = {
   showDims?: boolean; showKB?: boolean; showFormat?: boolean;
   outName?: string;
   stamp?: boolean;                 // print name + date strip under the photo
+  strict?: boolean;                // official photo: no white borders, and warn when the photo has to be enlarged
+  head?: { min: number; max: number; cy: number }; // allowed chin-to-crown height and its centre, as % of photo height
 };
 
 export type Tool = {
@@ -46,6 +50,9 @@ export type Tool = {
   cfg?: any;
   kw: string[];
   popular?: boolean;
+  /** Official pages the size and limits come from, and the date they were last read. */
+  sources?: { label: string; url: string }[];
+  checked?: string;
   note?: string; // shown above tool (e.g. "verify with latest notification")
   steps?: string[];
   faq?: [string, string][];
@@ -157,6 +164,41 @@ function pdfKb(label: string, kb: number, popular = false): Tool {
   };
 }
 
+type TravelSpec = {
+  slug: string; doc: string; hi: string; w: number; h: number; minKB: number; maxKB: number;
+  /** The published rule in words. The preset above sits inside it. */
+  rule: string;
+  head?: ImageCfg['head']; headText: string;
+  background: string; extra: string;
+  sources: { label: string; url: string }[]; checked: string; kw: string[]; popular?: boolean;
+};
+
+/** Passport or visa photo for an online application. Take every number from the government's own page. */
+function travel(s: TravelSpec): Tool {
+  return {
+    slug: s.slug, cat: 'travel', kind: 'image', popular: s.popular,
+    name: `${s.doc} Photo`, hi: s.hi,
+    title: `${s.doc} Photo Size – ${s.w}×${s.h} px Digital Photo`,
+    desc: `Crop your photo for the ${s.doc} online application: ${s.w}×${s.h} px JPG, inside the official file size limit. Free, nothing is uploaded.`,
+    cfg: { w: s.w, h: s.h, minKB: s.minKB, maxKB: s.maxKB, format: 'image/jpeg', showDims: true, showKB: true, strict: true, head: s.head, outName: s.slug } as ImageCfg,
+    kw: [s.doc.toLowerCase(), 'passport photo', 'visa photo', 'photo size', `${s.w}x${s.h}`, ...s.kw],
+    note: `Official rule: ${s.rule} This tool sets the size and file limit. The pose, background and lighting are up to you, and the office makes the final decision.`,
+    sources: s.sources, checked: s.checked,
+    steps: [
+      `Ask someone to take a sharp, recent photo from about 1.5 m away, with your shoulders in the picture. Background: ${s.background}.`,
+      'Choose the original photo above, not a copy from a chat app.',
+      s.head ? 'Use Zoom and Move until your head, from chin to the top of your head, fits between the two dashed ovals.' : 'Use Zoom and Move to centre your face, with a clear gap around the top and sides of your head.',
+      `Download the JPG. It is ${s.w}×${s.h} px and ready for the online form.`,
+    ],
+    faq: [
+      [`What is the ${s.doc} photo size?`, `${s.rule} This page makes a ${s.w}×${s.h} px JPG, which is inside that rule.`],
+      ['How big should my head be?', s.headText],
+      ['Can I edit or retouch the photo?', s.extra],
+      ['Is my photo uploaded to any server?', 'No. Everything runs inside your browser. Your photo never leaves your phone or computer.'],
+    ],
+  };
+}
+
 export const TOOLS: Tool[] = [
   // ---------- Exam / Government form photos ----------
   exam('ssc-photo-resizer', 'SSC', 'Photo', 276, 354, 20, 50, ['cgl', 'chsl', 'mts', 'gd'], true),
@@ -250,6 +292,92 @@ export const TOOLS: Tool[] = [
     kw: ['signature resize', 'signature 10 kb', 'signature 20kb', 'signature size', 'sign resize', 'signature jpg'],
     steps: ['Sign in black or blue ink on plain white paper.', 'Take a photo from straight above in good light, and choose it here.', 'Zoom and move so the signature fills the box. Change pixels or KB if your form asks.', 'Download the JPG and upload it.'],
   },
+
+  // ---------- Passport and visa photos, by country ----------
+  // KB here means 1024 bytes, so maximums sit a little under the published limit in case a portal counts 1000.
+  travel({
+    slug: 'us-visa-photo', doc: 'US Visa', hi: 'अमेरिका वीज़ा फोटो', popular: true,
+    // The 20:1 compression limit makes 54,000 bytes the smallest valid 600×600 file.
+    w: 600, h: 600, minKB: 54, maxKB: 230,
+    rule: 'square JPEG in colour (sRGB), 600×600 to 1200×1200 px, 240 kB or less, compressed no more than 20:1.',
+    head: { min: 50, max: 69, cy: 42 },
+    headText: 'From the bottom of the chin to the top of the head must be 50% to 69% of the photo height. The dashed ovals in the preview show the smallest and largest size allowed.',
+    background: 'plain white or off-white',
+    extra: 'Cropping is fine. You may not digitally enhance the photo or change your appearance, and that includes removing red-eye. Glasses are not allowed, except in rare cases.',
+    sources: [
+      { label: 'US Department of State: Digital Image Requirements', url: 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/digital-image-requirements.html' },
+      { label: 'US Department of State: Photo Requirements', url: 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html' },
+    ],
+    checked: '2026-12-24', kw: ['usa', 'america', 'ds-160', 'ds160', '2x2', 'b1 b2', 'f1', 'h1b'],
+  }),
+  travel({
+    slug: 'india-visa-photo', doc: 'India Visa', hi: 'भारत वीज़ा फोटो',
+    w: 600, h: 600, minKB: 10, maxKB: 290,
+    rule: 'square JPEG, at least 10 KB. The regular visa form allows up to 300 KB and 350×350 to 1000×1000 px; the e-Visa form allows up to 1 MB.',
+    head: { min: 50, max: 69, cy: 42 },
+    headText: 'The regular visa instructions ask for a head of 25 to 35 mm (1 to 1⅜ inch). On a 2×2 inch photo that is about 50% to 69% of the height, which is what the dashed ovals show.',
+    background: 'plain white or light, with no shadows',
+    extra: 'Cropping to a square is part of the official instructions. Do not add a border, and take the photo with eyes open and without spectacles.',
+    sources: [
+      { label: 'Government of India: e-Visa', url: 'https://indianvisaonline.gov.in/evisa/' },
+      { label: 'Government of India: regular visa instructions', url: 'https://indianvisaonline.gov.in/visa/instruction.html' },
+      { label: 'Government of India: photo upload guide (PDF)', url: 'https://indianvisaonline.gov.in/visa/VSS_IMAGE.pdf' },
+    ],
+    checked: '2026-12-24', kw: ['e-visa', 'evisa', 'indian visa', 'tourist visa', '2x2'],
+  }),
+  travel({
+    slug: 'india-passport-photo-abroad', doc: 'Indian Passport (Abroad)', hi: 'भारतीय पासपोर्ट फोटो (विदेश से)',
+    w: 630, h: 810, minKB: 20, maxKB: 240,
+    rule: 'colour photo of 630×810 px, no more than 250 KB, as published by Indian missions abroad.',
+    head: { min: 80, max: 85, cy: 49 },
+    headText: 'The face should take up 80% to 85% of the photo, with the full head from the top of the hair to the chin and the top of the shoulders in view.',
+    background: 'white',
+    extra: 'No. The guidelines say the photo should be unaltered by computer software. Use this page only to set the crop and the size, and do not use filters or retouching.',
+    sources: [
+      { label: 'Embassy of India, Lima: ICAO photo guidelines (PDF)', url: 'https://eoilima.gov.in/docs/Guidelines%20for%20ICAO%20Compliant%20Photographs%20for%20Passport%20Applications..pdf' },
+      { label: 'High Commission of India, Ottawa: ICAO photo guidelines (PDF)', url: 'https://hciottawa.gov.in/pdf/Guidelines_for_ICAO_Compliant_Photographs_for_Passport%20_Application.pdf' },
+    ],
+    checked: '2026-12-24', kw: ['nri', 'passport seva', 'icao', 'embassy', 'consulate', 'indian passport renewal'],
+  }),
+  travel({
+    slug: 'singapore-visa-passport-photo', doc: 'Singapore Visa & Passport', hi: 'सिंगापुर वीज़ा और पासपोर्ट फोटो',
+    // 146 KB also fits the 150 KB limit on ICA's older passport page.
+    w: 400, h: 514, minKB: 10, maxKB: 146,
+    rule: 'exactly 400×514 px for ICA e-Services, up to 8 MB. An older ICA passport page says 150 KB, so this page stays under that too.',
+    head: { min: 56, max: 77, cy: 46 },
+    headText: 'ICA asks for 25 to 35 mm from chin to crown on a 35×45 mm photo. That is about 56% to 77% of the height, which is what the dashed ovals show.',
+    background: 'white (light grey if your hair or head covering is white)',
+    extra: 'No. ICA does not accept photos that have been altered or enhanced, including removing moles or birthmarks. Resizing to 400×514 px is required.',
+    sources: [
+      { label: 'ICA Singapore: Photo Guidelines', url: 'https://www.ica.gov.sg/photo-guidelines' },
+      { label: 'ICA Singapore: passport photo image page', url: 'https://apples.ica.gov.sg/apples/xhtml/info/photo_image.xhtml' },
+    ],
+    checked: '2026-12-24', kw: ['ica', 'singapore visa', 'singapore passport', 'long-term visit pass'],
+  }),
+  travel({
+    slug: 'new-zealand-visa-photo', doc: 'New Zealand Visa', hi: 'न्यूज़ीलैंड वीज़ा फोटो',
+    w: 1200, h: 1600, minKB: 510, maxKB: 2900,
+    rule: 'upright JPG, 900×1200 to 2250×3000 px, between 500 KB and 3 MB.',
+    head: { min: 70, max: 80, cy: 48 },
+    headText: 'Your face should take up 70% to 80% of the frame, with a clear gap around the head. The dashed ovals show both sizes.',
+    background: 'plain and light-coloured',
+    extra: 'Keep it to cropping and resizing. Do not use filters, beauty effects or retouching.',
+    sources: [
+      { label: 'Immigration New Zealand: photo upload error messages', url: 'https://www.immigration.govt.nz/new-zealand-visas/apply-for-a-visa/tools-and-information/acceptable-photos/uploading-visa-photo-error-messages' },
+      { label: 'Immigration New Zealand: Taking acceptable visa photos (PDF)', url: 'https://www.immigration.govt.nz/assets/inz/documents/apply-for-a-visa/Taking-acceptable-visa-photos.pdf' },
+    ],
+    checked: '2026-12-24', kw: ['nz visa', 'nzeta', 'inz'],
+  }),
+  travel({
+    slug: 'new-zealand-passport-photo', doc: 'New Zealand Passport', hi: 'न्यूज़ीलैंड पासपोर्ट फोटो',
+    w: 1200, h: 1600, minKB: 260, maxKB: 4800,
+    rule: 'colour JPG in a 3:4 portrait shape, 900 to 4500 px wide and 1200 to 6000 px high, between 250 KB and 5 MB.',
+    headText: 'The passport office does not publish a number. It asks for a clear gap around the top and sides of your head.',
+    background: 'plain and light-coloured, with strong contrast to your face',
+    extra: 'You can crop the photo to the correct head size. Do not use filters, beauty effects, AI or other digital tools. Selfies are rejected.',
+    sources: [{ label: 'New Zealand Passports: Passport photos', url: 'https://www.passports.govt.nz/passport-photos' }],
+    checked: '2026-12-24', kw: ['nz passport', 'kiwi passport', '3:4'],
+  }),
 
   // ---------- Image ----------
   {
