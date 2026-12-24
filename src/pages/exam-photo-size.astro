@@ -1,25 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { TOOLS } from '../data/tools';
+import { TOOLS, kbRange } from '../data/tools';
 
 // Build one row per exam from the registry, so the chart never drifts from the tools.
-type Cell = { slug: string; w: number; h: number; minKB: number; maxKB: number };
+type Cell = { slug: string; w: number; h: number; minKB: number; maxKB: number; live?: string };
 const rows = new Map<string, { photo?: Cell; sign?: Cell; thumb?: Cell }>();
 for (const t of TOOLS) {
   if (t.cat !== 'exam' || !t.cfg?.w || t.cfg.stamp || t.slug === 'form-photo-resizer') continue;
   const m = t.name.match(/^(.*) (Photo|Signature|Thumb Impression) Resizer$/);
   if (!m) continue;
   const key = m[1];
-  const cell = { slug: t.slug, w: t.cfg.w, h: t.cfg.h, minKB: t.cfg.minKB, maxKB: t.cfg.maxKB };
+  const cell = { slug: t.slug, w: t.cfg.w, h: t.cfg.h, minKB: t.cfg.minKB, maxKB: t.cfg.maxKB, live: t.live };
   const r = rows.get(key) || {};
   if (m[2] === 'Photo') r.photo = cell; else if (m[2] === 'Signature') r.sign = cell; else r.thumb = cell;
   rows.set(key, r);
 }
 const list = [...rows.entries()];
 const faq: [string, string][] = [
-  ['What is the most common exam photo size?', 'Most Indian exam portals ask for a JPG between 20 KB and 50 KB with a passport-style ratio, for example 200×230 px (IBPS, SBI) or about 3.5×4.5 cm (SSC).'],
-  ['What size should the signature be?', 'Usually 10–20 KB in JPG, landscape, for example 140×60 px for IBPS and SBI. Sign in black ink on white paper.'],
+  ['What is the most common exam photo size?', 'Most Indian exam portals ask for a JPG between 20 KB and 50 KB with a passport-style ratio, for example 200×230 px (IBPS, SBI) or 3.5×4.5 cm (MPSC). SSC and RRB now take the photo live in the form instead.'],
+  ['What size should the signature be?', 'Usually 10–20 KB in JPG, landscape, for example 140×60 px for IBPS and SBI. UPSC is different: it wants three signatures, one below the other, in a single image of 20–100 KB. Sign in black ink on white paper.'],
   ['What if my exam is not listed?', 'Use the Any Form Photo Resizer and type the pixel size and KB range from your notification.'],
 ];
 ---
@@ -37,7 +37,7 @@ const faq: [string, string][] = [
         {list.map(([exam, r]) => (
           <tr>
             <td><b>{exam}</b></td>
-            {[r.photo, r.sign, r.thumb].map((c) => <td>{c ? <a href={`/tools/${c.slug}/`}>{c.w}×{c.h} px · {c.minKB}–{c.maxKB} KB</a> : <span class="muted">—</span>}</td>)}
+            {[r.photo, r.sign, r.thumb].map((c) => <td>{c ? <a href={`/tools/${c.slug}/`}>{c.live === 'only' ? 'Taken live in the form' : `${c.w}×${c.h} px · ${kbRange(c.minKB, c.maxKB)}`}</a> : <span class="muted">—</span>}</td>)}
           </tr>
         ))}
       </tbody>

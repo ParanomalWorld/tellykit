@@ -1,14 +1,14 @@
 ---
 // Small frameable size chart that coaching and college websites can embed. Links back to ZutPat.
-import { TOOLS } from '../../data/tools';
-type Cell = { slug: string; w: number; h: number; minKB: number; maxKB: number };
+import { TOOLS, kbRange } from '../../data/tools';
+type Cell = { slug: string; w: number; h: number; minKB: number; maxKB: number; live?: string };
 const rows = new Map<string, { photo?: Cell; sign?: Cell }>();
 for (const t of TOOLS) {
   if (t.cat !== 'exam' || !t.cfg?.w || t.cfg.stamp || t.slug === 'form-photo-resizer') continue;
   const m = t.name?.match(/^(.*) (Photo|Signature) Resizer$/);
   if (!m) continue;
   const r = rows.get(m[1]) || {};
-  r[m[2] === 'Photo' ? 'photo' : 'sign'] = { slug: t.slug, w: t.cfg.w, h: t.cfg.h, minKB: t.cfg.minKB, maxKB: t.cfg.maxKB };
+  r[m[2] === 'Photo' ? 'photo' : 'sign'] = { slug: t.slug, w: t.cfg.w, h: t.cfg.h, minKB: t.cfg.minKB, maxKB: t.cfg.maxKB, live: t.live };
   rows.set(m[1], r);
 }
 const site = Astro.site!.toString().replace(/\/$/, '');
@@ -36,7 +36,7 @@ const site = Astro.site!.toString().replace(/\/$/, '');
       {[...rows.entries()].map(([exam, r]) => (
         <tr>
           <td><b>{exam}</b></td>
-          {[r.photo, r.sign].map((c) => <td>{c ? <a href={`${site}/tools/${c.slug}/`} target="_blank" rel="noopener">{c.w}×{c.h} px, {c.minKB}–{c.maxKB} KB</a> : '—'}</td>)}
+          {[r.photo, r.sign].map((c) => <td>{c ? <a href={`${site}/tools/${c.slug}/`} target="_blank" rel="noopener">{c.live === 'only' ? 'Taken live in the form' : `${c.w}×${c.h} px, ${kbRange(c.minKB, c.maxKB)}`}</a> : '—'}</td>)}
         </tr>
       ))}
     </tbody>

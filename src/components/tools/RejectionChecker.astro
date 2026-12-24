@@ -2,7 +2,7 @@
 // Checks a photo or signature against a form's pixel and KB rules, and offers a fixed copy.
 import { TOOLS } from '../../data/tools';
 const presets = TOOLS
-  .filter((t) => t.cat === 'exam' && t.kind === 'image' && t.cfg?.w && t.slug !== 'form-photo-resizer' && / (Photo|Signature|Thumb Impression) Resizer$/.test(t.name))
+  .filter((t) => t.cat === 'exam' && t.kind === 'image' && t.live !== 'only' && t.cfg?.w && t.slug !== 'form-photo-resizer' && / (Photo|Signature|Thumb Impression) Resizer$/.test(t.name))
   .map((t) => ({ label: t.name.replace(' Resizer', ''), slug: t.slug, w: t.cfg.w, h: t.cfg.h, min: t.cfg.minKB, max: t.cfg.maxKB, contain: !/ Photo Resizer$/.test(t.name) }));
 ---
 <div class="panel" id="rc" data-presets={JSON.stringify(presets)}>
