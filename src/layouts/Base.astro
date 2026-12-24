@@ -8,7 +8,7 @@ import { words, wordsFor } from '../data/words';
 import { UI, type Lang } from '../data/ui';
 import { searchIndex, CATS, TOOLS, type Cat } from '../data/tools';
 
-interface Props { title: string; description: string; jsonld?: object[]; tool?: string; lang?: Lang; alternates?: Alternates; /** The home page has its own search box, so its header leaves it out. */ home?: boolean }
+interface Props { title: string; description: string; jsonld?: object[]; tool?: string; lang?: Lang; alternates?: Alternates; /** The home page puts what fits the visitor's region first. */ home?: boolean }
 const { title, description, jsonld = [], tool = '', lang = 'en', home = false } = Astro.props;
 const alternates = Astro.props.alternates ?? (home ? HOME_ALTERNATES : undefined);
 const ui = UI[lang];
@@ -68,7 +68,7 @@ const cats = Object.keys(CATS) as Cat[];
     <div class="in">
       <a class="brand" href={front} aria-label="ZutPat"><img class="logo-img" src="/logo.svg" alt="ZutPat" width="139" height="28" /></a>
       <div class="right">
-        {!home && <button type="button" class="top-btn" data-open-search aria-label={ui.search}><Icon name="search" size={18} /><span>{ui.search}</span></button>}
+        <button type="button" class="top-btn" data-open-search aria-label={ui.search}><Icon name="search" size={18} /><span>{ui.search}</span></button>
         <button type="button" class="top-btn" id="menu-btn" aria-expanded="false" aria-controls="menu"><Icon name="menu" size={18} />{ui.menu}</button>
       </div>
       <nav class="menu" id="menu" aria-label={ui.menu} hidden>

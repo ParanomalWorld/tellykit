@@ -1,15 +1,11 @@
 ---
-// One question, one box. The box takes words, a file or a YouTube link. Everything else stays
-// closed until someone asks for it.
+// Five kinds of tool, side by side, one open at a time. Pick what to do, give it the file or the
+// link, and the tool opens with it already loaded.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { TOOLS, CATS, toolIcon, bySlug } from '../data/tools';
-import { HOME_JOBS, FILE_JOBS, EXAMS } from '../data/jobs';
+import { TOOLS, CATS, inCat, toolIcon, bySlug } from '../data/tools';
+import { HOME_TABS, EVERYDAY } from '../data/jobs';
 
-const jobs = HOME_JOBS.map((j) => 'cat' in j
-  ? { ...j, href: `/category/${j.cat}/`, icon: 'id', color: CATS[j.cat].color }
-  : { ...j, href: `/tools/${j.slug}/`, icon: toolIcon(bySlug(j.slug)), color: CATS[bySlug(j.slug).cat].color });
-const fileJobs = Object.fromEntries(Object.entries(FILE_JOBS).map(([k, list]) => [k, list.map((j) => { const t = bySlug(j.slug); return { s: j.slug, l: j.label, i: toolIcon(t), c: CATS[t.cat].color }; })]));
 const names = Object.fromEntries(TOOLS.map((t) => [t.slug, t.name]));
 const site = Astro.site!.toString();
 const faq: [string, string][] = [
@@ -25,86 +21,205 @@ const faq: [string, string][] = [
     { '@context': 'https://schema.org', '@type': 'Organization', name: 'ZutPat', url: site, logo: new URL('/icon-512.png', site).toString(), email: 'hello@zutpat.com' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ]}>
-  <section class="ask" id="ask">
-    <h1>What do you need to do?</h1>
-    <div class="find">
-      <label class="find-in"><Icon name="search" size={22} /><input id="find-q" type="search" placeholder="Type, or paste a YouTube link" aria-label="Type what you need to do, or paste a YouTube link" autocomplete="off" spellcheck="false" enterkeyhint="go" /></label>
-      <button type="button" class="btn" id="pick"><Icon name="upload" size={19} /> Open a file</button>
-      <input type="file" id="uni-input" accept="image/*,application/pdf,.pdf,audio/*,video/*" hidden />
+  <div class="hero">
+    <h1>Free tools for your files, photos and videos</h1>
+    <p>Pick what you need and start. No sign-up.</p>
+  </div>
+
+  <div class="box" id="box">
+    <div class="tabs5" role="tablist" aria-label="Kinds of tool">
+      {HOME_TABS.map((t, i) => (
+        <a role="tab" id={`tab-${t.id}`} href={`/category/${t.cat}/`} aria-controls={`sheet-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} style={`--c:${t.color}`}>
+          <span class="tile"><Icon name={t.icon} size={22} /></span>
+          {t.labelIn ? <><span data-only="in">{t.labelIn}</span><span data-only="world">{t.label}</span></> : <span>{t.label}</span>}
+        </a>
+      ))}
+      <a role="tab" id="tab-more" href="/tools/" aria-controls="sheet-more" aria-selected="false" style="--c:var(--green)">
+        <span class="tile"><Icon name="grid" size={22} /></span><span>Everyday</span>
+      </a>
     </div>
 
-    <p class="vow"><Icon name="lock" size={18} /> Free, no sign-up. Your files stay on your device.</p>
-
-    <div id="found" class="jobs" aria-live="polite"></div>
-
-    <div id="jobs">
-      <div class="again hidden" id="mine"><span>Used before</span></div>
-      <div class="jobs">
-        <details class="job-open" data-only="in">
-          <summary class="find-row" style="--c:var(--blue)"><Icon name="id" size={24} /><span>Fit a photo or signature to an exam form</span><Icon name="chevron" size={16} class="go" /></summary>
-          <div class="exam-pick">
-            {[...EXAMS].map(([exam, parts]) => <a href={`/tools/${parts[0].t.slug}/`}>{exam}</a>)}
-            <a href="/tools/form-photo-resizer/">Another form</a>
-          </div>
-        </details>
-        {jobs.map((j) => <a class="find-row" href={j.href} data-only={j.only} style={`--c:${j.color}`}><Icon name={j.icon} size={24} /><span>{j.label}</span><Icon name="chevron" size={16} class="go" /></a>)}
+    {HOME_TABS.map((t, i) => (
+      <section class="sheet" id={`sheet-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} style={`--c:${t.color}`} hidden={i !== 0}>
+        <div class="acts">
+          {t.actions.map((a) => <a href={`/tools/${a.slug}/`} data-only={a.only} data-take={a.take} data-many={a.many}>{a.label}</a>)}
+        </div>
+        <div class="start" data-mode="file">
+          <button type="button" class="btn go" data-pick><Icon name="upload" size={21} /><span>Choose a file</span></button>
+          <form class="link-in" hidden>
+            <input type="text" inputmode="url" placeholder="Paste a YouTube link" aria-label="YouTube link" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+            <button class="btn go">Start</button>
+          </form>
+          <p class="hint" aria-live="polite"></p>
+          <button type="button" class="linkbtn" data-undo hidden>Choose something else</button>
+        </div>
+        <div class="sheet-foot">
+          <span><Icon name="lock" size={18} /> Your files stay on your device</span>
+          {t.labelIn
+            ? <><a href="/category/exam/" data-only="in">All {CATS.exam.short.toLowerCase()}</a><a href="/category/travel/" data-only="world">All passport and visa photos</a></>
+            : <a href={`/category/${t.cat}/`}>All {inCat(t.cat).length} {t.label === 'PDF' ? 'PDF' : t.label.toLowerCase()} tools</a>}
+        </div>
+      </section>
+    ))}
+    <section class="sheet" id="sheet-more" role="tabpanel" aria-labelledby="tab-more" style="--c:var(--green)" hidden>
+      <div class="quick">
+        {EVERYDAY.map((e) => { const t = bySlug(e.slug); return <a href={`/tools/${e.slug}/`} data-only={e.only}><span class="tile"><Icon name={toolIcon(t)} size={22} /></span><span>{e.label}</span></a>; })}
       </div>
-      <p class="rest"><a href="/tools/">See all {TOOLS.length} tools</a></p>
-    </div>
-  </section>
+      <div class="sheet-foot"><span><Icon name="lock" size={18} /> What you type stays on your device</span><a href="/tools/">All {TOOLS.length} tools</a></div>
+    </section>
+    <input type="file" id="file" hidden />
+  </div>
+
+  <div class="again hidden" id="mine"><span>Used before</span></div>
 
   <section class="help">
     {faq.map(([q, a]) => <details><summary><h2>{q}</h2></summary><p>{a}</p></details>)}
   </section>
 
-  <script is:inline id="kk-home" type="application/json" set:html={JSON.stringify({ names, fileJobs })}></script>
+  <script is:inline id="kk-names" type="application/json" set:html={JSON.stringify(names)}></script>
   <script>
     import { favs, recents } from '../lib/store';
-    import { createFinder, esc } from '../lib/search';
-    import { icon } from '../lib/icons';
-    import { handoff, kb } from '../lib/common';
+    import { esc, youtubeLink } from '../lib/search';
+    import { handoff } from '../lib/common';
     import { allowHeic, looksHeic } from '../lib/heic';
     import { toast } from '../lib/toast';
-    type FileJob = { s: string; l: string; i: string; c: string };
-    const { names, fileJobs } = JSON.parse(document.getElementById('kk-home')!.textContent!) as { names: Record<string, string>; fileJobs: Record<string, FileJob[]> };
 
-    const jobs = document.getElementById('jobs')!;
-    const found = document.getElementById('found')!;
-    const q = document.getElementById('find-q') as HTMLInputElement;
-    createFinder(q, found, (searching) => jobs.classList.toggle('hidden', searching));
+    type Kind = 'pdf' | 'image' | 'audio' | 'video';
+    const KINDS: Record<Kind, { accept: string; one: string; many: string }> = {
+      pdf: { accept: 'application/pdf,.pdf', one: 'Choose a PDF', many: 'Choose PDFs' },
+      image: { accept: 'image/*', one: 'Choose a photo', many: 'Choose photos' },
+      audio: { accept: 'audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.flac,.amr', one: 'Choose a recording', many: 'Choose recordings' },
+      video: { accept: 'video/*,.mp4,.mov,.webm,.mkv,.m4v', one: 'Choose a video', many: 'Choose videos' },
+    };
+    /** Some systems give no type for .mkv or .amr, so the name counts too. */
+    const kindOf = (f: File): Kind | null => {
+      if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) return 'pdf';
+      if (f.type.startsWith('image/') || looksHeic(f)) return 'image';
+      if (f.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|opus|aac|flac|amr)$/i.test(f.name)) return 'audio';
+      if (f.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name)) return 'video';
+      return null;
+    };
 
+    const box = document.getElementById('box')!;
+    const picker = document.getElementById('file') as HTMLInputElement;
+    const tabs = [...box.querySelectorAll<HTMLAnchorElement>('[role=tab]')];
+    const touch = matchMedia('(pointer: coarse)').matches;
+    /** Files that arrived before their job was chosen, such as a photo dropped on the PDF tab. */
+    let waiting: File[] = [];
+
+    const sheetOf = (tab: HTMLElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
+    const openSheet = () => sheetOf(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!);
+    const shown = (a: HTMLElement) => getComputedStyle(a).display !== 'none';
+    const chosen = (sheet = openSheet()) => sheet.querySelector<HTMLAnchorElement>('.acts [aria-current]');
+
+    /** Make the start area match the chosen job. */
+    const paint = () => {
+      const sheet = openSheet(), act = chosen(sheet);
+      if (!act) return;
+      const start = sheet.querySelector<HTMLElement>('.start')!;
+      const pick = start.querySelector<HTMLElement>('[data-pick]')!;
+      const hint = start.querySelector<HTMLElement>('.hint')!;
+      const link = act.dataset.take === 'link';
+      start.dataset.mode = link ? 'link' : 'file';
+      pick.hidden = link;
+      start.querySelector<HTMLElement>('.link-in')!.hidden = !link;
+      start.querySelector<HTMLElement>('[data-undo]')!.hidden = !waiting.length;
+      if (link) { hint.textContent = 'Works with videos that have captions.'; return; }
+      const many = 'many' in act.dataset;
+      const kind = KINDS[act.dataset.take as Kind];
+      pick.querySelector('span')!.textContent = waiting.length ? 'Continue' : many ? kind.many : kind.one;
+      if (waiting.length > 1) hint.innerHTML = `<b>${waiting.length} files</b> are ready. Choose what to do with them.`;
+      else if (waiting.length) hint.innerHTML = `<b>${esc(waiting[0].name)}</b> is ready. Choose what to do with it.`;
+      else hint.textContent = touch ? '' : many ? 'or drop them here' : 'or drop it here';
+    };
+    const choose = (act: HTMLAnchorElement) => {
+      act.parentElement!.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current'));
+      act.setAttribute('aria-current', 'true');
+      paint();
+    };
+    const openTab = (tab: HTMLAnchorElement, focus = false) => {
+      tabs.forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; sheetOf(t).hidden = !on; });
+      if (focus) tab.focus();
+      try { sessionStorage.setItem('zp-tab', tab.id); } catch {}
+      paint();
+    };
+
+    const send = async (files: File[]) => {
+      const act = chosen()!;
+      if (!(await handoff(...files))) toast('Could not pass the file along. Choose it again inside the tool.', 'info');
+      waiting = [];
+      location.href = act.href;
+    };
+    /** Files from the picker, a drop or a paste. They open the chosen job if it takes that kind. */
+    const receive = (all: File[]) => {
+      const kind = all.length ? kindOf(all[0]) : null;
+      if (!kind) { toast('Choose a photo, a PDF, or an audio or video file.', 'err'); return; }
+      const files = all.filter((f) => kindOf(f) === kind);
+      if (chosen()?.dataset.take === kind) { send(files); return; }
+      const tab = document.getElementById(kind === 'pdf' ? 'tab-pdf' : kind === 'image' ? 'tab-photo' : 'tab-video') as HTMLAnchorElement;
+      waiting = files;
+      openTab(tab);
+      choose(sheetOf(tab).querySelector<HTMLAnchorElement>(`.acts [data-take=${kind}]`)!);
+    };
+
+    // A plain click picks; Ctrl or middle click still opens the page, as on any link.
+    const plain = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button);
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); waiting = []; openTab(t); });
+      t.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to !== undefined) { e.preventDefault(); openTab(tabs[(to + tabs.length) % tabs.length], true); }
+        else if (e.key === ' ') { e.preventDefault(); openTab(t); }
+      });
+    });
+    box.querySelectorAll<HTMLElement>('.sheet').forEach((sheet) => {
+      const acts = [...sheet.querySelectorAll<HTMLAnchorElement>('.acts a')];
+      if (!acts.length) return;
+      acts.find(shown)!.setAttribute('aria-current', 'true');
+      acts.forEach((a) => a.addEventListener('click', (e) => {
+        if (!plain(e)) return;
+        e.preventDefault();
+        if (waiting.length && a.dataset.take !== kindOf(waiting[0])) waiting = [];
+        choose(a);
+      }));
+      const start = sheet.querySelector<HTMLElement>('.start')!;
+      start.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('[data-undo]')) { waiting = []; paint(); return; }
+        if (start.dataset.mode !== 'file') return;
+        if (waiting.length) { if ((e.target as HTMLElement).closest('[data-pick]')) send(waiting); return; }
+        const act = chosen()!;
+        picker.accept = KINDS[act.dataset.take as Kind].accept;
+        picker.multiple = 'many' in act.dataset;
+        if (act.dataset.take === 'image') allowHeic(picker);
+        picker.click();
+      });
+      start.querySelector('form')!.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const field = start.querySelector('input')!;
+        const url = youtubeLink(field.value) ?? youtubeLink(`https://${field.value.trim()}`);
+        if (!url) { start.querySelector('.hint')!.textContent = 'That is not a YouTube link. Copy it from the Share button under the video.'; field.focus(); return; }
+        location.href = `${chosen()!.href}?url=${encodeURIComponent(url)}`;
+      });
+    });
+    picker.addEventListener('change', () => { const fs = [...(picker.files ?? [])]; picker.value = ''; if (fs.length) receive(fs); });
+
+    const over = (on: boolean) => box.querySelectorAll('.start').forEach((s) => s.classList.toggle('over', on));
+    document.addEventListener('dragover', (e) => { e.preventDefault(); over(true); });
+    document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) over(false); });
+    document.addEventListener('drop', (e) => { e.preventDefault(); over(false); const fs = [...(e.dataTransfer?.files ?? [])]; if (fs.length) receive(fs); });
+    window.addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files ?? [])]; if (fs.length) { e.preventDefault(); receive(fs); } });
+
+    // Coming back from a tool lands on the tab it was opened from.
+    let last = '';
+    try { last = sessionStorage.getItem('zp-tab') || ''; } catch {}
+    openTab(tabs.find((t) => t.id === last) ?? tabs[0]);
+
+    const names: Record<string, string> = JSON.parse(document.getElementById('kk-names')!.textContent!);
     const mine = [...new Set([...favs(), ...recents()])].filter((s) => names[s]).slice(0, 3);
     if (mine.length) {
-      const box = document.getElementById('mine')!;
-      box.insertAdjacentHTML('beforeend', mine.map((s) => `<a href="/tools/${s}/">${esc(names[s])}</a>`).join(''));
-      box.classList.remove('hidden');
+      const el = document.getElementById('mine')!;
+      el.insertAdjacentHTML('beforeend', mine.map((s) => `<a href="/tools/${s}/">${esc(names[s])}</a>`).join(''));
+      el.classList.remove('hidden');
     }
-
-    // Open a file: ask what to do with it, then hand it to that tool.
-    const kindOf = (f: File) => /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : f.type.startsWith('image/') || looksHeic(f) ? 'image' : f.type.startsWith('audio/') ? 'audio' : f.type.startsWith('video/') ? 'video' : null;
-    const openFile = (file: File) => {
-      const kind = kindOf(file);
-      if (!kind) { toast('Choose a photo, a PDF, or an audio or video file.', 'err'); return; }
-      q.value = '';
-      jobs.classList.add('hidden');
-      found.innerHTML = `<div class="got"><span><b>${esc(file.name)}</b> ${kb(file.size)}</span><button type="button" class="linkbtn" data-undo>Remove</button></div>`
-        + fileJobs[kind].map((j) => `<a class="find-row" href="/tools/${j.s}/" style="--c:${j.c}">${icon(j.i, 24)}<span>${esc(j.l)}</span>${icon('chevron', 16, 'go')}</a>`).join('');
-      found.querySelector('[data-undo]')!.addEventListener('click', () => { found.innerHTML = ''; jobs.classList.remove('hidden'); });
-      found.querySelectorAll<HTMLAnchorElement>('.find-row').forEach((a) => a.addEventListener('click', async (e) => {
-        e.preventDefault();
-        if (!(await handoff(file))) toast('Could not pass the file along. Choose it again inside the tool.', 'info');
-        location.href = a.href;
-      }));
-      found.querySelector<HTMLElement>('.find-row')!.focus({ preventScroll: true });
-    };
-    const input = document.getElementById('uni-input') as HTMLInputElement;
-    allowHeic(input);
-    document.getElementById('pick')!.addEventListener('click', () => input.click());
-    input.addEventListener('change', () => { if (input.files?.[0]) openFile(input.files[0]); input.value = ''; });
-    const ask = document.getElementById('ask')!;
-    document.addEventListener('dragover', (e) => { e.preventDefault(); ask.classList.add('over'); });
-    document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) ask.classList.remove('over'); });
-    document.addEventListener('drop', (e) => { e.preventDefault(); ask.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) openFile(f); });
-    window.addEventListener('paste', (e) => { const f = e.clipboardData?.files?.[0]; if (f) { e.preventDefault(); openFile(f); } });
   </script>
 </Base>

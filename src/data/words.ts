@@ -131,6 +131,8 @@ const ROWS: Record<string, Row> = {
 
   // After the result
   'Saved {name}': ['Guardado: {name}', 'Salvo: {name}', 'Tersimpan: {name}', 'सेव हुई: {name}', 'सेव्ह झाली: {name}'],
+  'Opened {name}': ['Abierto: {name}', 'Aberto: {name}', 'Dibuka: {name}', 'खुली: {name}', 'उघडली: {name}'],
+  'Opened {n} files': ['Archivos abiertos: {n}', 'Arquivos abertos: {n}', '{n} file dibuka', '{n} फ़ाइलें खुलीं', '{n} फाइल्स उघडल्या'],
   'Continue with': ['Seguir con', 'Continuar com', 'Lanjutkan dengan', 'आगे करें', 'पुढे करा'],
   'Could not pass the file along. Download it and open the next tool.': ['No se pudo pasar el archivo. Descárgalo y abre la otra herramienta.', 'Não foi possível passar o arquivo. Baixe e abra a outra ferramenta.', 'File tidak bisa diteruskan. Unduh lalu buka alat berikutnya.', 'फ़ाइल आगे नहीं भेजी जा सकी। डाउनलोड करके अगला टूल खोलें।', 'फाइल पुढे पाठवता आली नाही. डाउनलोड करून पुढचं टूल उघडा.'],
   'Make a PDF': ['Crear un PDF', 'Criar um PDF', 'Jadikan PDF', 'PDF बनाएँ', 'PDF बनवा'],

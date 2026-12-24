@@ -39,10 +39,15 @@ export function dropzone(el: HTMLElement, onFiles: (files: File[]) => void) {
     e.stopPropagation();
     take([await samplePhoto()]);
   });
-  takeHandoff().then((f) => { if (f && ok(f)) { onFiles([f]); toast(`Opened ${f.name}`, 'info'); } });
+  takeHandoff().then((fs) => {
+    const good = fs.filter(ok);
+    if (!good.length) return;
+    onFiles(input.multiple ? good : [good[0]]);
+    toast(good.length > 1 && input.multiple ? say('Opened {n} files', { n: good.length }) : say('Opened {name}', { name: good[0].name }), 'info');
+  });
 }
 
-// ---- Hand-off: a file dropped on the home page opens directly inside the chosen tool (IndexedDB, any size) ----
+// ---- Hand-off: files chosen on the home page open directly inside the chosen tool (IndexedDB, any size) ----
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
     const r = indexedDB.open('zutpat', 1);
@@ -50,23 +55,23 @@ function idb(): Promise<IDBDatabase> {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
-export async function handoff(file: File): Promise<boolean> {
+export async function handoff(...files: File[]): Promise<boolean> {
   try {
     const db = await idb();
-    await new Promise<void>((res, rej) => { const tx = db.transaction('handoff', 'readwrite'); tx.objectStore('handoff').put({ file, ts: Date.now() }, 'f'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+    await new Promise<void>((res, rej) => { const tx = db.transaction('handoff', 'readwrite'); tx.objectStore('handoff').put({ files, ts: Date.now() }, 'f'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
     return true;
   } catch { return false; }
 }
-async function takeHandoff(): Promise<File | null> {
+async function takeHandoff(): Promise<File[]> {
   try {
     const db = await idb();
     const o: any = await new Promise((res, rej) => {
       const tx = db.transaction('handoff', 'readwrite'); const st = tx.objectStore('handoff');
       const g = st.get('f'); g.onsuccess = () => { st.delete('f'); res(g.result); }; g.onerror = () => rej(g.error);
     });
-    if (!o || Date.now() - o.ts > 120000) return null;
-    return o.file as File;
-  } catch { return null; }
+    if (!o || Date.now() - o.ts > 120000) return [];
+    return (o.files ?? []) as File[];
+  } catch { return []; }
 }
 
 /** A generated passport-style sample photo so first-time visitors can try a tool instantly. */
