@@ -31,8 +31,8 @@ const fmt = cfg.format || 'image/jpeg';
       <div class="field"><label for="sd">Date on photo</label><input id="sd" type="date" /></div>
     </div>}
     <div class="row" id="framing" style="margin-top:12px">
-      <div class="field"><label for="fit">Fit</label>
-        <select id="fit"><option value="cover">Fill frame (crop)</option><option value="contain" selected={cfg.fit === 'contain'}>Show whole photo (white border)</option></select>
+      <div class={`field ${cfg.strict ? 'hidden' : ''}`}><label for="fit">Fit</label>
+        <select id="fit"><option value="cover">Fill frame (crop)</option>{!cfg.strict && <option value="contain" selected={cfg.fit === 'contain'}>Show whole photo (white border)</option>}</select>
       </div>
       <div class="field crop"><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="3" step="0.01" value="1" /></div>
       <div class="field crop"><label for="px">Move ↔</label><input id="px" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
@@ -47,8 +47,11 @@ const fmt = cfg.format || 'image/jpeg';
       </div>
       <div>
         <div class="lbl">Result</div>
-        <div class="preview"><img id="out" alt="Result" /></div>
+        <div class="preview"><div class="framed"><img id="out" alt="Result" />
+          {cfg.head && [cfg.head.min, cfg.head.max].map((p: number) => <span class="oval" data-head={p} style={`top:${cfg.head.cy}%;height:${p}%;width:${(p * 0.72 * cfg.h) / cfg.w}%`}></span>)}
+        </div></div>
         <div class="stat" id="rstat"></div>
+        {cfg.head && <p class="muted">Fit your head, chin to crown, between the two ovals. They are a guide and are not in the download.</p>}
         <p id="warn" class="err"></p>
       </div>
     </div>
@@ -140,7 +143,10 @@ const fmt = cfg.format || 'image/jpeg';
         `<span class="chip ${inRange ? 'ok' : 'bad'}">${kb(r.blob.size)}${minKB || maxKB ? (inRange ? ' ✓' : ' ✗') : ''}</span>` +
         (r.quality ? `<span class="chip">quality ${Math.round(r.quality * 100)}%</span>` : '') +
         (r.padded ? `<span class="chip">padded to reach min size</span>` : '');
-      $('#warn', root).textContent = r.warn || '';
+      const d = dims(img!);
+      const enlarged = cfg.strict && t.both && Math.max(t.w / d.w, t.h / d.h) * opts.zoom > 1.01;
+      root.querySelectorAll<HTMLElement>('.oval').forEach((el) => el.classList.toggle('hidden', Math.abs(t.w / t.h - cfg.w / cfg.h) > 0.01));
+      $('#warn', root).textContent = r.warn || (enlarged ? 'This photo is smaller than the size needed, so it was enlarged and may look soft. Use the original photo from the camera, or zoom out.' : '');
       ($in<HTMLButtonElement>('#dl', root)).disabled = false;
       chainBar($('#chain', root), () => result && new File([result], resultName, { type: result.type }),
         cfg.maxKB ? [['jpg-to-pdf', 'Make a PDF']] : [['jpg-to-pdf', 'Make a PDF'], ['image-compressor', 'Compress to KB'], ['image-converter', 'Convert format']]);

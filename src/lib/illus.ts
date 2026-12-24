@@ -16,6 +16,7 @@ const svg = (body: string) => `<svg viewBox="0 0 240 150" xmlns="http://www.w3.o
 const ART: Record<string, () => string> = {
   photo: () => svg(`<rect x="78" y="14" width="84" height="108" rx="6" fill="${C}" stroke="${I}" stroke-width="2.5"/>${person(120, 56, 1.15)}
     <path d="M78 134h84M78 130v8M162 130v8M178 14v108M174 14h8M174 122h8" stroke="${I}" stroke-width="2"/>${T(120, 148, '276 × 354 px', 12, 700)}${T(200, 72, '20–50', 12, 750, I)}${T(200, 86, 'KB', 11, 650, 'var(--muted)')}`),
+  travel: () => svg(`<rect x="78" y="14" width="84" height="108" rx="6" fill="${C}" stroke="${I}" stroke-width="2.5"/>${person(120, 56, 1.15)}<ellipse cx="120" cy="57" rx="23" ry="30" fill="none" stroke="${I}" stroke-width="2" stroke-dasharray="4 4"/>${T(120, 144, 'Visa and passport size', 12, 700)}`),
   signature: () => svg(`<rect x="34" y="28" width="172" height="90" rx="8" fill="${W}" stroke="${I}" stroke-width="2.5"/><path d="M52 92c10-4 16-30 24-30s-2 34 6 34 12-28 20-28 4 22 12 22 10-16 18-16 6 12 14 12 12-8 20-8" fill="none" stroke="${C}" stroke-width="4.5" stroke-linecap="round"/><path d="M52 102h134" stroke="${M}" stroke-width="2" stroke-dasharray="4 5"/>${T(120, 142, '140 × 60 px · 10–20 KB', 12, 700)}`),
   thumb: () => svg(`<rect x="70" y="14" width="100" height="112" rx="10" fill="${W}" stroke="${I}" stroke-width="2.5"/>${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="120" cy="72" rx="${10 + i * 7}" ry="${14 + i * 8}" fill="none" stroke="${C}" stroke-width="3" stroke-dasharray="${i % 2 ? '7 4' : '0'}"/>`).join('')}${T(120, 146, 'Left thumb · 240 × 240', 12, 700)}`),
   stamp: () => svg(`<rect x="80" y="8" width="80" height="128" rx="6" fill="${W}" stroke="${I}" stroke-width="2.5"/><rect x="86" y="14" width="68" height="78" rx="3" fill="${C}"/>${person(120, 44, .95)}${T(120, 110, 'RAHUL SHARMA', 8.5, 800)}${T(120, 125, '08-12-2026', 9, 700, 'var(--muted)')}`),
@@ -49,6 +50,7 @@ export function illusKey(t: Tool): string {
   if (t.kind === 'transcript') return /audio|video-to-text/.test(t.slug) ? 'wave' : t.cfg.tab === 'summary' ? 'keypoints' : t.cfg.tab === 'article' ? 'notes' : 'captions';
   if (t.kind === 'image') {
     if (t.cfg?.stamp) return 'stamp';
+    if (t.cat === 'travel') return 'travel';
     if (t.cat === 'exam') return /signature/.test(t.slug) ? 'signature' : /thumb/.test(t.slug) ? 'thumb' : t.slug === 'form-photo-resizer' ? 'form' : 'photo';
     return /convert/.test(t.slug) ? 'convert' : /resizer$/.test(t.slug) ? 'resize' : 'shrink';
   }
