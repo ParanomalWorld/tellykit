@@ -40,9 +40,9 @@ public/sw.js               offline support (PWA)
 
 A page shows the one thing its visitor came for. Before adding to the home page, the header or `ToolPage.astro`, keep to these:
 
-- The home page asks one question. Its list stays at six jobs, worded as what the person wants done. Edit it in `src/data/jobs.ts`. Entries marked `only: 'in'` show in India and `only: 'world'` elsewhere, from the device's time zone.
+- The home page has five tabs with equal weight: PDF, Photo, Passport, Video and Everyday. One is open at a time, and its file or link goes straight to the chosen tool. Edit the choices in `src/data/jobs.ts`, worded as what the person wants done, and keep each tab short. Entries marked `only: 'in'` show in India and `only: 'world'` elsewhere, from the device's time zone.
 - A tool page shows its tool. Help, questions and related tools stay closed until opened, and offers after a download go under the result, never over it.
-- New tools are found through search and the All tools page, not through a new home page section.
+- New tools are found through search and the All tools page, not through a new home page section or tab.
 
 ### Add a new exam preset (2 minutes)
 
