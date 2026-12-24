@@ -7,7 +7,7 @@ import { TOOLS, CATS, inCat, toolIcon, bySlug, type Cat } from '../data/tools';
 const exams = TOOLS.filter((t) => t.cat === 'exam' && /photo-resizer$/.test(t.slug) && t.slug !== 'form-photo-resizer');
 const quick = ['solar-calculator', 'form-photo-resizer', 'image-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf', 'name-and-date-on-photo', 'gst-invoice-generator', 'upi-qr-generator', 'age-calculator', 'pdf-to-jpg', 'image-converter', 'word-counter'].map(bySlug);
 const featured: [Cat, string, string, string[]][] = [
-  ['exam', 'Exam form photos', 'Exact pixels and KB for every big exam, ready to upload.', ['ssc-photo-resizer', 'ibps-signature-resizer', 'name-and-date-on-photo']],
+  ['exam', 'Exam form photos', 'Exact pixels and KB for every big exam, ready to upload.', ['ibps-photo-resizer', 'ibps-signature-resizer', 'name-and-date-on-photo']],
   ['pdf', 'PDF work', 'Shrink, join and fix PDFs for any upload portal.', ['compress-pdf-to-100kb', 'merge-pdf', 'jpg-to-pdf']],
   ['business', 'For shops and freelancers', 'Proper GST bills and a printable UPI QR for your counter.', ['gst-invoice-generator', 'upi-qr-generator', 'emi-calculator']],
 ];
@@ -19,7 +19,7 @@ const faq: [string, string][] = [
   ['Will the exam portal accept the photo?', 'Each exam tool is set to the pixel size and KB range commonly asked for. Notices change, so check yours. Every value can be edited.'],
   ['Does it work on a phone?', 'Yes. ZutPat is built for phones first, and you can add it to your home screen like an app.'],
 ];
-const ssc = bySlug('ssc-photo-resizer').cfg;
+const eg = bySlug('ibps-photo-resizer').cfg;
 ---
 <Base title="Resize Photo to KB, Exam Form Photo & PDF Size Online Free | ZutPat" description="Resize photo and signature for SSC, IBPS, UPSC and NEET forms, compress PDF to 100 KB, make GST invoices and UPI QR codes. Free, no sign-up, and your files never leave your device." active="home"
   jsonld={[
@@ -44,9 +44,9 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
       <input type="file" id="uni-input" accept="image/*,application/pdf,.pdf" hidden />
     </div>
 
-    <figure class="spec" id="spec" style="margin:0" aria-label="Example: an SSC photo resized to 276 by 354 pixels and 38 KB">
+    <figure class="spec" id="spec" style="margin:0" aria-label="Example: an IBPS photo resized to 200 by 230 pixels and 38 KB">
       <div class="spec-top">
-        <span class="exam"><span class="tile sm" style="--c:var(--blue)"><Icon name="id" size={15} /></span>SSC photo</span>
+        <span class="exam"><span class="tile sm" style="--c:var(--blue)"><Icon name="id" size={15} /></span>IBPS photo</span>
         <span>JPG</span>
       </div>
       <div class="spec-stage">
@@ -55,20 +55,20 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
           <circle cx="84" cy="80" r="30" fill="#fff" />
           <path d="M28 190c0-40 26-60 56-60s56 20 56 60z" fill="#fff" />
           <path d="M14 206h140M14 200v12M154 200v12" stroke="var(--ink)" stroke-width="2" />
-          <text x="84" y="228" text-anchor="middle" font-size="15" font-weight="750" fill="var(--ink)" style="font-family:var(--display)">{ssc.w} px</text>
+          <text x="84" y="228" text-anchor="middle" font-size="15" font-weight="750" fill="var(--ink)" style="font-family:var(--display)">{eg.w} px</text>
           <path d="M170 10v180M164 10h12M164 190h12" stroke="var(--ink)" stroke-width="2" />
-          <text x="186" y="104" text-anchor="middle" font-size="15" font-weight="750" fill="var(--ink)" transform="rotate(90 186 104)" style="font-family:var(--display)">{ssc.h} px</text>
+          <text x="186" y="104" text-anchor="middle" font-size="15" font-weight="750" fill="var(--ink)" transform="rotate(90 186 104)" style="font-family:var(--display)">{eg.h} px</text>
         </svg>
         <div class="spec-facts">
-          <div>Size<b>{ssc.w} × {ssc.h} px</b></div>
-          <div>Allowed<b>{ssc.minKB}–{ssc.maxKB} KB</b></div>
+          <div>Size<b>{eg.w} × {eg.h} px</b></div>
+          <div>Allowed<b>{eg.minKB}–{eg.maxKB} KB</b></div>
           <div>Your file<b id="spec-kb">2.4 MB</b></div>
         </div>
       </div>
-      <div class="meter" style={`--min:${ssc.minKB / 60 * 100};--max:${ssc.maxKB / 60 * 100};--at:99`}>
+      <div class="meter" style={`--min:${eg.minKB / 60 * 100};--max:${eg.maxKB / 60 * 100};--at:99`}>
         <div class="track"><div class="zone"></div></div>
         <div class="pin" id="pin"><span id="pin-l">2.4 MB</span><i></i></div>
-        <div class="scale"><span>0 KB</span><span>{ssc.minKB}</span><span>{ssc.maxKB}</span><span>60 KB+</span></div>
+        <div class="scale"><span>0 KB</span><span>{eg.minKB}</span><span>{eg.maxKB}</span><span>60 KB+</span></div>
       </div>
       <figcaption class="spec-foot"><span>Drop any photo here to start</span><span class="stamp"><Icon name="check" size={15} /> Ready to upload</span></figcaption>
     </figure>
@@ -129,6 +129,7 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
     import { esc } from '../lib/search';
     import { icon } from '../lib/icons';
     import { handoff, kb } from '../lib/common';
+    import { allowHeic, looksHeic } from '../lib/heic';
     import { toast } from '../lib/toast';
     const mini = JSON.parse(document.getElementById('kk-mini')!.textContent!);
     const card = (s: string, extra = '') => `<a class="tcard compact" href="/tools/${s}/" style="--c:${mini[s].c}" ${extra}><span class="ico">${icon(mini[s].i, 22)}</span><span class="tx"><strong>${esc(mini[s].n)}</strong><span class="hi">${esc(mini[s].h)}</span></span>${icon('chevron', 16, 'go')}</a>`;
@@ -162,7 +163,7 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
     const PDF = ['pdf-compressor', 'compress-pdf-to-100kb', 'merge-pdf', 'split-pdf', 'rotate-pdf', 'pdf-to-jpg'];
     const pick = (file: File) => {
       const isPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name);
-      if (!isPdf && !file.type.startsWith('image/')) { toast('Choose a photo (JPG, PNG, WebP) or a PDF.', 'err'); return; }
+      if (!isPdf && !file.type.startsWith('image/') && !looksHeic(file)) { toast('Choose a photo (JPG, PNG, WebP, HEIC) or a PDF.', 'err'); return; }
       res.classList.remove('hidden');
       res.innerHTML = `<h3>Open ${esc(file.name)} (${kb(file.size)}) in</h3><div class="tlist">` + (isPdf ? PDF : IMG).map((s) => card(s, `data-pick="${s}"`)).join('') + '</div>';
       res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
@@ -173,6 +174,7 @@ const ssc = bySlug('ssc-photo-resizer').cfg;
       }));
     };
     const input = document.getElementById('uni-input') as HTMLInputElement;
+    allowHeic(input);
     document.getElementById('pick')!.addEventListener('click', () => input.click());
     spec.addEventListener('click', () => input.click());
     spec.style.cursor = 'pointer';

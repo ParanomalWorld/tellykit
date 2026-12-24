@@ -28,6 +28,7 @@ src/data/tools.ts          ← registry: every tool is one entry; pages, search,
 src/pages/tools/[slug].astro  one SEO page per tool (FAQ + HowTo + JSON-LD)
 src/components/tools/*     tool UIs (ImageTool powers all photo/KB tools)
 src/lib/image.ts           decode → frame (zoom/pan) → encode to KB range (binary search + JPEG padding)
+src/lib/heic.ts            iPhone HEIC photos → libheif (LGPL-3.0) in a worker, downloaded only when needed
 src/lib/pdf.ts             pdf-lib (edit) + pdf.js (render), lazy-loaded
 public/sw.js               offline support (PWA)
 ```
