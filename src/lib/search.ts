@@ -59,8 +59,8 @@ export const youtubeLink = (q: string) => q.match(/https?:\/\/(?:[\w-]+\.)?(?:yo
 
 type Row = { href: string; name: string; icon: string; color: string };
 
-/** Turns a text input and a list into a tool finder. Used by the home page box and the search window. */
-export function createFinder(input: HTMLInputElement, list: HTMLElement, onChange?: (searching: boolean) => void) {
+/** Turns a text input and a list into a tool finder. Used by the search window. */
+export function createFinder(input: HTMLInputElement, list: HTMLElement) {
   const items: Entry[] = JSON.parse(document.getElementById('kk-index')?.textContent || '[]');
   const cats = JSON.parse(document.getElementById('kk-cats')?.textContent || '{}');
   let rows: Row[] = [];
@@ -76,11 +76,10 @@ export function createFinder(input: HTMLInputElement, list: HTMLElement, onChang
   };
   const update = () => {
     const q = input.value.trim();
-    if (!q) { rows = []; list.innerHTML = ''; onChange?.(false); return; }
+    if (!q) { rows = []; list.innerHTML = ''; return; }
     const link = youtubeLink(q);
     if (link) show([{ href: `/tools/youtube-transcript-generator/?url=${encodeURIComponent(link)}`, name: 'Get the text of this video', icon: 'captions', color: 'var(--rose)' }]);
     else show(rank(items, q).map(toRow), `<p class="find-none">Nothing matches “${esc(q)}”. Try a simpler word, such as photo or pdf, or <a href="/tools/">see all tools</a>.</p>`);
-    onChange?.(true);
   };
   input.addEventListener('input', update);
   input.addEventListener('keydown', (e) => {
@@ -97,11 +96,9 @@ export function initSearch() {
   const input = document.getElementById('cmd-q') as HTMLInputElement | null;
   const list = document.getElementById('cmd-list');
   if (!modal || !input || !list) return;
-  const home = document.getElementById('find-q') as HTMLInputElement | null;
   let lastFocus: HTMLElement | null = null;
   createFinder(input, list);
   const open = () => {
-    if (home) { home.focus(); return; }
     lastFocus = document.activeElement as HTMLElement;
     modal.hidden = false; input.value = ''; list.innerHTML = '';
     requestAnimationFrame(() => input.focus());
