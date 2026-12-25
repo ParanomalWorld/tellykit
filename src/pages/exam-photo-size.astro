@@ -24,7 +24,7 @@ const faq: [string, string][] = [
 ];
 ---
 <Base title="Exam Photo & Signature Size 2026: SSC, IBPS, NEET, RRB, PAN (px, KB)" description="One table with the photo and signature size in pixels and KB for SSC, IBPS, SBI, UPSC, NEET, RRB, PAN card and MPSC forms, with a one-click resizer for each."
-  jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
+  jsonld={[{ '@context': 'https://schema.org', '@type': 'Article', headline: 'Exam photo and signature size chart', dateModified: '2026-12-24', mainEntityOfPage: `${Astro.site!.toString().replace(/\/$/, '')}/exam-photo-size/`, author: { '@type': 'Organization', name: 'ZutPat' }, publisher: { '@type': 'Organization', name: 'ZutPat' } }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]}>
   <div class="page-h">
     <h1>Exam photo &amp; signature size chart</h1>
     <p>Pixel size and KB range for common Indian exam and government forms. Click any size to open a resizer already set to it. सभी परीक्षाओं के फोटो और हस्ताक्षर का साइज।</p>

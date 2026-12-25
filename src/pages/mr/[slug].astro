@@ -20,6 +20,11 @@ const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h1, description: p.desc, inLanguage: 'mr-IN', url: `${site}/mr/${slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'mr-IN', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: cat.name, item: `${site}/category/${t.cat}/` },
+    { '@type': 'ListItem', position: 3, name: p.h1, item: `${site}/mr/${slug}/` },
+  ] },
 ];
 ---
 <Base title={p.title} description={p.desc} jsonld={jsonld} tool={t.slug} lang="mr" alternates={alternatesFor(slug)}>
