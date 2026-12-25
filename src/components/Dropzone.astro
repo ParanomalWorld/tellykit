@@ -1,17 +1,21 @@
 ---
 import Icon from './Icon.astro';
-interface Props { accept: string; multiple?: boolean; title: string; sub: string; kind: string; sample?: boolean; id?: string }
-const { accept, multiple = false, title, sub, kind, sample = false, id = 'drop' } = Astro.props;
+import { words } from '../data/words';
+import type { Lang } from '../data/ui';
+interface Props { accept: string; multiple?: boolean; title: string; sub: string; kind: string; sample?: boolean; id?: string; lang?: Lang }
+const { accept, multiple = false, title, sub, kind, sample = false, id = 'drop', lang } = Astro.props;
+const T = words(lang);
 // Nobody drops or presses Ctrl+V on a phone, so touch screens get their own words.
 const touchTitle = title.replace(/^Drop/, 'Choose').replace(/ here$/, '');
 const [formats, paste] = sub.split(' · or paste');
+const pasteText = T(`or paste${paste}`);
 ---
-<div class="drop" id={id} tabindex="0" role="button" aria-label={title} data-kind={kind}>
+<div class="drop" id={id} tabindex="0" role="button" aria-label={T(title)} data-kind={T(kind)}>
   <input type="file" accept={accept} multiple={multiple} />
-  <strong class="drop-t"><span class="mouse">{title}</span><span class="touch">{touchTitle}</span></strong>
-  <span class="drop-s">{formats}{paste && <span class="mouse">, or paste{paste}</span>}</span>
+  <strong class="drop-t"><span class="mouse">{T(title)}</span><span class="touch">{T(touchTitle)}</span></strong>
+  <span class="drop-s">{T(formats)}{paste && <span class="mouse">, {pasteText}</span>}</span>
   <span class="drop-actions">
-    <span class="btn lg"><Icon name="upload" size={19} /> {multiple ? 'Choose files' : 'Choose a file'}</span>
-    {sample && <button type="button" class="drop-sample" data-sample>or try a sample photo</button>}
+    <span class="btn lg"><Icon name="upload" size={19} /> {T(multiple ? 'Choose files' : 'Choose a file')}</span>
+    {sample && <button type="button" class="drop-sample" data-sample>{T('or try a sample photo')}</button>}
   </span>
 </div>

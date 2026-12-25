@@ -69,5 +69,3 @@ export const MR: Record<string, HiPage> = {
     faq: [['अक्षरं वाचता येतील का?', 'स्कॅन केलेल्या पानांसाठी बहुतेक वेळा हो. धूसर वाटलं तर थोडा मोठा साईज निवडा.'], safe, free],
   },
 };
-
-export const MR_SLUGS = new Set(Object.keys(MR));

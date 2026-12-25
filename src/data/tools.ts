@@ -40,6 +40,7 @@ export type ImageCfg = {
   format?: 'image/jpeg' | 'image/png' | 'image/webp';
   lockDims?: boolean;              // portal requires exact pixels
   showDims?: boolean; showKB?: boolean; showFormat?: boolean;
+  autoFormat?: boolean;            // converter: start with PNG for a JPG, and with JPG for everything else
   outName?: string;
   stamp?: boolean;                 // print name + date strip under the photo
   strict?: boolean;                // official photo: no white borders, and warn when the photo has to be enlarged
@@ -491,64 +492,118 @@ export const TOOLS: Tool[] = [
   {
     slug: 'image-compressor', cat: 'image', kind: 'image', popular: true,
     name: 'Image Compressor (to exact KB)', hi: 'फोटो कंप्रेस',
-    desc: 'Set a maximum size in KB and get the best-quality JPG or WebP that fits. Batch-friendly, private, instant.',
+    title: 'Compress Image to Any Size in KB – Free, No Upload',
+    desc: 'Set a maximum size in KB and get the best-quality JPG or WebP that fits. Free, no sign-up, and your photo is not uploaded.',
     cfg: { maxKB: 100, format: 'image/jpeg', showDims: true, showKB: true, showFormat: true, outName: 'compressed' },
     kw: ['compress', 'reduce', 'kb', 'optimize', 'jpg', 'png'],
+    steps: ['Choose your photo.', 'Type the most KB it may have. It starts at 100.', 'Compare the result with the original.', 'Download it.'],
+    faq: [
+      ['Which format should I use?', 'JPG works in almost every form. WebP is lighter, but some websites do not accept it.'],
+      ['Does it work with iPhone photos?', 'Yes. It opens HEIC photos and saves them as JPG, PNG or WebP.'],
+    ],
   },
   kbPage(10), kbPage(20, true), kbPage(30), kbPage(40), kbPage(50, true), kbPage(100), kbPage(150), kbPage(200), kbPage(300), kbPage(500),
   upPage(20), upPage(50), upPage(100), upPage(200),
   {
     slug: 'image-resizer', cat: 'image', kind: 'image',
     name: 'Image Resizer (pixels)', hi: 'फोटो रिसाइज़',
+    title: 'Resize Image in Pixels Online Free – No Upload',
     desc: 'Change width and height in pixels, crop to fit or pad with white. JPG, PNG or WebP output.',
     cfg: { w: 1080, h: 1080, format: 'image/jpeg', showDims: true, showFormat: true, outName: 'resized' },
     kw: ['resize', 'pixels', 'width', 'height', 'crop', 'instagram'],
+    steps: ['Choose your photo.', 'Type the width and height in pixels.', 'Choose whether to crop it or show the whole photo with a white border.', 'Download it.'],
+    faq: [
+      ['How do I keep the same shape?', 'Type only the width and clear the height, or the other way round. ZutPat works out the other number.'],
+      ['Can I make a photo bigger?', 'Yes, but enlarging a small photo makes it look softer.'],
+    ],
   },
   {
     slug: 'image-converter', cat: 'image', kind: 'image',
     name: 'Image Converter (JPG / PNG / WebP)', hi: 'फोटो फॉर्मेट बदलें',
+    title: 'Convert HEIC, PNG or WebP to JPG Online Free',
     desc: 'Convert iPhone HEIC to JPG, PNG to JPG, JPG to PNG, WebP to JPG and more. Transparent areas become white for JPG.',
-    cfg: { format: 'image/png', showFormat: true, outName: 'converted' },
+    cfg: { format: 'image/jpeg', showFormat: true, autoFormat: true, outName: 'converted' },
     kw: ['convert', 'png to jpg', 'jpg to png', 'webp to jpg', 'heic to jpg', 'iphone photo', 'format'],
+    steps: ['Choose your photo.', 'It becomes a JPG, or a PNG if it was a JPG already. Change this under Format.', 'Download it.'],
+    faq: [
+      ['How do I turn a HEIC photo into JPG?', 'Choose the HEIC photo and download it. ZutPat makes it a JPG for you.'],
+      ['What happens to a transparent background?', 'PNG and WebP keep it. JPG has no transparency, so the background becomes white.'],
+    ],
   },
 
   // ---------- PDF ----------
   {
     slug: 'pdf-compressor', cat: 'pdf', kind: 'pdf-compress', popular: true,
     name: 'PDF Compressor (to KB)', hi: 'PDF कंप्रेस',
-    desc: 'Shrink scanned PDFs to a target size in KB — ideal for marksheets, certificates and portal uploads.',
+    title: 'Compress PDF Online Free – Choose the Size in KB',
+    desc: 'Shrink scanned PDFs to a target size in KB — for forms, applications and email. Free, and your file is not uploaded.',
     cfg: { targetKB: 500 }, kw: ['compress pdf', 'reduce pdf', 'pdf size', 'kb', 'mb'],
+    steps: ['Choose your PDF.', 'Type the largest size allowed, in KB. 1 MB is 1024 KB.', 'Press Compress and look at the result.', 'Download it.'],
+    faq: [
+      ['Can I still select the text afterwards?', 'No. Pages are saved as images to make them lighter, so keep the original PDF too.'],
+      ['Which documents does it suit best?', 'Scans, certificates and photos saved as PDF. A PDF with only text is usually small already.'],
+    ],
   },
   pdfKb('50KB', 50), pdfKb('100KB', 100, true), pdfKb('200KB', 200), pdfKb('300KB', 300), pdfKb('500KB', 500), pdfKb('1MB', 1024),
   {
     slug: 'merge-pdf', cat: 'pdf', kind: 'pdf-merge', popular: true,
     name: 'Merge PDF', hi: 'PDF जोड़ें',
+    title: 'Merge PDF Online Free – Join PDFs Into One',
     desc: 'Combine multiple PDFs into one, in the order you choose. Files never leave your device.',
     kw: ['merge', 'combine', 'join pdf', 'add pdf'],
+    steps: ['Choose two or more PDFs.', 'Use the arrows to put them in order.', 'Press Merge PDFs. The file downloads by itself.'],
+    faq: [
+      ['Does the quality change?', 'No. The pages are copied as they are.'],
+      ['Can I merge a PDF that has a password?', 'Not directly. Save a copy without the password first.'],
+    ],
   },
   {
     slug: 'split-pdf', cat: 'pdf', kind: 'pdf-split',
     name: 'Split PDF / Extract Pages', hi: 'PDF पेज अलग करें',
+    title: 'Split PDF Online Free – Extract Pages From a PDF',
     desc: 'Pick pages like 1-3, 5 and save them as a new PDF, or split every page into a separate file.',
     kw: ['split', 'extract pages', 'remove pages', 'separate'],
+    steps: ['Choose your PDF.', 'Type the pages you want to keep, such as 1-3, 5.', 'Press Extract to one PDF, or Split every page to download a ZIP.'],
+    faq: [
+      ['How do I remove one page?', 'Type all the others. To remove page 3 from a 6-page PDF, type 1-2, 4-6.'],
+      ['Does my original PDF change?', 'No. You get a new file.'],
+    ],
   },
   {
     slug: 'jpg-to-pdf', cat: 'pdf', kind: 'images-to-pdf', popular: true,
     name: 'JPG / Photos to PDF', hi: 'फोटो से PDF',
+    title: 'JPG to PDF Online Free – Many Photos, One PDF',
     desc: 'Turn phone photos of documents into a single A4 PDF. Reorder pages, choose margins.',
     kw: ['jpg to pdf', 'image to pdf', 'photo to pdf', 'png to pdf', 'scan'],
+    steps: ['Choose one or more photos.', 'Use the arrows to put them in order.', 'Pick the page size, margin and quality.', 'Press Make PDF. The file downloads by itself.'],
+    faq: [
+      ['Can I join many photos?', 'Yes. Each photo becomes one page of the PDF.'],
+      ['The PDF is too big. What can I do?', 'Pick Smaller file under Quality, or continue with Compress to KB.'],
+    ],
   },
   {
     slug: 'rotate-pdf', cat: 'pdf', kind: 'pdf-rotate',
     name: 'Rotate PDF', hi: 'PDF घुमाएं',
+    title: 'Rotate PDF Online Free and Save It',
     desc: 'Fix sideways or upside-down scanned pages. Rotate every page or only the pages you choose.',
     kw: ['rotate pdf', 'turn pdf', 'sideways', 'upside down', 'landscape'],
+    steps: ['Choose your PDF.', 'Choose which way to turn it.', 'Type the pages, or leave it blank to turn them all.', 'Press Rotate & download.'],
+    faq: [
+      ['Does the rotation stay saved?', 'Yes. The downloaded PDF opens the right way up.'],
+      ['Does the quality drop?', 'No. The pages are only turned, not changed.'],
+    ],
   },
   {
     slug: 'pdf-to-jpg', cat: 'pdf', kind: 'pdf-to-jpg',
     name: 'PDF to JPG', hi: 'PDF से फोटो',
+    title: 'PDF to JPG Online Free – Every Page as an Image',
     desc: 'Convert every PDF page to a high-quality JPG. Download one page or all as ZIP.',
     kw: ['pdf to jpg', 'pdf to image', 'pdf to png', 'extract images'],
+    steps: ['Choose your PDF.', 'Choose the quality: normal, high or print.', 'Download the page you want, or all of them in a ZIP.'],
+    faq: [
+      ['Which quality should I pick?', 'High (150 dpi) is good for reading and sending. Pick 300 dpi to print.'],
+      ['Can I convert just one page?', 'Yes. Download only the page you need.'],
+    ],
   },
 
   // ---------- Business ----------

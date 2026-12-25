@@ -1,5 +1,6 @@
 import { toast } from './toast';
 import { allowHeic, looksHeic } from './heic';
+import { say } from './say';
 // Shared helpers used by every tool.
 
 export function $(sel: string, root: ParentNode = document) {
@@ -17,7 +18,7 @@ export function dropzone(el: HTMLElement, onFiles: (files: File[]) => void) {
   const ok = (f: File) => !accept.length || accept.some((a) => a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) || (a === 'image/*' && looksHeic(f)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a);
   const take = (fs: File[]) => {
     const good = fs.filter(ok);
-    if (!good.length) { toast(`This tool needs ${el.dataset.kind || 'a different file type'}.`, 'err'); return; }
+    if (!good.length) { toast(say('This tool needs {kind}.', { kind: el.dataset.kind || 'a different file type' }), 'err'); return; }
     onFiles(input.multiple ? good : [good[0]]);
   };
   el.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-sample]') && e.target !== input) input.click(); });
@@ -42,7 +43,7 @@ export function dropzone(el: HTMLElement, onFiles: (files: File[]) => void) {
     const good = fs.filter(ok);
     if (!good.length) return;
     onFiles(input.multiple ? good : [good[0]]);
-    toast(good.length > 1 && input.multiple ? `Opened ${good.length} files` : `Opened ${good[0].name}`, 'info');
+    toast(good.length > 1 && input.multiple ? say('Opened {n} files', { n: good.length }) : say('Opened {name}', { name: good[0].name }), 'info');
   });
 }
 
@@ -95,7 +96,7 @@ export function download(blob: Blob, name: string) {
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  toast(`Saved ${name}`);
+  toast(say('Saved {name}', { name }));
   if (!supportNudge()) shareBar();
 }
 
@@ -112,7 +113,7 @@ function shareBar() {
   shared = true;
   const url = location.origin + location.pathname;
   const title = document.querySelector('h1')?.textContent?.trim() || 'ZutPat';
-  (el.querySelector('[data-share-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(`${title} - free, no sign-up, and your files are not uploaded: ${url}`)}`;
+  (el.querySelector('[data-share-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent(say('{title} - free, no sign-up, and your files are not uploaded: {url}', { title, url }))}`;
   const m = location.pathname.match(/^\/tools\/(ssc|ibps|sbi|upsc|neet|rrb|pan-card|mpsc|mht-cet)-photo-resizer\/?$/);
   if (m) {
     const box = el.querySelector('[data-share-next]') as HTMLElement;
@@ -158,7 +159,7 @@ export function parseRanges(spec: string, total: number): number[] {
       for (let i = Math.max(1, a); i <= Math.min(total, b); i++) out.push(i - 1);
     } else if (/^\d+$/.test(part)) {
       const n = +part; if (n >= 1 && n <= total) out.push(n - 1);
-    } else throw new Error(`Can't understand "${part}". Use format like 1-3, 5`);
+    } else throw new Error(say('Can\'t understand "{part}". Use format like 1-3, 5', { part }));
   }
   return out;
 }

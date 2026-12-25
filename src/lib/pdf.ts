@@ -1,5 +1,7 @@
 // PDF engine. pdf-lib edits documents, pdf.js renders pages. Both lazy-loaded.
 
+import { say } from './say';
+
 export async function pdfLib() {
   return await import('pdf-lib');
 }
@@ -23,8 +25,8 @@ export async function loadPdfLib(file: File) {
   try {
     return await PDFDocument.load(bytes, { ignoreEncryption: false });
   } catch (e: any) {
-    if (/encrypt/i.test(e?.message || '')) throw new Error(`"${file.name}" is password-protected. Unlock it first.`);
-    throw new Error(`"${file.name}" could not be read as a PDF.`);
+    if (/encrypt/i.test(e?.message || '')) throw new Error(say('"{name}" is password-protected. Unlock it first.', { name: file.name }));
+    throw new Error(say('"{name}" could not be read as a PDF.', { name: file.name }));
   }
 }
 
@@ -53,8 +55,8 @@ export async function openForRender(file: File) {
   try {
     return await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   } catch (e: any) {
-    if (e?.name === 'PasswordException') throw new Error('This PDF is password-protected.');
-    throw new Error('Could not read this PDF.');
+    if (e?.name === 'PasswordException') throw new Error(say('This PDF is password-protected.'));
+    throw new Error(say('Could not read this PDF.'));
   }
 }
 
@@ -85,7 +87,7 @@ export async function compress(file: File, targetKB: number, onProgress?: (msg: 
   let last: Blob | null = null;
   for (let li = 0; li < levels.length; li++) {
     const [scale, q] = levels[li];
-    onProgress?.(`Trying level ${li + 1}/${levels.length}…`);
+    onProgress?.(say('Trying level {i}/{n}…', { i: li + 1, n: levels.length }));
     const out = await PDFDocument.create();
     for (let i = 1; i <= doc.numPages; i++) {
       const { canvas, wPt, hPt } = await renderPage(doc, i, scale);

@@ -1,6 +1,7 @@
-// Pages for visitors outside India: the YouTube tools in Spanish, Portuguese and Indonesian.
+// Pages for visitors outside India, in Spanish, Portuguese and Indonesian. The YouTube tools are here, the photo and PDF tools in world-tools.ts.
 // URL: /<lang>/<slug>/. The English and Hindi versions point here through hreflang.
 import type { HiPage } from './hi';
+import { WORLD_TOOLS } from './world-tools';
 
 export type WorldLang = 'es' | 'pt' | 'id';
 export const WORLD_LANGS: Record<WorldLang, { name: string }> = {
@@ -9,7 +10,7 @@ export const WORLD_LANGS: Record<WorldLang, { name: string }> = {
   id: { name: 'Bahasa Indonesia' },
 };
 
-export const WORLD: Record<WorldLang, Record<string, HiPage>> = {
+const VIDEO: Record<WorldLang, Record<string, HiPage>> = {
   es: {
     'youtube-transcript-generator': {
       title: 'Transcripción de YouTube gratis – Copiar o descargar texto',
@@ -100,5 +101,10 @@ export const WORLD: Record<WorldLang, Record<string, HiPage>> = {
       ],
     },
   },
+};
+export const WORLD: Record<WorldLang, Record<string, HiPage>> = {
+  es: { ...WORLD_TOOLS.es, ...VIDEO.es },
+  pt: { ...WORLD_TOOLS.pt, ...VIDEO.pt },
+  id: { ...WORLD_TOOLS.id, ...VIDEO.id },
 };
 export const worldPaths = () => (Object.keys(WORLD) as WorldLang[]).flatMap((l) => Object.keys(WORLD[l]).map((slug) => ({ lang: l, slug })));

@@ -131,5 +131,3 @@ export const HI: Record<string, HiPage> = {
     faq: [['सिग्नेचर का साइज कितना होना चाहिए?', 'ज़्यादातर फॉर्म 10 से 20 KB की JPG माँगते हैं। पिक्सल हर फॉर्म में अलग होते हैं, जैसे SSC में 472×157 और बैंक परीक्षाओं में 140×60।'], safe, free],
   },
 };
-
-export const HI_SLUGS = new Set(Object.keys(HI));

@@ -23,7 +23,7 @@ const faq: [string, string][] = [
 ];
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonld = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, description: t.desc, url: `${site}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: isGlobal(t.slug) ? 'USD' : 'INR' } },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, description: t.desc, url: `${site}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: isGlobal(t) ? 'USD' : 'INR' } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },

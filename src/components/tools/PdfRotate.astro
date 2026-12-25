@@ -1,24 +1,29 @@
 ---
 import Dropzone from '../Dropzone.astro';
 import Icon from '../Icon.astro';
+import { words } from '../../data/words';
+const { lang } = Astro.props;
+const T = words(lang);
 ---
 <div class="panel" id="pr">
-  <Dropzone accept="application/pdf,.pdf" title="Drop the PDF to rotate" sub="Fix sideways or upside-down scans" kind="a PDF file" />
+  <Dropzone lang={lang} accept="application/pdf,.pdf" title="Drop the PDF to rotate" sub="Fix sideways or upside-down scans" kind="a PDF file" />
   <div id="work" class="hidden">
     <p id="info"></p>
     <div class="row">
-      <div class="field"><label for="by">Rotate</label>
-        <select id="by"><option value="90">90° clockwise</option><option value="180">180° (upside down)</option><option value="270">90° anti-clockwise</option></select>
+      <div class="field"><label for="by">{T('Rotate')}</label>
+        <select id="by"><option value="90">{T('90° clockwise')}</option><option value="180">{T('180° (upside down)')}</option><option value="270">{T('90° anti-clockwise')}</option></select>
       </div>
-      <div class="field"><label for="pg">Pages (blank = all, or e.g. 1, 3-4)</label><input id="pg" placeholder="All pages" /></div>
-      <button class="btn" id="go"><Icon name="rotate" size={18} /> Rotate &amp; download</button>
+      <div class="field"><label for="pg">{T('Pages (blank = all, or e.g. 1, 3-4)')}</label><input id="pg" placeholder={T('All pages')} /></div>
+      <button class="btn" id="go"><Icon name="rotate" size={18} /> {T('Rotate & download')}</button>
     </div>
     <div id="chain"></div>
   </div>
 </div>
 <script>
   import { dropzone, download, kb, parseRanges, baseName } from '../../lib/common';
+  import { say } from '../../lib/say';
   import { rotate, loadPdfLib } from '../../lib/pdf';
+  import { esc } from '../../lib/search';
   import { chainBar } from '../../lib/chain';
   import { toast } from '../../lib/toast';
   const root = document.getElementById('pr')!;
@@ -27,7 +32,7 @@ import Icon from '../Icon.astro';
     try {
       file = fs[0];
       total = (await loadPdfLib(file)).getPageCount();
-      root.querySelector('#info')!.innerHTML = `<b>${file.name}</b> — ${total} page${total > 1 ? 's' : ''}, ${kb(file.size)}`;
+      root.querySelector('#info')!.innerHTML = `<b>${esc(file.name)}</b> — ${say('pages: {n}', { n: total })}, ${kb(file.size)}`;
       root.querySelector('#work')!.classList.remove('hidden');
     } catch (e: any) { toast(e.message, 'err'); }
   });
@@ -35,7 +40,7 @@ import Icon from '../Icon.astro';
     try {
       const spec = (root.querySelector('#pg') as HTMLInputElement).value.trim();
       const idx = spec ? parseRanges(spec, total) : null;
-      if (idx && !idx.length) throw new Error('No valid pages selected.');
+      if (idx && !idx.length) throw new Error(say('No valid pages selected.'));
       const b = await rotate(file!, +(root.querySelector('#by') as HTMLSelectElement).value, idx);
       const name = `${baseName(file!.name)}-rotated.pdf`;
       download(b, name);

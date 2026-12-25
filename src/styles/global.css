@@ -380,7 +380,7 @@ footer.foot a:hover { text-decoration: underline; }
 .support-btn { display: inline-flex; align-items: center; gap: 10px; background: #ffdd00; color: #0d0c22; border: 0; padding: 10px 20px 10px 10px; border-radius: 12px; font-weight: 700; text-decoration: none; }
 .support-btn:hover { filter: brightness(1.05); }
 .nudge { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 22px; border-top: 1px solid var(--rule); background: var(--sheet-2); }
-.nudge[hidden] { display: none; }
+.nudge[hidden], .nudge small[hidden] { display: none; }
 .nudge .tx { flex: 1; min-width: 0; }
 .nudge b { display: block; font-size: 14.5px; }
 .nudge small { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; }

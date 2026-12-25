@@ -25,13 +25,13 @@ import type { Lang } from '../data/ui';
 const { t, lang = 'en' } = Astro.props as { t: Tool; lang?: Lang };
 ---
 <div class="workspace">
-  {t.kind === 'image' && <ImageTool cfg={t.cfg} />}
-  {t.kind === 'pdf-merge' && <PdfMerge />}
-  {t.kind === 'pdf-split' && <PdfSplit />}
-  {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} />}
-  {t.kind === 'pdf-to-jpg' && <PdfToJpg />}
-  {t.kind === 'pdf-rotate' && <PdfRotate />}
-  {t.kind === 'images-to-pdf' && <ImagesToPdf />}
+  {t.kind === 'image' && <ImageTool cfg={t.cfg} lang={lang} />}
+  {t.kind === 'pdf-merge' && <PdfMerge lang={lang} />}
+  {t.kind === 'pdf-split' && <PdfSplit lang={lang} />}
+  {t.kind === 'pdf-compress' && <PdfCompress cfg={t.cfg} lang={lang} />}
+  {t.kind === 'pdf-to-jpg' && <PdfToJpg lang={lang} />}
+  {t.kind === 'pdf-rotate' && <PdfRotate lang={lang} />}
+  {t.kind === 'images-to-pdf' && <ImagesToPdf lang={lang} />}
   {t.kind === 'gst-invoice' && <GstInvoice />}
   {t.kind === 'upi-qr' && <Qr upi />}
   {t.kind === 'qr' && <Qr />}

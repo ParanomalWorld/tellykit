@@ -1,4 +1,5 @@
 import { icon } from './icons';
+import { say, toolHref } from './say';
 
 export type Entry = { s: string; n: string; h: string; c: string; k: string; p: number; i: string };
 
@@ -66,7 +67,7 @@ export function createFinder(input: HTMLInputElement, list: HTMLElement) {
   let rows: Row[] = [];
   let sel = 0;
   const paint = () => list.querySelectorAll('.find-row').forEach((x, i) => x.classList.toggle('sel', i === sel));
-  const toRow = (r: Entry): Row => ({ href: `/tools/${r.s}/`, name: r.n, icon: r.i, color: cats[r.c]?.c || 'var(--ink)' });
+  const toRow = (r: Entry): Row => ({ href: toolHref(r.s), name: r.n, icon: r.i, color: cats[r.c]?.c || 'var(--ink)' });
   const show = (next: Row[], none = '') => {
     rows = next; sel = 0;
     list.innerHTML = rows.length
@@ -79,7 +80,7 @@ export function createFinder(input: HTMLInputElement, list: HTMLElement) {
     if (!q) { rows = []; list.innerHTML = ''; return; }
     const link = youtubeLink(q);
     if (link) show([{ href: `/tools/youtube-transcript-generator/?url=${encodeURIComponent(link)}`, name: 'Get the text of this video', icon: 'captions', color: 'var(--rose)' }]);
-    else show(rank(items, q).map(toRow), `<p class="find-none">Nothing matches “${esc(q)}”. Try a simpler word, such as photo or pdf, or <a href="/tools/">see all tools</a>.</p>`);
+    else show(rank(items, q).map(toRow), `<p class="find-none">${say('Nothing matches “{q}”. Try a simpler word, such as photo or pdf, or <a href="/tools/">see all tools</a>.', { q: esc(q) })}</p>`);
   };
   input.addEventListener('input', update);
   input.addEventListener('keydown', (e) => {

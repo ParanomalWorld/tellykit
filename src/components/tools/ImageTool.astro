@@ -1,28 +1,30 @@
 ---
 import Dropzone from '../Dropzone.astro';
 import Icon from '../Icon.astro';
-const { cfg = {} } = Astro.props;
+import { words } from '../../data/words';
+const { cfg = {}, lang } = Astro.props;
+const T = words(lang);
 const fmt = cfg.format || 'image/jpeg';
 // A form preset already has its size and KB, so its settings start closed and the result comes first.
 // Not when the visitor has to act there: type a name and date, or fit the head for a passport photo.
 const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !cfg.strict;
 ---
 <div class="panel" id="imgtool" data-cfg={JSON.stringify(cfg)}>
-  <Dropzone accept="image/*" title="Drop your photo here" sub="JPG, PNG, WebP or iPhone HEIC · or paste with Ctrl+V" kind="a JPG, PNG, WebP or HEIC image" sample />
+  <Dropzone lang={lang} accept="image/*" title="Drop your photo here" sub="JPG, PNG, WebP or iPhone HEIC · or paste with Ctrl+V" kind="a JPG, PNG, WebP or HEIC image" sample />
 
   <div id="work" class="hidden">
     <details class="adjust" open={!preset}>
-    <summary>{preset ? 'Change size or framing' : 'Settings'}<Icon name="chevron" size={15} class="chev" /></summary>
+    <summary>{T(preset ? 'Change size or framing' : 'Settings')}<Icon name="chevron" size={15} class="chev" /></summary>
     <div class="row">
       {cfg.showDims && <>
-        <div class="field"><label for="w">Width (px)</label><input id="w" type="number" min="1" inputmode="numeric" value={cfg.w ?? ''} placeholder="original" /></div>
-        <div class="field"><label for="h">Height (px)</label><input id="h" type="number" min="1" inputmode="numeric" value={cfg.h ?? ''} placeholder="auto" /></div>
+        <div class="field"><label for="w">{T('Width (px)')}</label><input id="w" type="number" min="1" inputmode="numeric" value={cfg.w ?? ''} placeholder={T('original')} /></div>
+        <div class="field"><label for="h">{T('Height (px)')}</label><input id="h" type="number" min="1" inputmode="numeric" value={cfg.h ?? ''} placeholder={T('auto')} /></div>
       </>}
       {cfg.showKB && <>
-        <div class="field"><label for="mn">Min KB</label><input id="mn" type="number" min="0" inputmode="decimal" value={cfg.minKB ?? ''} placeholder="none" /></div>
-        <div class="field"><label for="mx">Max KB</label><input id="mx" type="number" min="1" inputmode="decimal" value={cfg.maxKB ?? ''} placeholder="none" /></div>
+        <div class="field"><label for="mn">{T('Min KB')}</label><input id="mn" type="number" min="0" inputmode="decimal" value={cfg.minKB ?? ''} placeholder={T('none')} /></div>
+        <div class="field"><label for="mx">{T('Max KB')}</label><input id="mx" type="number" min="1" inputmode="decimal" value={cfg.maxKB ?? ''} placeholder={T('none')} /></div>
       </>}
-      <div class={`field ${cfg.showFormat ? '' : 'hidden'}`}><label for="fmt">Format</label>
+      <div class={`field ${cfg.showFormat ? '' : 'hidden'}`}><label for="fmt">{T('Format')}</label>
         <select id="fmt">
           <option value="image/jpeg" selected={fmt === 'image/jpeg'}>JPG</option>
           <option value="image/png" selected={fmt === 'image/png'}>PNG</option>
@@ -36,24 +38,24 @@ const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !
       <div class="field"><label for="sd">Date on photo</label><input id="sd" type="date" /></div>
     </div>}
     <div class="row" id="framing" style="margin-top:12px">
-      <div class={`field ${cfg.strict ? 'hidden' : ''}`}><label for="fit">Fit</label>
-        <select id="fit"><option value="cover">Fill frame (crop)</option>{!cfg.strict && <option value="contain" selected={cfg.fit === 'contain'}>Show whole photo (white border)</option>}</select>
+      <div class={`field ${cfg.strict ? 'hidden' : ''}`}><label for="fit">{T('Fit')}</label>
+        <select id="fit"><option value="cover">{T('Fill frame (crop)')}</option>{!cfg.strict && <option value="contain" selected={cfg.fit === 'contain'}>{T('Show whole photo (white border)')}</option>}</select>
       </div>
-      <div class="field crop"><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="3" step="0.01" value="1" /></div>
-      <div class="field crop"><label for="px">Move ↔</label><input id="px" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
-      <div class="field crop"><label for="py">Move ↕</label><input id="py" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
+      <div class="field crop"><label for="zoom">{T('Zoom')}</label><input id="zoom" type="range" min="1" max="3" step="0.01" value="1" /></div>
+      <div class="field crop"><label for="px">{T('Move ↔')}</label><input id="px" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
+      <div class="field crop"><label for="py">{T('Move ↕')}</label><input id="py" type="range" min="0" max="1" step="0.01" value="0.5" /></div>
     </div>
     </details>
 
     <div class="split" style="margin-top:16px">
       <div class="orig">
-        <div class="lbl">Original</div>
-        <div class="preview"><img id="orig" alt="Original" /></div>
+        <div class="lbl">{T('Original')}</div>
+        <div class="preview"><img id="orig" alt={T('Original')} /></div>
         <div class="stat" id="ostat"></div>
       </div>
       <div>
-        <div class="lbl">Result</div>
-        <div class="preview"><div class="framed"><img id="out" alt="Result" />
+        <div class="lbl">{T('Result')}</div>
+        <div class="preview"><div class="framed"><img id="out" alt={T('Result')} />
           {cfg.head && [cfg.head.min, cfg.head.max].map((p: number) => <span class="oval" data-head={p} style={`top:${cfg.head.cy}%;height:${p}%;width:${(p * 0.72 * cfg.h) / cfg.w}%`}></span>)}
         </div></div>
         <div class="stat" id="rstat"></div>
@@ -62,8 +64,8 @@ const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !
       </div>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn lg" id="dl" disabled><Icon name="download" size={18} /> Download</button>
-      <button class="btn lg ghost" id="again">Choose another photo</button>
+      <button class="btn lg" id="dl" disabled><Icon name="download" size={18} /> {T('Download')}</button>
+      <button class="btn lg ghost" id="again">{T('Choose another photo')}</button>
     </div>
     <div id="chain"></div>
   </div>
@@ -72,6 +74,7 @@ const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !
 
 <script>
   import { dropzone, download, kb, debounce, baseName, $, $in } from '../../lib/common';
+  import { say } from '../../lib/say';
   import { decode, dims, frame, encodeToRange, extFor, previewUrl, type Mime, type Fit } from '../../lib/image';
   import { chainBar } from '../../lib/chain';
 
@@ -99,6 +102,7 @@ const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !
       if (my !== loads) return;
       img = next;
       file = f;
+      if (cfg.autoFormat) q('#fmt')!.value = /jpe?g/i.test(f.type) ? 'image/png' : 'image/jpeg';
       const d = dims(img);
       ($in<HTMLImageElement>('#orig', root)).src = url;
       $('#ostat', root).innerHTML = `<span class="chip">${d.w}×${d.h}px</span><span class="chip">${kb(f.size)}</span>`;
@@ -131,7 +135,7 @@ const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !
     const maxKB = cfg.showKB ? num('#mx') : cfg.maxKB;
     const opts = { fit, zoom: +(q('#zoom')?.value || 1), px: +(q('#px')?.value || 0.5), py: +(q('#py')?.value || 0.5), bg: type === 'image/jpeg' ? '#ffffff' : null };
     ($in<HTMLButtonElement>('#dl', root)).disabled = true;
-    $('#rstat', root).innerHTML = '<span class="chip">Working…</span>';
+    $('#rstat', root).innerHTML = `<span class="chip">${say('Working…')}</span>`;
     try {
       const render = (s: number) => cfg.stamp ? stamped(t.w * s, t.h * s, opts) : frame(img!, t.w * s, t.h * s, opts);
       const r = await encodeToRange(render, type, minKB, maxKB, t.both);
@@ -147,8 +151,8 @@ const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !
       $('#rstat', root).innerHTML =
         `<span class="chip ${dimOk ? 'ok' : 'bad'}">${r.w}×${r.h}px</span>` +
         `<span class="chip ${inRange ? 'ok' : 'bad'}">${kb(r.blob.size)}${minKB || maxKB ? (inRange ? ' ✓' : ' ✗') : ''}</span>` +
-        (r.quality ? `<span class="chip">quality ${Math.round(r.quality * 100)}%</span>` : '') +
-        (r.padded ? `<span class="chip">padded to reach min size</span>` : '');
+        (r.quality ? `<span class="chip">${say('quality {n}%', { n: Math.round(r.quality * 100) })}</span>` : '') +
+        (r.padded ? `<span class="chip">${say('padded to reach min size')}</span>` : '');
       const d = dims(img!);
       const enlarged = cfg.strict && t.both && Math.max(t.w / d.w, t.h / d.h) * opts.zoom > 1.01;
       root.querySelectorAll<HTMLElement>('.oval').forEach((el) => el.classList.toggle('hidden', Math.abs(t.w / t.h - cfg.w / cfg.h) > 0.01));
@@ -157,7 +161,7 @@ const preset = !!(cfg.w && cfg.h && cfg.maxKB && cfg.outName) && !cfg.stamp && !
       chainBar($('#chain', root), () => result && new File([result], resultName, { type: result.type }),
         cfg.maxKB ? [['jpg-to-pdf', 'Make a PDF']] : [['jpg-to-pdf', 'Make a PDF'], ['image-compressor', 'Compress to KB'], ['image-converter', 'Convert format']]);
     } catch (e: any) {
-      $('#warn', root).textContent = e.message || 'Something went wrong';
+      $('#warn', root).textContent = e.message || say('Something went wrong');
     }
   }
 
