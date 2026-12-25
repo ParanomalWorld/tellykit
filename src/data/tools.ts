@@ -87,12 +87,26 @@ export const kbRange = (min: number, max: number) => (max >= 1024 ? `${kbLabel(m
 
 const VERIFY = 'Sizes below match the commonly published requirements. Always cross-check with the latest official notification — every field is editable.';
 
+// Official documents read on 25 December 2026 for the exams below. Each one was opened and
+// its limits matched the values in this file. SSC, SBI and RRB are left out until their
+// notices can be opened again.
+const EXAM_SRC: Record<string, { label: string; url: string }[]> = {
+  ibps: [{ label: 'IBPS CRP PO/MT XVI notification, Annexure III (PDF)', url: 'https://ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf' }],
+  upsc: [{ label: 'UPSC photo and signature instructions (PDF)', url: 'https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf' }],
+  neet: [{ label: 'NEET (UG) 2026 information bulletin (PDF)', url: 'https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/20260208939209382.pdf' }],
+  'pan-card': [{ label: 'Protean (NSDL) scanned image instructions', url: 'https://tin.tin.proteantech.in/pan/InstructionDSC.html' }],
+  mpsc: [{ label: 'MPSC application form instructions (PDF)', url: 'https://mpsconline.gov.in/downloads/Instructions-for-Filling-the-Application-Form.pdf' }],
+  'mht-cet': [{ label: 'CET Cell MHT-CET 2026 information brochure (PDF)', url: 'https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-10.02.2026.pdf' }],
+};
+const EXAM_CHECKED = '2026-12-25';
+
 function exam(
   slug: string, exam: string, what: 'Photo' | 'Signature' | 'Thumb Impression',
   w: number, h: number, minKB: number, maxKB: number, extraKw: string[] = [], popular = false,
   extra: Partial<Tool> = {},
 ): Tool {
   const kb = kbRange(minKB, maxKB);
+  const src = EXAM_SRC[slug.replace(/-(photo|signature|thumb)-resizer$/, '')];
   const hiWhat = what === 'Photo' ? 'फोटो' : what === 'Signature' ? 'हस्ताक्षर' : 'अंगूठा निशान';
   return {
     slug, cat: 'exam', kind: 'image', popular,
@@ -114,6 +128,7 @@ function exam(
       ['Is my photo uploaded to any server?', 'No. Everything runs inside your browser. Your photo never leaves your phone or computer.'],
       [`The portal says my file is too small. What do I do?`, `ZutPat guarantees the file is at least ${minKB} KB by adding invisible padding to the JPG — the picture is unchanged and portals accept it.`],
     ],
+    ...(src ? { sources: src, checked: EXAM_CHECKED } : {}),
     ...extra,
   };
 }

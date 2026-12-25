@@ -44,6 +44,8 @@ const more = {
 ---
 <Base title={seoTitle(t)} description={t.desc} alternates={alt} jsonld={jsonld} tool={t.slug}>
   <ToolPage t={t} h1={t.name} lede={t.desc} steps={steps} faq={faq} back={{ href: `/category/${t.cat}/`, label: cat.name }} langs={langs} more={more}>
+    {t.slug.startsWith('mht-cet-') && <p class="sources">Filling the MHT CET form? <a href="/mht-cet/">See the full MHT CET guide</a>: both sizes, the documents to keep ready and fixes for upload errors.</p>}
+    {t.cat === 'exam' && t.cfg?.lockDims && !t.slug.startsWith('mht-cet-') && <p class="sources">Applying for another exam? <a href="/exam-photo-size/">See every exam's photo and signature size</a> in one table.</p>}
     {t.sources && <p class="sources">Official source, checked {t.checked}: {t.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}. Rules change, so open it before you apply.</p>}
     {t.group && <SizeLinks t={t} />}
   </ToolPage>
